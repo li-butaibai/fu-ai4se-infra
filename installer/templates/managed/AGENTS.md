@@ -29,7 +29,7 @@ Infra {{INFRA_VERSION}}。已投影工具：{{TOOLS}}。
 
 ## 五环
 
-需求环：`start-feature` →（可选 `ba-grill`）→ `ba-solution-design` → `technical-design` → `split-stories`。界面用 `ba-ux-design`，在业务方案之后单独做，不挡住技术方案和拆 Story。默认画成可打开的 HTML，也可以是 Figma 等。原始材料由人放入 `docs/intake/` 并自己提交。
+需求环：`start-feature` →（可选 `ba-drill-me`）→ `ba-solution-design` → `technical-design` → `split-stories`。界面用 `ba-ux-design`，在业务方案之后单独做，不挡住技术方案和拆 Story。默认画成可打开的 HTML，也可以是 Figma 等。原始材料由人放入 `docs/intake/` 并自己提交。
 
 | 环 | 何时能开始 | 依据 |
 |---|---|---|

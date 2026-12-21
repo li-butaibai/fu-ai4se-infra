@@ -7,7 +7,9 @@ description: 按依赖顺序一次实现 features/<milestone>/feature_<name>/ �
 
 ## 何时用
 
-需求环已用 `split-stories` 收口。`features/<milestone>/feature_<name>/stories/` 中下一个未完成 Story 已可开发。同一会话只处理一个。开发环从本 Skill 开始。
+需求环已用 `split-stories` 收口。同一会话只处理一个 Story。开发环从本 Skill 开始。
+
+先读各 Story 的「依赖」。前置 Story 还不是 `done` 或 `dropped` 时，不做这一条。多条都已 `approved` 时，先做没有未完成前置的那一条。循环依赖时，先做能对着约定打桩的那一条，生产方完成后再换成真实实现。说不出桩住什么时停止，请人改拆分。以后用 loop 一次做完本 feature 的全部 Story，也按这个顺序，当前不提供这个 loop。
 
 ## 读什么
 

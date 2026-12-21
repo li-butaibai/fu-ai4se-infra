@@ -19,6 +19,6 @@ description: 从 features/_template 复制出 features/<milestone>/feature_<name
 
 ## 结束
 
-工作区已就绪。模糊需求先 `ba-grill`，再 `ba-solution-design`。界面用 `ba-ux-design`，可以后做。
+工作区已就绪。需求还没问完整时用 `ba-drill-me`：先问清含糊，再基于现有能力向客户问要补什么。然后 `ba-solution-design`。界面用 `ba-ux-design`，可以后做。
 
 机器衔接：目录已存在时 `.workspace/scripts/check-handoff.sh <milestone> <name> start-feature` 会拒绝覆盖。建好后用不带 Skill 名的同一命令看五环哪一步开着。

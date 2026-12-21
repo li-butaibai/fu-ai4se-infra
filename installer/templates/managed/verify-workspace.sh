@@ -49,7 +49,7 @@ need_file .workspace/standards/templates/adr.md
 need_file .workspace/skills/dev-story/SKILL.md
 need_file .workspace/skills/sync-feature/SKILL.md
 need_file .workspace/skills/start-feature/SKILL.md
-need_file .workspace/skills/ba-grill/SKILL.md
+need_file .workspace/skills/ba-drill-me/SKILL.md
 need_file .workspace/skills/ba-solution-design/SKILL.md
 need_file .workspace/skills/ba-ux-design/SKILL.md
 need_file .workspace/standards/templates/ui-prototype.md
