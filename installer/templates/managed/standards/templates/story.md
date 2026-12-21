@@ -14,7 +14,19 @@ type: user-story
 
 ## 验收标准
 
-1.
+每条验收是一个场景，标题写成 `AC1：`、`AC2：`，在本 Story 内从 1 连续编号。User Story 和 Tech Story 都用 Given / When / Then。一条只写一个可观察结果。
+
+### AC1：场景名称
+
+- Given
+- When
+- Then
+
+### AC2：场景名称
+
+- Given
+- When
+- Then
 
 ## 技术约束
 

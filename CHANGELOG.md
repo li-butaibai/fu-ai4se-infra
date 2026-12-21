@@ -2,6 +2,11 @@
 
 仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
 
+## [0.1.12] - 2026-12-21
+
+- Story 验收改为 Given / When / Then，标题写成 `AC1：`、`AC2：`。User Story 与 Tech Story 用同一结构，一条只写一个可观察结果。
+- `split-stories` 按可单独交付的能力拆分。同一块能力里的多个场景写成该 Story 的多条验收。
+
 ## [0.1.11] - 2026-12-21
 
 - 业务方案与界面设计拆开。`ba-solution-design` 只写方案；`ba-ux-design` 在方案之后画界面，默认 HTML，部分场景可用 Figma 等。界面不挡住技术方案和拆 Story。

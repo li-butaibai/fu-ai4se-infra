@@ -1,5 +1,5 @@
 {
-  "version": "0.1.11",
+  "version": "0.1.12",
   "naming": "单步 Skill 由人点名一次做一步。业务侧单步用 ba- 前缀。loop- 前缀表示整环批量、自动端到端，当前未提供。迭代目录是 features/<milestone>/feature_<name>/。环与环之间用文首 status 衔接，由 .workspace/scripts/check-handoff.sh 判定能不能开始。原始材料由人放入 docs/intake/ 并自己提交，没有对应 Skill。",
   "groups": {
     "requirements": [

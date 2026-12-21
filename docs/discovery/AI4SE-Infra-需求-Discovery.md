@@ -1,6 +1,6 @@
 # AI4SE Infra 需求 Discovery
 
-状态：**已定稿 v1.2.17**（业务方案第一部分是需求背景，其中写相对代码基线的差距）。  
+状态：**已定稿 v1.2.19**（Story 按可单独交付的能力拆分，一块能力里的多个场景写成多条验收）。  
 日期：2026-12-15（Asia/Shanghai）  
 对照参考：[InspireChina/ai4se-harness-suite](https://github.com/InspireChina/ai4se-harness-suite) v0.4.1 —— **仅作参考，另起 Infra。**
 
@@ -230,7 +230,8 @@ BA 自检 → 提交 Workspace → 与客户业务、客户 ID、内部技术架
 #### 4.3.1 Story 拆分（需求环最后产出）
 
 - 同时产出 **User Story** 与 **Tech Story**（落在 `features/<milestone>/feature_<name>/stories/`，并指向本迭代 `technical/` 相关切片）  
-- 每个 Story 自包含：业务上下文摘要、**详细 AC**、相关技术/架构约束与方案指针（避免开发时吞整个大模块）  
+- 每个 Story 自包含：业务上下文摘要、**Given / When / Then 验收**、相关技术/架构约束与方案指针（避免开发时吞整个大模块）。标题写成 `AC1：`、`AC2：`。一条验收只写一个可观察结果  
+- 按可以单独开发并交付的一块能力拆成一个 Story。同一块能力里的多个场景写成该 Story 的多条验收，不按验收条数拆 Story。例如 SLA 计算这个 feature 拆成配置管理、计算规则、临期和过期通知三个 Story；配置的新增、删除、启用、禁用留在配置管理这一个 Story 里
 - 模块/Feature 内可有 N 个 Story；AI **按依赖顺序串行**，**一次只处理一个 Story**；依赖处可用接口打桩，但执行仍串行，不建议并行多 Story 同会话硬扛  
 
 #### 4.3.2 单 Story 执行节奏
@@ -460,5 +461,7 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 - **v1.2.15**：Infra 安装内容统一放进 `.workspace/`，并加入 gitignore。`docs/` 只留用户沉淀的业务、技术和项目规范。
 - **v1.2.16**：业务方案与界面设计拆开。`ba-solution-design` 只写方案；`ba-ux-design` 在方案之后画界面，默认 HTML，部分场景可用 Figma 等。界面不挡住技术方案和拆 Story。
 - **v1.2.17**：`ba-solution-design` 以现有代码为基线。业务方案第一部分是需求背景，其中写已经具备的能力和本次要补的差距，然后才写边界和流程。
+- **v1.2.18**：Story 验收用 Given / When / Then。标题写成 `AC1：`、`AC2：`。User Story 与 Tech Story 相同。一条只写一个可观察结果。
+- **v1.2.19**：`split-stories` 按可单独开发并交付的一块能力拆分。同一块能力里的多个场景写成该 Story 的多条验收。
 
 下一步：实现随安装器演进。本文件不写业务代码。
