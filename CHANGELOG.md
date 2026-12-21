@@ -1,0 +1,50 @@
+# 变更记录
+
+仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.agents/harness/ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
+
+## [0.1.6] - 2026-12-21
+
+- 去掉 `ba-intake`。原始材料由人放入 `docs/intake/` 并自己提交。
+- 迭代工作区改为 `features/<milestone>/feature_<name>/`，例如 `features/20270130/feature_activity/`。`check-handoff` 改为接收里程碑和名称。
+
+## [0.1.5] - 2026-12-21
+
+- 五环衔接改由文首 `status` 判定。`scripts/check-handoff.sh <feature-id> [skill]` 查看或检查某一步能不能开始。
+- 技术方案要业务设计全部 `approved`；拆 Story 要双设计都 `approved`；开发环要有 `approved` 的 Story；知识环整次同步要每条 Story 为 `done` 或 `dropped`。
+- 质量环在 Story 拆出后即可写计划，与开发环并行。运维环不看本迭代进度。
+
+## [0.1.4] - 2026-12-21
+
+- 业务侧单步改为 `ba-intake`、`ba-grill`、`ba-business-design`。
+- `technical-design` 明确在需求环内完成，写完才进入 `split-stories`；开发环仍从 `dev-story` 开始。
+
+## [0.1.3] - 2026-12-21
+
+- 单步 Skill 去掉 `loop-` 前缀。`loop-` 只留给整环批量、自动端到端，当前不交付这类 Skill。
+
+## [0.1.2] - 2026-12-21
+
+- `loop-split-stories` 定为需求环最后产出；`loop-technical-design` 与它同属需求环
+- 开发环从 `loop-dev-story` 开始
+
+## [0.1.1] - 2026-12-21
+
+对照 ai4se-harness-suite 补齐 harness 工程化能力（目录模型仍按本仓库 Discovery）：
+
+- `installer/catalog.json`：Skill 分组、时机、产出、依赖
+- `installer/placeholders.md`：路径约定
+- `.agents/verify.sh`：Infra 自检（bash、VERSION/CHANGELOG、skill 名、catalog、占位符、冒烟）
+- `install.sh --dry-run` / `--list`
+- 新增 `loop-start-feature`、`loop-grill`；安装时写入 `.agents/harness/catalog.json`
+- `docs/test-cases/` 细分 e2e / manual / smoking / dev-self / reports
+- Infra 侧安装说明 Skill：`.agents/skills/install-ai4se-infra`
+
+## [0.1.0] - 2026-12-21
+
+第一刀实现：安装与升级，以及 Workspace 骨架。
+
+- `install`：创建 Workspace，写入目录、导航、托管规范、Loop 入口 Skill、形状检查；按所选工具投影 Claude Code / Cursor
+- `upgrade`：有 `origin` 时先快进拉取；展示变更后由人确认；只覆盖托管区
+- **`docs/`** 承载项目整体沉淀；**`feature/<id>/`** 承载迭代进行中上下文；`loop-sync-feature` 在迭代结束同步进 docs
+- 自管区（`docs/` 业务正文、`feature/`、`containers/` 等）首次只铺说明，再次安装或升级不覆盖
+- 默认工程规矩按务实六边形 + 读写分离（CQRS），栈为 Java 与 Vue

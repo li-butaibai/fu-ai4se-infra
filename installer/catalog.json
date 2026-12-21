@@ -1,0 +1,96 @@
+{
+  "version": "0.1.6",
+  "naming": "单步 Skill 由人点名一次做一步。业务侧单步用 ba- 前缀。loop- 前缀表示整环批量、自动端到端，当前未提供。迭代目录是 features/<milestone>/feature_<name>/。环与环之间用文首 status 衔接，由 scripts/check-handoff.sh 判定能不能开始。原始材料由人放入 docs/intake/ 并自己提交，没有对应 Skill。",
+  "groups": {
+    "requirements": [
+      {
+        "name": "start-feature",
+        "description": "从模板创建 features/<milestone>/feature_<name>/ 迭代工作区",
+        "when": "开始一次新迭代或大 feature 时",
+        "produces": ["features/<milestone>/feature_<name>/**"],
+        "dependsOn": [],
+        "next": ["ba-grill", "ba-business-design"]
+      },
+      {
+        "name": "ba-grill",
+        "description": "拷问模糊诉求，逼出可验收边界与规则",
+        "when": "需求含糊、有多种理解、验收不可测时，在写详细设计之前",
+        "produces": ["对话结论；可写入 features/<milestone>/feature_<name>/decisions/"],
+        "dependsOn": ["start-feature"],
+        "next": ["ba-business-design"]
+      },
+      {
+        "name": "ba-business-design",
+        "description": "在 features/<milestone>/feature_<name>/ 编写业务详细设计与 HTML 原型",
+        "when": "范围与 MVP 已对齐，准备落详细设计时",
+        "produces": ["features/<milestone>/feature_<name>/business/**", "features/<milestone>/feature_<name>/prototypes/**"],
+        "dependsOn": ["start-feature"],
+        "next": ["technical-design"]
+      },
+      {
+        "name": "technical-design",
+        "description": "需求环内完成高阶技术方案，写完才进入 split-stories",
+        "when": "本迭代业务设计已 approved，尚未拆 Story",
+        "produces": ["features/<milestone>/feature_<name>/technical/**"],
+        "dependsOn": ["ba-business-design"],
+        "next": ["split-stories"]
+      },
+      {
+        "name": "split-stories",
+        "description": "需求环最后一步：双设计通过后拆 User Story 与 Tech Story，交给开发环",
+        "when": "业务设计与技术方案都已 approved",
+        "produces": ["features/<milestone>/feature_<name>/stories/**"],
+        "dependsOn": ["ba-business-design", "technical-design"],
+        "next": ["dev-story", "quality"]
+      }
+    ],
+    "build": [
+      {
+        "name": "dev-story",
+        "description": "一次实现一个 Story：编码、自动化测试、决策落盘、测绿后推远端",
+        "when": "Story 可开发，且按依赖顺序轮到它时",
+        "produces": ["containers/** 代码与测试", "features/<milestone>/feature_<name>/ 决策记录"],
+        "dependsOn": ["split-stories"],
+        "next": ["dev-story", "sync-feature"]
+      }
+    ],
+    "quality": [
+      {
+        "name": "quality",
+        "description": "测试计划、用例与迭代测试报告",
+        "when": "Story 已拆出即可写计划；执行报告等构建进入测试环境",
+        "produces": ["docs/test-cases/**"],
+        "dependsOn": ["split-stories"],
+        "next": []
+      }
+    ],
+    "ops": [
+      {
+        "name": "ops",
+        "description": "线上问题调研引导与根因/修复记录",
+        "when": "上线后出现问题需要落盘时",
+        "produces": ["docs/ops/**"],
+        "dependsOn": [],
+        "next": ["dev-story", "context"]
+      }
+    ],
+    "context": [
+      {
+        "name": "sync-feature",
+        "description": "迭代结束将 features/<milestone>/feature_<name>/ 应沉淀内容同步进 docs/",
+        "when": "迭代目标已收尾，准备更新项目整体上下文时",
+        "produces": ["docs/business/**", "docs/technical/**"],
+        "dependsOn": ["dev-story"],
+        "next": []
+      },
+      {
+        "name": "context",
+        "description": "处理 docs/pending-sync 零散草稿或单次小变更写回 docs",
+        "when": "非整次迭代收尾的零散同步时",
+        "produces": ["docs/**"],
+        "dependsOn": [],
+        "next": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,243 @@
+#!/usr/bin/env bash
+# 查看某个 feature 的五环衔接：哪一步的机器门禁已开。
+# 不启动 Skill，不判断测试是否变绿，也不代替人审。
+#
+# 用法：
+#   scripts/check-handoff.sh <milestone> <name>
+#   scripts/check-handoff.sh <milestone> <name> <skill>
+#
+# 给出 Skill 时：门禁开着退出 0，关着退出 1。
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+usage() {
+  echo "用法：scripts/check-handoff.sh <milestone> <name> [skill]" >&2
+  exit 2
+}
+
+[ "$#" -ge 2 ] && [ "$#" -le 3 ] || usage
+MILESTONE="$1"
+NAME="$2"
+SKILL="${3:-}"
+
+case "$NAME" in
+  feature_*) NAME="${NAME#feature_}" ;;
+esac
+
+case "$MILESTONE" in
+  *[!A-Za-z0-9._-]*|.*|-*|*..*|_template|_done|"")
+    echo "错误：里程碑或版本目录只使用字母、数字、点、下划线和短横线，例如 20270130。" >&2
+    exit 2
+    ;;
+esac
+
+case "$NAME" in
+  *[!a-z0-9-]*|"")
+    echo "错误：feature 名称只使用小写、数字和短横线。" >&2
+    exit 2
+    ;;
+esac
+
+FEATURE_PATH="features/${MILESTONE}/feature_${NAME}"
+FEATURE="$ROOT/$FEATURE_PATH"
+if [ ! -d "$FEATURE" ]; then
+  echo "错误：没有 ${FEATURE_PATH}/ 。先运行 start-feature。" >&2
+  exit 2
+fi
+
+front_status() {
+  awk '
+    BEGIN { fm = 0 }
+    /^---$/ { fm++; if (fm == 2) exit; next }
+    fm == 1 && /^status:/ {
+      sub(/^status:[[:space:]]*/, "")
+      sub(/[[:space:]]*$/, "")
+      print
+      exit
+    }
+  ' "$1"
+}
+
+# 汇总一个目录里除 README 外的 markdown。结果写入调用方给定的变量名。
+# 取值：missing | approved | pending
+summarize_docs() {
+  local dir="$1"
+  local outvar="$2"
+  local file base st found=0 pending=0
+  if [ -d "$dir" ]; then
+    for file in "$dir"/*.md; do
+      [ -f "$file" ] || continue
+      base="$(basename "$file")"
+      [ "$base" = "README.md" ] && continue
+      found=1
+      st="$(front_status "$file")"
+      [ "$st" = "approved" ] || pending=1
+    done
+  fi
+  if [ "$found" -eq 0 ]; then
+    printf -v "$outvar" '%s' missing
+  elif [ "$pending" -eq 0 ]; then
+    printf -v "$outvar" '%s' approved
+  else
+    printf -v "$outvar" '%s' pending
+  fi
+}
+
+STORY_TOTAL=0
+STORY_DRAFT=0
+STORY_REVIEW=0
+STORY_APPROVED=0
+STORY_DONE=0
+STORY_DROPPED=0
+STORY_OTHER=0
+
+if [ -d "$FEATURE/stories" ]; then
+  for file in "$FEATURE/stories"/*.md; do
+    [ -f "$file" ] || continue
+    base="$(basename "$file")"
+    [ "$base" = "README.md" ] && continue
+    STORY_TOTAL=$((STORY_TOTAL + 1))
+    st="$(front_status "$file")"
+    case "$st" in
+      draft) STORY_DRAFT=$((STORY_DRAFT + 1)) ;;
+      ready-for-review) STORY_REVIEW=$((STORY_REVIEW + 1)) ;;
+      approved) STORY_APPROVED=$((STORY_APPROVED + 1)) ;;
+      done) STORY_DONE=$((STORY_DONE + 1)) ;;
+      dropped) STORY_DROPPED=$((STORY_DROPPED + 1)) ;;
+      *) STORY_OTHER=$((STORY_OTHER + 1)) ;;
+    esac
+  done
+fi
+
+summarize_docs "$FEATURE/business" BUSINESS
+summarize_docs "$FEATURE/technical" TECHNICAL
+
+requirements_closed=0
+if [ "$STORY_TOTAL" -gt 0 ] && [ "$STORY_DRAFT" -eq 0 ] && [ "$STORY_OTHER" -eq 0 ]; then
+  requirements_closed=1
+fi
+
+dev_open=0
+if [ "$STORY_APPROVED" -gt 0 ]; then
+  dev_open=1
+fi
+
+sync_open=0
+if [ "$STORY_TOTAL" -gt 0 ] && [ $((STORY_DONE + STORY_DROPPED)) -eq "$STORY_TOTAL" ]; then
+  sync_open=1
+fi
+
+gate() {
+  local skill="$1"
+  case "$skill" in
+    ops|context)
+      echo open
+      ;;
+    start-feature)
+      echo closed
+      ;;
+    ba-grill|ba-business-design)
+      echo open
+      ;;
+    technical-design)
+      if [ "$BUSINESS" = "approved" ]; then echo open; else echo closed; fi
+      ;;
+    split-stories)
+      if [ "$BUSINESS" = "approved" ] && [ "$TECHNICAL" = "approved" ]; then echo open; else echo closed; fi
+      ;;
+    dev-story)
+      if [ "$dev_open" -eq 1 ]; then echo open; else echo closed; fi
+      ;;
+    quality)
+      if [ "$requirements_closed" -eq 1 ]; then echo open; else echo closed; fi
+      ;;
+    sync-feature)
+      if [ "$sync_open" -eq 1 ]; then echo open; else echo closed; fi
+      ;;
+    *)
+      echo unknown
+      ;;
+  esac
+}
+
+reason() {
+  local skill="$1"
+  case "$skill" in
+    start-feature) echo "${FEATURE_PATH}/ 已存在，不要覆盖" ;;
+    ba-grill) echo "可选；不改变后续门禁" ;;
+    ba-business-design) echo "工作区已在；人把业务设计 status 改为 approved 后才放行技术方案" ;;
+    technical-design)
+      if [ "$BUSINESS" = "approved" ]; then
+        echo "业务设计已 approved"
+      else
+        echo "业务设计尚未全部 approved（当前 ${BUSINESS}）"
+      fi
+      ;;
+    split-stories)
+      if [ "$BUSINESS" = "approved" ] && [ "$TECHNICAL" = "approved" ]; then
+        echo "双设计都已 approved"
+      else
+        echo "业务设计 ${BUSINESS}，技术方案 ${TECHNICAL}"
+      fi
+      ;;
+    dev-story)
+      if [ "$dev_open" -eq 1 ]; then
+        echo "有 ${STORY_APPROVED} 条 Story 为 approved；一次只做一个"
+      else
+        echo "没有 status 为 approved 的 Story"
+      fi
+      ;;
+    quality)
+      if [ "$requirements_closed" -eq 1 ]; then
+        echo "Story 已拆出，可以写计划；执行报告等构建进入测试环境，由人判断"
+      else
+        echo "还没有可测的 Story"
+      fi
+      ;;
+    ops) echo "上线后的事件，不看本迭代是否走完；改代码仍走 dev-story" ;;
+    sync-feature)
+      if [ "$sync_open" -eq 1 ]; then
+        echo "每条 Story 都是 done 或 dropped"
+      else
+        echo "还有 Story 未收尾（共 ${STORY_TOTAL}，done ${STORY_DONE}，dropped ${STORY_DROPPED}）"
+      fi
+      ;;
+    context) echo "只处理零散写回，不代替 sync-feature" ;;
+    *) echo "未知 Skill" ;;
+  esac
+}
+
+if [ -n "$SKILL" ]; then
+  state="$(gate "$SKILL")"
+  if [ "$state" = "unknown" ]; then
+    echo "错误：未知 Skill ${SKILL}" >&2
+    exit 2
+  fi
+  echo "${SKILL} ${state}：$(reason "$SKILL")"
+  [ "$state" = "open" ]
+  exit $?
+fi
+
+label() {
+  local state="$1"
+  if [ "$state" = "open" ]; then echo "开启"; else echo "关闭"; fi
+}
+
+echo "${FEATURE_PATH}"
+echo "业务设计 ${BUSINESS}；技术方案 ${TECHNICAL}；Story ${STORY_TOTAL}（draft ${STORY_DRAFT}，ready-for-review ${STORY_REVIEW}，approved ${STORY_APPROVED}，done ${STORY_DONE}，dropped ${STORY_DROPPED}）"
+echo
+echo "需求环"
+for skill in ba-grill ba-business-design technical-design split-stories; do
+  printf '  %-22s %s  %s\n' "$skill" "$(label "$(gate "$skill")")" "$(reason "$skill")"
+done
+echo "开发环"
+printf '  %-22s %s  %s\n' dev-story "$(label "$(gate dev-story)")" "$(reason dev-story)"
+echo "质量环"
+printf '  %-22s %s  %s\n' quality "$(label "$(gate quality)")" "$(reason quality)"
+echo "运维环"
+printf '  %-22s %s  %s\n' ops "$(label "$(gate ops)")" "$(reason ops)"
+echo "知识环"
+for skill in sync-feature context; do
+  printf '  %-22s %s  %s\n' "$skill" "$(label "$(gate "$skill")")" "$(reason "$skill")"
+done
