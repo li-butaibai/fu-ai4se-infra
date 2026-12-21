@@ -35,14 +35,15 @@ Infra {{INFRA_VERSION}}。已投影工具：{{TOOLS}}。
 | 需求环 · 技术方案 | 业务方案文首都是 `approved` | 人审，AI 不自批 |
 | 需求环 · 界面 `ba-ux-design` | `business/` 里已有方案文件 | 可后做；不挡住技术方案和拆 Story |
 | 需求环 · 拆 Story | 业务设计与技术方案都是 `approved` | 同上 |
-| 开发环 `dev-story` | 有 Story 为 `approved` | 一次一个；合入后改为 `done` |
+| 开发环 `dev-run` | 有 Story 为 `approved` | 一次一条。`--dry-run` 只检查断点 |
+| 开发环 `loop-run` | 有 Story 为 `approved` | 每条 `dev-run` 一个 subagent。进度在 `decisions/loop-run.md`，可接着做 |
 | 质量环 `quality` | Story 已拆出且不再是 `draft` | 与开发环并行写计划；执行报告等测试环境 |
-| 运维环 `ops` | 线上事件 | 不看本迭代进度；改代码仍走 `dev-story` |
+| 运维环 `ops` | 线上事件 | 不看本迭代进度；改代码仍走 `dev-run` |
 | 知识环 `sync-feature` | 每条 Story 都是 `done` 或 `dropped` | 零散写回用 `context` |
 
 看门禁：`.workspace/scripts/check-handoff.sh <milestone> <name>`。只问一步：再加 Skill 名，开着退出 0，关着退出 1。
 
-Skill 在 `.workspace/skills/`，清单见 `.workspace/harness/catalog.json`。这些是单步：人点名一次做一步。业务侧单步用 `ba-` 前缀。`loop-` 前缀留给整环批量、自动端到端，当前未提供。
+Skill 在 `.workspace/skills/`，清单见 `.workspace/harness/catalog.json`。单步由人点名一次做一步。业务侧单步用 `ba-` 前缀。`loop-` 前缀表示整环批量、自动端到端，当前提供 `loop-run`。
 
 提交 Workspace 用 `git-submit`：add、commit、`pull --rebase`、处理冲突、push。它不合并主分支。
 

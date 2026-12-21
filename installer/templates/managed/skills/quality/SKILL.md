@@ -26,4 +26,4 @@ description: 依据已批准的业务设计和 Story 编写测试计划与测试
 
 计划或报告已落盘。是否放行由人决定。
 
-机器衔接：`.workspace/scripts/check-handoff.sh <milestone> <name> quality` 在 Story 已拆出（不再是 `draft`）时开启，用来写计划和用例。执行报告要等构建进入测试环境，这一步脚本不检查。质量环不挡住 `dev-story`。
+机器衔接：`.workspace/scripts/check-handoff.sh <milestone> <name> quality` 在 Story 已拆出（不再是 `draft`）时开启，用来写计划和用例。执行报告要等构建进入测试环境，这一步脚本不检查。质量环不挡住 `dev-run`。

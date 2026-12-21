@@ -1,6 +1,6 @@
 # AI4SE Infra 需求 Discovery
 
-状态：**已定稿 v1.2.27**（去掉 `docs/pending-sync/`。本次不改的文档差距记在 Story 决策记录）。  
+状态：**已定稿 v1.2.35**（`loop-run` 里的断点不中断，记成决策后继续）。  
 日期：2026-12-15（Asia/Shanghai）  
 对照参考：[InspireChina/ai4se-harness-suite](https://github.com/InspireChina/ai4se-harness-suite) v0.4.1 —— **仅作参考，另起 Infra。**
 
@@ -149,7 +149,7 @@ standards/
 | 需求环 · `ba-ux-design` | `business/` 里已有方案文件。不要求 `approved`，也不挡住技术方案和拆 Story |
 | 需求环 · `technical-design` | `features/<milestone>/feature_<name>/business/` 里每份方案都是 `approved` |
 | 需求环 · `split-stories` | 业务设计与技术方案都是 `approved` |
-| 开发环 · `dev-story` | 至少一条 Story 为 `approved`；一次一个 |
+| 开发环 · `dev-run` | 至少一条 Story 为 `approved`；一次一个 |
 | 质量环 · `quality` | Story 已拆出且不再是 `draft`；与开发环并行。执行报告另等人确认测试环境 |
 | 运维环 · `ops` | 不看本迭代进度 |
 | 知识环 · `sync-feature` | 每条 Story 都是 `done` 或 `dropped` |
@@ -232,21 +232,25 @@ BA 自检 → 提交 Workspace → 与客户业务、客户 ID、内部技术架
 - 同时产出 **User Story** 与 **Tech Story**（落在 `features/<milestone>/feature_<name>/stories/`，并指向本迭代 `technical/` 相关切片）  
 - 每个 Story 自包含：业务上下文摘要、**Given / When / Then 验收**、相关技术/架构约束与方案指针（避免开发时吞整个大模块）。标题写成 `AC1：`、`AC2：`。一条验收只写一个可观察结果  
 - 按可以单独开发并交付的一块能力拆成一个 Story。同一块能力里的多个场景写成该 Story 的多条验收，不按验收条数拆 Story。例如 SLA 计算这个 feature 拆成配置管理、计算规则、临期和过期通知三个 Story；配置的新增、删除、启用、禁用留在配置管理这一个 Story 里
-- 拆分时识别 Story 之间的依赖。有依赖则在边界写清下游只用的输入、事件或接口，下游验收以此为 Given，不包含上游的内部规则。这份依赖就是实现顺序：`dev-story` 一次做一个，前置未完成则不做；以后用 loop 做完本 feature 的全部 Story 时也按它。循环依赖用打桩解开：先约定共用的输入、事件或接口，一边对着桩实现，生产方完成后再换成真实实现。说不出桩住什么时停止，请人改拆分。当前不提供这个 loop  
+- 拆分时识别 Story 之间的依赖。有依赖则在边界写清下游只用的输入、事件或接口，下游验收以此为 Given，不包含上游的内部规则。这份依赖就是实现顺序：`dev-run` 一次做一个，前置未完成则不做。`loop-run` 做完本 feature 的多条 Story 时也按它。循环依赖用打桩解开：先约定共用的输入、事件或接口，一边对着桩实现，生产方完成后再换成真实实现。说不出桩住什么时停止，请人改拆分。  
 
 #### 4.3.2 单 Story 执行节奏
 
-1. 读该 Story 分片上下文（含双设计指针）  
-2. 短问答补洞（或按双模式开关：遇规即停 / 先自动决策后复核）  
-3. 实现 + 自动化测试（前端可用 Playwright 等 MCP）  
-4. 上下游无法 E2E 时：先完成**本机可跑**部分；集成缺口记入决策/风险，不假装测通  
+1. 准备基础环境：要改的 `src/<repo>/` 先核对默认分支是否已是远端最新，不是则快进更新，再创建 feature 分支和 worktree。更新失败或工作区不干净时停止  
+2. 在这套最新代码上写 spec：实现范围、要守的架构约束、自动化测试用例。断点是安全、破坏性变更、契约变化、与验收冲突、缺了会影响验收的信息。有断点就停下问人，不写代码。没有断点就在已建好的 worktree 里继续  
+3. 同步实现业务代码和测试代码，遵守 `architecture.md`、`layers.md` 与 `docs/project-standards/`  
+4. 本 Story 改到的前端和后端都能在本地启动、且不依赖拉不起来的外部系统时，按 README 启动服务，跑通 spec 里的功能测试。否则只完成本机可测的单元和集成，缺口记入决策，不假装测通  
 5. **约定自动化全部通过**才允许推远端「可评审」  
 6. 汇总 AI 自动决策 + 人工选择决策，交开发评审  
 7. 开发：**读代码、读决策、改不合理处** → 人合主分支（**禁止自动 merge**）→ CI/CD 部署到开发/测试环境  
 
+`dev-run --dry-run` 不执行上面的落地步骤，也不写 spec。它 `git fetch` 后只读远端默认分支，检查现在写 spec 会遇到哪些断点。没有断点就说明可以改走默认模式。有断点时只在回复里列出断在哪、缺什么、要改 Story 或设计的哪一节。不建 feature 分支，不改代码，不改文件。
+
+`loop-run` 指定一个 feature，或该 feature 里的 Story 清单，按依赖顺序自动走上面的落地步骤。只做 `approved` 的 Story。每一条 Story 的 `dev-run` 交给一个新的 subagent，父流程只排顺序和收结果。没有 subagent 时停止。进度写在 `decisions/loop-run.md`：启动 subagent 前把当前 Story 标成进行中。进程中断后文件仍在，再次点名从第一条未完成的 Story 接着做。单独点名 `dev-run` 时，断点停下来问人。`loop-run` 在交给 subagent 的任务里写明来源 `loop-run`。subagent 只认这个来源：有来源则断点不中断，选一个不改已批准验收、也不做破坏性操作的做法，写入决策记录后继续，父流程再记入进度文件。没写来源就按单独点名，断点停下来问人。说不出桩、代码库不能快进时仍停止，并把该行标成已停止。同一条 feature 分支上一条接一条。不创建 MR，不把 `status` 改成 `done`。  
+
 Workspace 当前分支的 add、commit、`pull --rebase`、冲突处理和 push 用共用 Skill `git-submit`。它不合并主分支。
 
-改 `src/<repo>/` 时，用 `git-worktree` 从默认分支建 `feature/<milestone>/<name>`，检出到 Workspace 的 `.worktrees/<repo>/<milestone>-<name>/`。代码、自动化测试和评审都在这个目录。完成后推送该分支，删除本地 worktree。MR 由人提交。`src/<repo>/` 原来的检出不切到 feature 分支。
+改 `src/<repo>/` 之前先准备基础环境：`git fetch` 后，默认分支落后于远端时快进更新，不能快进或工作区不干净则停止。然后再用 `git-worktree` 从这条最新的默认分支建 `feature/<milestone>/<name>`，检出到 Workspace 的 `.worktrees/<repo>/<milestone>-<name>/`。代码、自动化测试和评审都在这个目录。完成后推送该分支，删除本地 worktree。MR 由人提交。`src/<repo>/` 原来的检出不切到 feature 分支。
 
 用户要添加代码库时，用 `add-repo` 执行 `git submodule add <url> src/<name>`。  
 
@@ -471,5 +475,13 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 - **v1.2.25**：`ba-solution-design` 送到人审前自检完整性和合理性。不通过则保持 `draft`。`approved` 仍由人改。
 - **v1.2.26**：`ba-ux-design` 遵循 `docs/project-standards/vi.md`，并对照现有界面实现。VI 未定义时先问人，不自己编一套视觉。
 - **v1.2.27**：去掉 `docs/pending-sync/`。做 Story 时撞见、本次又不改的文档差距，记在该 Story 的决策记录，不写成 ADR。没有正在做的 Story 时，用 `context` 直接改 `docs/`。
+- **v1.2.28**：`dev-story` 先依据 Story 和技术方案写 spec，其中包含自动化测试设计。没有断点再同步实现业务代码和测试代码。前后端都能在本地启动、且不依赖拉不起来的外部系统时，启动服务做功能测试。测试通过后才推远端。
+- **v1.2.29**：开发一条 Story 的第一步是准备基础环境。要改的代码库先核对并更新到远端最新，再创建 feature 分支和 worktree。不能快进或工作区不干净时停止。spec 和代码都在这套最新代码上进行。
+- **v1.2.30**：开发环 Skill 由 `dev-story` 改名为 `dev-run`。门禁和上下游引用使用新名字。
+- **v1.2.31**：`dev-run` 默认落地。`--dry-run` 只检查现在写 spec 会遇到哪些断点，并列出要改的 Story 或设计位置。不写 spec，不改文件，不建分支，不改代码。
+- **v1.2.32**：新增 `loop-run`。按依赖自动实现一个 feature 的全部已批准 Story，或指定清单。实现取舍由 AI 记录。安全、破坏性变更、改验收、说不出桩、代码库不能快进时停止。不创建 MR，不合主分支，不把 Story 改成 `done`。
+- **v1.2.33**：`loop-run` 的每一条 `dev-run` 交给一个新的 subagent。父流程只排顺序和收结果。没有 subagent 时停止。
+- **v1.2.34**：`loop-run` 的队列和当前 Story 写在 `decisions/loop-run.md`。每条开始前标成进行中。中断后再次点名，从第一条未完成的 Story 接着做。
+- **v1.2.35**：单独点名 `dev-run` 时，断点停下来问人。`loop-run` 里的断点不中断，记成决策后继续。说不出桩或代码库不能快进时仍停止。
 
 下一步：实现随安装器演进。本文件不写业务代码。

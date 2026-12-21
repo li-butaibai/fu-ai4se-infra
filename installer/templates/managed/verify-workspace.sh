@@ -45,13 +45,16 @@ need_file .workspace/standards/naming.md
 need_file .workspace/standards/test.md
 need_file .workspace/standards/adr.md
 need_file .workspace/standards/templates/adr.md
-need_file .workspace/skills/dev-story/SKILL.md
+need_file .workspace/skills/dev-run/SKILL.md
+need_file .workspace/skills/loop-run/SKILL.md
 need_file .workspace/skills/sync-feature/SKILL.md
 need_file .workspace/skills/start-feature/SKILL.md
 need_file .workspace/skills/ba-drill-me/SKILL.md
 need_file .workspace/skills/ba-solution-design/SKILL.md
 need_file .workspace/skills/ba-ux-design/SKILL.md
 need_file .workspace/standards/templates/ui-prototype.md
+need_file .workspace/standards/templates/story-spec.md
+need_file .workspace/standards/templates/loop-run.md
 need_file .workspace/skills/technical-design/SKILL.md
 need_file .workspace/skills/git-submit/SKILL.md
 need_file .workspace/skills/git-worktree/SKILL.md

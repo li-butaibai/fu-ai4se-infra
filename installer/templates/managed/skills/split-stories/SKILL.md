@@ -34,7 +34,7 @@ description: 需求环的最后一步。双设计批准后拆出 User Story 与 
 
 开发仍按依赖顺序，一次只做一个 Story。后做的 Story 对着约定开发，不读前一个 Story 的内部实现。
 
-这份依赖就是实现顺序。以后用 loop 一次做完本 feature 的全部 Story 时，先做「依赖」为无或前置已完成的，再做下游。当前不提供这个 loop。
+这份依赖就是实现顺序。`dev-run` 一次做一条。`loop-run` 一次做完本 feature 的多条时，也先做「依赖」为无或前置已完成的，再做下游。
 
 循环依赖用打桩解开。先写出双方共用的那份输入、事件或接口，其中一边对着桩实现，生产方完成后再换成真实实现。桩必须满足下游 Given 里的约定。说不出要桩住什么时，停止并请人改拆分。
 
@@ -48,6 +48,6 @@ description: 需求环的最后一步。双设计批准后拆出 User Story 与 
 
 ## 结束
 
-`features/<milestone>/feature_<name>/stories/` 已齐，每条都有 AC 和技术约束，文首 `status` 为 `ready-for-review`。需求环到此结束。人把要开发的 Story 改为 `approved` 后，开发环才从 `dev-story` 开始，一次只做一个。Story 仍留在 `features/<milestone>/feature_<name>/`，不在本步写入 `docs/`。
+`features/<milestone>/feature_<name>/stories/` 已齐，每条都有 AC 和技术约束，文首 `status` 为 `ready-for-review`。需求环到此结束。人把要开发的 Story 改为 `approved` 后，开发环才从 `dev-run` 开始，一次只做一个。Story 仍留在 `features/<milestone>/feature_<name>/`，不在本步写入 `docs/`。
 
 机器衔接：开始前跑 `.workspace/scripts/check-handoff.sh <milestone> <name> split-stories`。双设计缺一份 `approved` 就停止。

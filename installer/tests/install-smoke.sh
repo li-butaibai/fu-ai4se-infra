@@ -28,6 +28,8 @@ test ! -e "$WORK/.workspace/skills/ba-grill"
 test -f "$WORK/.workspace/skills/ba-solution-design/SKILL.md"
 test -f "$WORK/.workspace/skills/ba-ux-design/SKILL.md"
 test -f "$WORK/.workspace/standards/templates/ui-prototype.md"
+test -f "$WORK/.workspace/standards/templates/story-spec.md"
+test -f "$WORK/.workspace/standards/templates/loop-run.md"
 test -f "$WORK/.workspace/skills/technical-design/SKILL.md"
 test -f "$WORK/.workspace/skills/git-submit/SKILL.md"
 test -f "$WORK/.workspace/skills/git-worktree/SKILL.md"
@@ -69,7 +71,10 @@ printf '%s\n' '---' 'status: approved' '---' '# b' > "$WORK/features/20270130/fe
 printf '%s\n' '---' 'status: approved' '---' '# t' > "$WORK/features/20270130/feature_activity/technical/design.md"
 "$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity split-stories >/dev/null
 printf '%s\n' '---' 'status: approved' 'type: user-story' '---' '# s' > "$WORK/features/20270130/feature_activity/stories/s1.md"
-"$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity dev-story >/dev/null
+test ! -e "$WORK/.workspace/skills/dev-story"
+"$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity dev-run >/dev/null
+test -f "$WORK/.workspace/skills/loop-run/SKILL.md"
+"$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity loop-run >/dev/null
 if "$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity sync-feature; then
   echo "未收尾不应放行同步" >&2
   exit 1

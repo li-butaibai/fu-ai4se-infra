@@ -1,6 +1,6 @@
 ---
 name: git-worktree
-description: 为 src 里的服务仓创建 feature 分支和独立 worktree，在其中开发和测试，完成后推送分支并清理本地 worktree。不创建 MR。
+description: 先把服务仓默认分支更新到远端最新，再创建 feature 分支和独立 worktree。完成后推送分支并清理本地 worktree。不创建 MR。
 ---
 
 # 服务仓 feature worktree
@@ -9,14 +9,17 @@ description: 为 src 里的服务仓创建 feature 分支和独立 worktree，�
 
 ## 何时用
 
-开始改某个服务仓。对应的 feature 是 `features/<milestone>/feature_<name>/`。
+开始改某个服务仓之前，先准备基础环境。对应的 feature 是 `features/<milestone>/feature_<name>/`。
 
-## 建工作区
+## 准备基础环境
 
 1. 进入 `src/<repo>/`。这个检出保持原分支，不要在这里切到 feature 分支。
-2. `git fetch`。默认分支用 `origin/HEAD` 指向的那一条。
-3. 分支名是 `feature/<milestone>/<name>`。独立目录是 Workspace 根下的 `.worktrees/<repo>/<milestone>-<name>/`。
-4. 分支还不存在时：
+2. 有未提交改动时停止。不要在脏工作区上更新。
+3. `git fetch`。默认分支用 `origin/HEAD` 指向的那一条。当前检出不是这条默认分支时停止，告诉人现在在哪一条，请人决定是否先回到默认分支。不要为了更新切到 feature 分支。
+4. 当前提交已经等于 `origin/<默认分支>` 时，代码已是最新。落后时在这条默认分支上 `git merge --ff-only origin/<默认分支>`。不能快进，或本地有远端没有的提交时停止，把两边的差异告诉人。不要 `reset --hard`，不要 `--force`。
+5. 这次更新只前进服务仓里的默认分支检出。不要为此把子模块指针提交进 Workspace。
+6. 默认分支已是最新之后，再创建 feature 分支和 worktree。分支名是 `feature/<milestone>/<name>`。独立目录是 Workspace 根下的 `.worktrees/<repo>/<milestone>-<name>/`。
+7. 分支还不存在时：
 
 ```bash
 git worktree add -b "feature/<milestone>/<name>" \

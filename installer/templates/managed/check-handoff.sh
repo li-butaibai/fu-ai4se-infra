@@ -149,7 +149,7 @@ gate() {
     split-stories)
       if [ "$BUSINESS" = "approved" ] && [ "$TECHNICAL" = "approved" ]; then echo open; else echo closed; fi
       ;;
-    dev-story)
+    dev-run|loop-run)
       if [ "$dev_open" -eq 1 ]; then echo open; else echo closed; fi
       ;;
     quality)
@@ -191,9 +191,16 @@ reason() {
         echo "业务设计 ${BUSINESS}，技术方案 ${TECHNICAL}"
       fi
       ;;
-    dev-story)
+    dev-run)
       if [ "$dev_open" -eq 1 ]; then
         echo "有 ${STORY_APPROVED} 条 Story 为 approved；一次只做一个"
+      else
+        echo "没有 status 为 approved 的 Story"
+      fi
+      ;;
+    loop-run)
+      if [ "$dev_open" -eq 1 ]; then
+        echo "有 ${STORY_APPROVED} 条 Story 为 approved；按依赖自动做完指定范围"
       else
         echo "没有 status 为 approved 的 Story"
       fi
@@ -205,7 +212,7 @@ reason() {
         echo "还没有可测的 Story"
       fi
       ;;
-    ops) echo "上线后的事件，不看本迭代是否走完；改代码仍走 dev-story" ;;
+    ops) echo "上线后的事件，不看本迭代是否走完；改代码仍走 dev-run" ;;
     sync-feature)
       if [ "$sync_open" -eq 1 ]; then
         echo "每条 Story 都是 done 或 dropped"
@@ -242,7 +249,8 @@ for skill in ba-drill-me ba-solution-design ba-ux-design technical-design split-
   printf '  %-22s %s  %s\n' "$skill" "$(label "$(gate "$skill")")" "$(reason "$skill")"
 done
 echo "开发环"
-printf '  %-22s %s  %s\n' dev-story "$(label "$(gate dev-story)")" "$(reason dev-story)"
+printf '  %-22s %s  %s\n' dev-run "$(label "$(gate dev-run)")" "$(reason dev-run)"
+printf '  %-22s %s  %s\n' loop-run "$(label "$(gate loop-run)")" "$(reason loop-run)"
 echo "质量环"
 printf '  %-22s %s  %s\n' quality "$(label "$(gate quality)")" "$(reason quality)"
 echo "运维环"
