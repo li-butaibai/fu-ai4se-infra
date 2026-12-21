@@ -2,6 +2,11 @@
 
 仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
 
+## [0.1.11] - 2026-12-21
+
+- 业务方案与界面设计拆开。`ba-solution-design` 只写方案；`ba-ux-design` 在方案之后画界面，默认 HTML，部分场景可用 Figma 等。界面不挡住技术方案和拆 Story。
+- `ba-solution-design` 写方案前先读现有代码。业务方案第一部分是需求背景，其中写明已经具备的能力，以及本次要补上的差距。
+
 ## [0.1.10] - 2026-12-21
 
 - Infra 安装内容改到 `.workspace/`，并写入 Workspace 的 `.gitignore`。`docs/` 只保留用户沉淀的业务上下文、技术上下文和 `project-standards/`。

@@ -1,6 +1,6 @@
 # AI4SE Infra 需求 Discovery
 
-状态：**已定稿 v1.2.15**（Infra 安装内容在 `.workspace/`，不进 Git）。  
+状态：**已定稿 v1.2.17**（业务方案第一部分是需求背景，其中写相对代码基线的差距）。  
 日期：2026-12-15（Asia/Shanghai）  
 对照参考：[InspireChina/ai4se-harness-suite](https://github.com/InspireChina/ai4se-harness-suite) v0.4.1 —— **仅作参考，另起 Infra。**
 
@@ -114,7 +114,7 @@ standards/
 ```
 [场景1] Infra install → Workspace 首提交
     ↓
-[场景2] intake 入库 → 定范围/MVP → 按业务模块详细设计 + HTML 原型 → BA自检 → 多方人审
+[场景2] intake 入库 → 定范围/MVP → 业务方案（不含视觉稿）→ BA自检 → 多方人审
     ↓
 [场景3] 高阶技术方案（API/集成/数据与领域/流程/ADR）→ 线下人审
     ↓
@@ -129,7 +129,7 @@ standards/
 [随时] Infra upgrade（人决定是否升）；各 Loop 可并行，跨阶段靠门禁
 ```
 
-**设计端 = 两部分**：① 业务详细设计（场景2）② 高阶技术架构设计（场景3）。两者都有**人工门禁**；AI 流程只承认门禁存在，**不实现线下评审会产品**。
+**设计端 = 两部分**：① 业务方案（场景2）② 高阶技术架构设计（场景3）。两者都有**人工门禁**；AI 流程只承认门禁存在，**不实现线下评审会产品**。界面用 `ba-ux-design` 在方案写出后另做，默认 HTML，也可 Figma 等，不挡住场景3和拆 Story。
 
 **Story 拆分是需求环的最后产出。** 业务详细设计与高阶技术方案都评审通过之后，用 `split-stories` 拆出 User Story 与 Tech Story（含 AC 与技术约束）。开发环从这些 Story 开始，不在需求环里写代码。
 
@@ -147,7 +147,8 @@ standards/
 
 | 环 | 机器放行条件 |
 |---|---|
-| 需求环 · `technical-design` | `features/<milestone>/feature_<name>/business/` 里每份设计都是 `approved` |
+| 需求环 · `ba-ux-design` | `business/` 里已有方案文件。不要求 `approved`，也不挡住技术方案和拆 Story |
+| 需求环 · `technical-design` | `features/<milestone>/feature_<name>/business/` 里每份方案都是 `approved` |
 | 需求环 · `split-stories` | 业务设计与技术方案都是 `approved` |
 | 开发环 · `dev-story` | 至少一条 Story 为 `approved`；一次一个 |
 | 质量环 · `quality` | Story 已拆出且不再是 `draft`；与开发环并行。执行报告另等人确认测试环境 |
@@ -170,7 +171,9 @@ standards/
 
 #### 4.1.3 业务详细设计说明书（按模块或整体+索引）
 
-落在 `features/<milestone>/feature_<name>/business/`。每个功能须尽量写清：
+落在 `features/<milestone>/feature_<name>/business/`。写边界和流程之前，先对照 `src/` 里这块的现有实现。
+
+需求背景整个 feature 写一份，其中包含相对代码基线的差距。一个 feature 有多个功能时，下面五项按功能各写一遍：
 
 1. 功能边界  
 2. 功能流程  
@@ -180,18 +183,22 @@ standards/
 
 并满足 BA 对「完整、全面」的模板要求（实现阶段用 Skill + 模板固化）。
 
-#### 4.1.4 高保真原型
+#### 4.1.4 界面设计
 
-Skill（或组合）生成**高保真 UI 原型**，优先 **可打开的 HTML**，供评审与后续前端开发对照；落在 `features/<milestone>/feature_<name>/prototypes/`。
+业务方案写出之后，用 `ba-ux-design` 单独做，不必和方案同一轮完成。落在 `features/<milestone>/feature_<name>/prototypes/`。
 
-#### 4.1.5 Phase 2+：文档与代码双看，代码为 as-built 基线
+- 默认画成可在浏览器打开的 HTML，覆盖主流程和主要校验失败状态。
+- 部分场景改用 Figma 或其他工具。链接、画板和供开发对照的版本写在 `prototypes/`，不只留在对话里。
 
-非从零时：
+这一步不改业务方案的 `status`，也不作为技术方案和拆 Story 的放行条件。
 
-- 读既有业务设计 + **以源码为最核心 as-built Source**  
-- 识别文档与代码差距，明确告知人：文档哪里过时、代码现状如何  
-- 建议：生成后续任务（补文档 / 改方案 vNext / 或改代码使意图落地）  
-- **意图未实现前**：以 `approved` 设计为准指导开发；**已经存在的行为**：以代码为准，文档必须回流对齐  
+#### 4.1.5 以现有代码为基线
+
+`ba-solution-design` 开始时就读 `src/` 里这块的实现，并把结果写进业务方案开头，而不是另写一份可跳过的差距稿。
+
+- 已经存在的行为以代码为准。方案第一部分是需求背景，其中写差距：现有能力，以及本次要补上的。不写看过哪些文件。
+- 例如现有 SLA 不能配置，本次增加可配置；现有 SLA 不能暂停，本次支持暂停。代码里还没有的能力，现有能力写「还没有」。
+- 意图还没落地时，以人批准后的方案指导开发。不属于本迭代的零散差距仍进 `docs/pending-sync/`。  
 
 #### 4.1.6 人审门禁（业务）
 
@@ -347,7 +354,7 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 - 场景2–6 的进出与门禁；Story 串行；决策落盘  
 - 工具首发：**Claude Code + Cursor**（安装器 UI **支持多选**，便于以后加 Codex 等，但 MVP 深适配仅前两者；内核工具中立）  
 - 栈：Java + Vue；务实六边形 + CQRS  
-- 原型：HTML 高保真生成约定  
+- 原型：业务方案之后单独做。默认 HTML，部分场景可用 Figma 等，链接和对照说明落在 `prototypes/`  
 - ops 轻量落盘；质量报告落盘；upgrade 展示 changelog / 变更范围 / 由人决定是否升  
 
 ### 不做
@@ -406,7 +413,7 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 | 项目规范 | **`docs/project-standards/`** 自管；upgrade 不覆盖；与 `standards/` 冲突时以项目规范为准 |
 | 设计端 | 业务详细设计 + 高阶技术方案；均人审 |
 | Story | **双设计通过后再拆**；User+Tech；AC+技术约束；串行单 Story |
-| 原型 | HTML 高保真 |
+| 原型 | 与业务方案拆开。默认 HTML，也可 Figma 等。不挡住技术方案和拆 Story |
 | as-built | 代码为准；人审后回流到 business/technical/ops |
 | 研发 | 双模式；测绿才推；人合主分支 |
 | 质量 | 用例/计划/报告；Bug 工具不绑死；迭代回流 |
@@ -427,7 +434,7 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 3. **代码为 as-built 唯一 Source**，Phase2+ 强制差距识别。  
 4. **install + upgrade** 与托管/自管写进产品面。  
 5. **上下文与代码同 MR/同发布节奏**，禁止半成品污染主线。  
-6. 本地依赖可拉起性、串行 Story、HTML 原型、质量报告回流 —— 写入范围，不建成外部 SaaS。
+6. 本地依赖可拉起性、串行 Story、界面原型（默认 HTML，可 Figma）、质量报告回流 —— 写入范围，不建成外部 SaaS。
 
 ---
 
@@ -451,5 +458,7 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 - **v1.2.13**：服务仓开发用 `git-worktree`。先建对应 feature 分支和独立 worktree，在其中开发、测试、评审，再推远端并清理本地 worktree。MR 由人提交。  
 - **v1.2.14**：代码库落点改为 `src/<repo>/`。用户说添加代码库时，用 `add-repo` 以 submodule 挂入。  
 - **v1.2.15**：Infra 安装内容统一放进 `.workspace/`，并加入 gitignore。`docs/` 只留用户沉淀的业务、技术和项目规范。
+- **v1.2.16**：业务方案与界面设计拆开。`ba-solution-design` 只写方案；`ba-ux-design` 在方案之后画界面，默认 HTML，部分场景可用 Figma 等。界面不挡住技术方案和拆 Story。
+- **v1.2.17**：`ba-solution-design` 以现有代码为基线。业务方案第一部分是需求背景，其中写已经具备的能力和本次要补的差距，然后才写边界和流程。
 
 下一步：实现随安装器演进。本文件不写业务代码。

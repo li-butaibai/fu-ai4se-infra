@@ -29,11 +29,12 @@ Infra {{INFRA_VERSION}}。已投影工具：{{TOOLS}}。
 
 ## 五环
 
-需求环：`start-feature` →（可选 `ba-grill`）→ `ba-business-design` → `technical-design` → `split-stories`。原始材料由人放入 `docs/intake/` 并自己提交。
+需求环：`start-feature` →（可选 `ba-grill`）→ `ba-solution-design` → `technical-design` → `split-stories`。界面用 `ba-ux-design`，在业务方案之后单独做，不挡住技术方案和拆 Story。默认画成可打开的 HTML，也可以是 Figma 等。原始材料由人放入 `docs/intake/` 并自己提交。
 
 | 环 | 何时能开始 | 依据 |
 |---|---|---|
-| 需求环 · 技术方案 | 业务设计文首都是 `approved` | 人审，AI 不自批 |
+| 需求环 · 技术方案 | 业务方案文首都是 `approved` | 人审，AI 不自批 |
+| 需求环 · 界面 `ba-ux-design` | `business/` 里已有方案文件 | 可后做；不挡住技术方案和拆 Story |
 | 需求环 · 拆 Story | 业务设计与技术方案都是 `approved` | 同上 |
 | 开发环 `dev-story` | 有 Story 为 `approved` | 一次一个；合入后改为 `done` |
 | 质量环 `quality` | Story 已拆出且不再是 `draft` | 与开发环并行写计划；执行报告等测试环境 |

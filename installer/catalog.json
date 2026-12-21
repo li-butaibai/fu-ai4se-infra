@@ -1,5 +1,5 @@
 {
-  "version": "0.1.10",
+  "version": "0.1.11",
   "naming": "单步 Skill 由人点名一次做一步。业务侧单步用 ba- 前缀。loop- 前缀表示整环批量、自动端到端，当前未提供。迭代目录是 features/<milestone>/feature_<name>/。环与环之间用文首 status 衔接，由 .workspace/scripts/check-handoff.sh 判定能不能开始。原始材料由人放入 docs/intake/ 并自己提交，没有对应 Skill。",
   "groups": {
     "requirements": [
@@ -9,7 +9,7 @@
         "when": "开始一次新迭代或大 feature 时",
         "produces": ["features/<milestone>/feature_<name>/**"],
         "dependsOn": [],
-        "next": ["ba-grill", "ba-business-design"]
+        "next": ["ba-grill", "ba-solution-design"]
       },
       {
         "name": "ba-grill",
@@ -17,22 +17,30 @@
         "when": "需求含糊、有多种理解、验收不可测时，在写详细设计之前",
         "produces": ["对话结论；可写入 features/<milestone>/feature_<name>/decisions/"],
         "dependsOn": ["start-feature"],
-        "next": ["ba-business-design"]
+        "next": ["ba-solution-design"]
       },
       {
-        "name": "ba-business-design",
-        "description": "在 features/<milestone>/feature_<name>/ 编写业务详细设计与 HTML 原型",
-        "when": "范围与 MVP 已对齐，准备落详细设计时",
-        "produces": ["features/<milestone>/feature_<name>/business/**", "features/<milestone>/feature_<name>/prototypes/**"],
+        "name": "ba-solution-design",
+        "description": "编写本迭代业务方案，不包含界面视觉稿",
+        "when": "范围与 MVP 已对齐，准备落业务方案时",
+        "produces": ["features/<milestone>/feature_<name>/business/**"],
         "dependsOn": ["start-feature"],
-        "next": ["technical-design"]
+        "next": ["technical-design", "ba-ux-design"]
+      },
+      {
+        "name": "ba-ux-design",
+        "description": "业务方案之后画界面。默认 HTML，部分场景用 Figma 等",
+        "when": "business/ 已有方案文件。可后做，不挡住技术方案和拆 Story",
+        "produces": ["features/<milestone>/feature_<name>/prototypes/**"],
+        "dependsOn": ["ba-solution-design"],
+        "next": []
       },
       {
         "name": "technical-design",
         "description": "需求环内完成高阶技术方案，写完才进入 split-stories",
         "when": "本迭代业务设计已 approved，尚未拆 Story",
         "produces": ["features/<milestone>/feature_<name>/technical/**"],
-        "dependsOn": ["ba-business-design"],
+        "dependsOn": ["ba-solution-design"],
         "next": ["split-stories"]
       },
       {
@@ -40,7 +48,7 @@
         "description": "需求环最后一步：双设计通过后拆 User Story 与 Tech Story，交给开发环",
         "when": "业务设计与技术方案都已 approved",
         "produces": ["features/<milestone>/feature_<name>/stories/**"],
-        "dependsOn": ["ba-business-design", "technical-design"],
+        "dependsOn": ["ba-solution-design", "technical-design"],
         "next": ["dev-story", "quality"]
       }
     ],

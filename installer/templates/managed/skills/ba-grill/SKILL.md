@@ -26,6 +26,6 @@ description: 拷问模糊诉求，把歧义问干净后再写业务详细设计�
 
 ## 结束
 
-歧义已收敛到可以写详细设计。下一步 `ba-business-design`。不要在本步直接拆 Story。
+歧义已收敛到可以写业务方案。下一步 `ba-solution-design`。不要在本步画界面或拆 Story。
 
 机器衔接：这一步是可选的。写不写 `grill-notes.md` 都不改变后面的门禁。

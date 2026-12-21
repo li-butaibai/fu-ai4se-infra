@@ -22,7 +22,9 @@ test -f "$WORK/features/README.md"
 test -f "$WORK/.workspace/skills/sync-feature/SKILL.md"
 test -f "$WORK/.workspace/skills/start-feature/SKILL.md"
 test -f "$WORK/.workspace/skills/ba-grill/SKILL.md"
-test -f "$WORK/.workspace/skills/ba-business-design/SKILL.md"
+test -f "$WORK/.workspace/skills/ba-solution-design/SKILL.md"
+test -f "$WORK/.workspace/skills/ba-ux-design/SKILL.md"
+test -f "$WORK/.workspace/standards/templates/ui-prototype.md"
 test -f "$WORK/.workspace/skills/technical-design/SKILL.md"
 test -f "$WORK/.workspace/skills/git-submit/SKILL.md"
 test -f "$WORK/.workspace/skills/git-worktree/SKILL.md"
@@ -48,12 +50,17 @@ grep -q "示例项目" "$WORK/AGENTS.md"
 "$WORK/.workspace/scripts/verify-workspace.sh"
 test -x "$WORK/.workspace/scripts/check-handoff.sh"
 
-mkdir -p "$WORK/features/20270130/feature_activity/business" "$WORK/features/20270130/feature_activity/technical" "$WORK/features/20270130/feature_activity/stories"
+mkdir -p "$WORK/features/20270130/feature_plain" "$WORK/features/20270130/feature_activity/business" "$WORK/features/20270130/feature_activity/technical" "$WORK/features/20270130/feature_activity/stories"
+if "$WORK/.workspace/scripts/check-handoff.sh" 20270130 plain ba-ux-design; then
+  echo "没有业务方案时不应开始界面设计" >&2
+  exit 1
+fi
 printf '%s\n' '---' 'status: draft' '---' '# b' > "$WORK/features/20270130/feature_activity/business/module.md"
 if "$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity technical-design; then
   echo "draft 业务设计不应放行技术方案" >&2
   exit 1
 fi
+"$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity ba-ux-design >/dev/null
 printf '%s\n' '---' 'status: approved' '---' '# b' > "$WORK/features/20270130/feature_activity/business/module.md"
 printf '%s\n' '---' 'status: approved' '---' '# t' > "$WORK/features/20270130/feature_activity/technical/design.md"
 "$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity split-stories >/dev/null

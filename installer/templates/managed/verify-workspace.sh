@@ -50,7 +50,9 @@ need_file .workspace/skills/dev-story/SKILL.md
 need_file .workspace/skills/sync-feature/SKILL.md
 need_file .workspace/skills/start-feature/SKILL.md
 need_file .workspace/skills/ba-grill/SKILL.md
-need_file .workspace/skills/ba-business-design/SKILL.md
+need_file .workspace/skills/ba-solution-design/SKILL.md
+need_file .workspace/skills/ba-ux-design/SKILL.md
+need_file .workspace/standards/templates/ui-prototype.md
 need_file .workspace/skills/technical-design/SKILL.md
 need_file .workspace/skills/git-submit/SKILL.md
 need_file .workspace/skills/git-worktree/SKILL.md

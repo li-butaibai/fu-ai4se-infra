@@ -137,8 +137,11 @@ gate() {
     start-feature)
       echo closed
       ;;
-    ba-grill|ba-business-design)
+    ba-grill|ba-solution-design)
       echo open
+      ;;
+    ba-ux-design)
+      if [ "$BUSINESS" != "missing" ]; then echo open; else echo closed; fi
       ;;
     technical-design)
       if [ "$BUSINESS" = "approved" ]; then echo open; else echo closed; fi
@@ -166,7 +169,14 @@ reason() {
   case "$skill" in
     start-feature) echo "${FEATURE_PATH}/ 已存在，不要覆盖" ;;
     ba-grill) echo "可选；不改变后续门禁" ;;
-    ba-business-design) echo "工作区已在；人把业务设计 status 改为 approved 后才放行技术方案" ;;
+    ba-solution-design) echo "工作区已在；人把业务方案 status 改为 approved 后才放行技术方案" ;;
+    ba-ux-design)
+      if [ "$BUSINESS" != "missing" ]; then
+        echo "已有业务方案，可以后做界面；不挡住技术方案"
+      else
+        echo "还没有业务方案文件"
+      fi
+      ;;
     technical-design)
       if [ "$BUSINESS" = "approved" ]; then
         echo "业务设计已 approved"
@@ -228,7 +238,7 @@ echo "${FEATURE_PATH}"
 echo "业务设计 ${BUSINESS}；技术方案 ${TECHNICAL}；Story ${STORY_TOTAL}（draft ${STORY_DRAFT}，ready-for-review ${STORY_REVIEW}，approved ${STORY_APPROVED}，done ${STORY_DONE}，dropped ${STORY_DROPPED}）"
 echo
 echo "需求环"
-for skill in ba-grill ba-business-design technical-design split-stories; do
+for skill in ba-grill ba-solution-design ba-ux-design technical-design split-stories; do
   printf '  %-22s %s  %s\n' "$skill" "$(label "$(gate "$skill")")" "$(reason "$skill")"
 done
 echo "开发环"
