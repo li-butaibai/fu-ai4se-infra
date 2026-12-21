@@ -44,6 +44,10 @@ Infra {{INFRA_VERSION}}。已投影工具：{{TOOLS}}。
 
 Skill 在 `.agents/skills/`，清单见 `.agents/harness/catalog.json`。这些是单步：人点名一次做一步。业务侧单步用 `ba-` 前缀。`loop-` 前缀留给整环批量、自动端到端，当前未提供。
 
+提交 Workspace 用 `git-submit`：add、commit、`pull --rebase`、处理冲突、push。它不合并主分支。
+
+改 `containers/<repo>/` 用 `git-worktree`：建 `feature/<milestone>/<name>` 分支和 `.worktrees/<repo>/` 独立目录，在其中开发和测试，推送分支后清理本地 worktree。MR 由人提交。
+
 ## 门禁
 
 - 形状：`scripts/verify-workspace.sh`

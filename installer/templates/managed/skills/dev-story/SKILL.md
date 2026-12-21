@@ -21,10 +21,10 @@ description: 按依赖顺序一次实现 features/<milestone>/feature_<name>/ �
 ## 步骤
 
 1. 缺会影响验收的信息时先问。
-2. 实现代码与自动化测试。
+2. 用 `git-worktree` 为要改的 `containers/<repo>/` 建立 feature 分支和独立目录。代码、自动化测试和评审都在那个目录里做。
 3. 无法端到端时只完成本机可测部分并记录缺口。
 4. 跑该仓 README 中的测试；失败则修，不要推远端。
-5. 决策落盘后请开发者审代码与决策。人同意再推远端并开评审。不要合并主分支。
+5. 决策落盘后请开发者审代码与决策。人同意后，按 `git-worktree` 推送该分支并清理本地 worktree。不要创建 MR，不要合并主分支。Workspace 自己的文档改动再用 `git-submit`。
 
 ## 结束
 

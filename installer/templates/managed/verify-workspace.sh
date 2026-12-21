@@ -53,6 +53,8 @@ need_file .agents/skills/start-feature/SKILL.md
 need_file .agents/skills/ba-grill/SKILL.md
 need_file .agents/skills/ba-business-design/SKILL.md
 need_file .agents/skills/technical-design/SKILL.md
+need_file .agents/skills/git-submit/SKILL.md
+need_file .agents/skills/git-worktree/SKILL.md
 need_file scripts/check-handoff.sh
 need_file .agents/harness/catalog.json
 need_file features/README.md

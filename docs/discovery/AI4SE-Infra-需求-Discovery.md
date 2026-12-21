@@ -1,6 +1,6 @@
 # AI4SE Infra 需求 Discovery
 
-状态：**已定稿 v1.2.11**（去掉 `ba-intake`；迭代目录为 `features/<milestone>/feature_<name>/`）。  
+状态：**已定稿 v1.2.13**（服务仓在 feature worktree 中开发，MR 由人提交）。  
 日期：2026-12-15（Asia/Shanghai）  
 对照参考：[InspireChina/ai4se-harness-suite](https://github.com/InspireChina/ai4se-harness-suite) v0.4.1 —— **仅作参考，另起 Infra。**
 
@@ -236,6 +236,10 @@ BA 自检 → 提交 Workspace → 与客户业务、客户 ID、内部技术架
 6. 汇总 AI 自动决策 + 人工选择决策，交开发评审  
 7. 开发：**读代码、读决策、改不合理处** → 人合主分支（**禁止自动 merge**）→ CI/CD 部署到开发/测试环境  
 
+Workspace 当前分支的 add、commit、`pull --rebase`、冲突处理和 push 用共用 Skill `git-submit`。它不合并主分支。
+
+改 `containers/<repo>/` 时，用 `git-worktree` 从默认分支建 `feature/<milestone>/<name>`，检出到 Workspace 的 `.worktrees/<repo>/<milestone>-<name>/`。代码、自动化测试和评审都在这个目录。完成后推送该分支，删除本地 worktree。MR 由人提交。`containers/<repo>/` 原来的检出不切到 feature 分支。  
+
 #### 4.3.3 本地可测性
 
 Workspace 应约定（模板/脚本，第一期能到什么程度写进实现）：如何启动触达服务及依赖（DB / Redis / MQ 等）。有条件则本地拉起后跑通；无条件则降级为单仓/单机可测范围并显式记录。
@@ -440,6 +444,8 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 - **v1.2.8**：`loop-` 只表示整环批量、自动端到端。单步 Skill 使用 `intake`、`split-stories`、`dev-story` 这类名字。  
 - **v1.2.9**：业务侧单步加 `ba-`（`ba-intake`、`ba-grill`、`ba-business-design`）。`technical-design` 由架构/TL 在需求环内完成，之后才是 `split-stories`。  
 - **v1.2.10**：五环衔接看文首 `status`。`check-handoff` 判定下一步能不能开始；质量环与开发环可并行，运维环独立，整次同步要等 Story 收尾。  
-- **v1.2.11**：不提供 `ba-intake`。原始材料由人放入 `docs/intake/` 并自己提交。迭代工作区改为 `features/<milestone>/feature_<name>/`，例如 `features/20270130/feature_activity/`。
+- **v1.2.11**：不提供 `ba-intake`。原始材料由人放入 `docs/intake/` 并自己提交。迭代工作区改为 `features/<milestone>/feature_<name>/`，例如 `features/20270130/feature_activity/`。  
+- **v1.2.12**：共用 `git-submit` 提交 Workspace 当前分支（add、commit、pull --rebase、冲突、push）。不合并主分支。各环需要提交时调用它。  
+- **v1.2.13**：服务仓开发用 `git-worktree`。先建对应 feature 分支和独立 worktree，在其中开发、测试、评审，再推远端并清理本地 worktree。MR 由人提交。
 
 下一步：实现随安装器演进。本文件不写业务代码。

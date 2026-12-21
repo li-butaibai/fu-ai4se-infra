@@ -1,3 +1,4 @@
 .agents/local/
 *.local.md
 .DS_Store
+.worktrees/

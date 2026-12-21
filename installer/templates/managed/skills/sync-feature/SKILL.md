@@ -20,7 +20,7 @@ description: 迭代结束后，将 features/<milestone>/feature_<name>/ 中应�
 3. 与 `docs/` 旧文冲突时：以代码和本迭代已批准结论为准，在同步说明里写清取舍。
 4. 处理本迭代相关的 `docs/pending-sync/` 条目：晋升、关闭或转成任务。
 5. 在 `features/<milestone>/feature_<name>/` 留下同步记录（同步了什么、刻意未同步什么）；可选移到 `features/_done/<milestone>/feature_<name>/`。
-6. **请人审阅**同步 diff。人同意后再合入主分支上的 `docs/`。
+6. **请人审阅**同步 diff。人同意后用 `git-submit` 提交并推当前分支。合入主分支仍由人做。
 
 ## 不要做
 

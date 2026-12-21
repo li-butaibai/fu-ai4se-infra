@@ -2,6 +2,14 @@
 
 仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.agents/harness/ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
 
+## [0.1.8] - 2026-12-21
+
+- 新增 `git-worktree`：为 `containers/<repo>/` 创建 `feature/<milestone>/<name>` 和 `.worktrees/` 独立目录，在其中开发并推送分支，然后清理本地 worktree。不创建 MR。
+
+## [0.1.7] - 2026-12-21
+
+- 新增共用 Skill `git-submit`：提交并推送 Workspace 当前分支，包含 add、commit、`pull --rebase`、处理冲突和 push。不合并主分支。
+
 ## [0.1.6] - 2026-12-21
 
 - 去掉 `ba-intake`。原始材料由人放入 `docs/intake/` 并自己提交。
