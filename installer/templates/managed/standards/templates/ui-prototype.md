@@ -9,6 +9,7 @@ mode: html
 
 - 对应业务方案：
 - 画法：
+- 视觉依据：`docs/project-standards/vi.md`，或「现有实现」
 
 ## 原型
 

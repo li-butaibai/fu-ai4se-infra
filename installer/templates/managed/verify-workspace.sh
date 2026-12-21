@@ -26,7 +26,6 @@ need_dir .workspace/local
 need_dir docs/intake
 need_dir docs/business
 need_dir docs/technical
-need_dir docs/pending-sync
 need_dir .workspace/standards/templates
 need_dir docs/project-standards
 need_dir docs/test-cases

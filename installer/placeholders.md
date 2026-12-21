@@ -11,7 +11,6 @@
 | `docs/intake/` | 客户原始材料 |
 | `docs/business/` | 已同步的业务沉淀 |
 | `docs/technical/` | 已同步的技术方案 / ADR |
-| `docs/pending-sync/` | 零散待写回草稿 |
 | `.workspace/standards/` | Infra 默认工程规矩（托管） |
 | `docs/project-standards/` | 本项目自定义规范 |
 | `docs/test-cases/` | 测试计划、用例、报告 |

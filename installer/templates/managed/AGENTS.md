@@ -22,7 +22,6 @@ Infra {{INFRA_VERSION}}。已投影工具：{{TOOLS}}。
 | 已沉淀的整体背景 | `docs/business/`、`docs/technical/` |
 | 默认工程规矩 | `.workspace/standards/` |
 | 本项目额外规矩 | `docs/project-standards/`（冲突时以这里为准） |
-| 零散待写回草稿 | `docs/pending-sync/` |
 | 测试报告 | `docs/test-cases/` |
 | 线上问题 | `docs/ops/` |
 | 服务代码 | `src/<repo>/` 与该仓 README |

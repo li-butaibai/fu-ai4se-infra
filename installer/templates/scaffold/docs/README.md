@@ -7,7 +7,6 @@
 | `intake/` | 客户原始材料（非验收依据） |
 | `business/` | 已同步的业务沉淀 |
 | `technical/` | 已同步的技术方案 / ADR |
-| `pending-sync/` | 零散待写回草稿 |
 | `standards/` | Infra 默认工程规矩（托管，勿手改） |
 | `project-standards/` | 本项目自定义规范 |
 | `test-cases/` | 测试计划、用例、报告 |

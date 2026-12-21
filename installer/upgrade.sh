@@ -106,7 +106,7 @@ echo "  AGENTS.md，以及已选工具的投影（${TOOLS_LABEL}）"
 echo
 echo "不会覆盖："
 echo "  docs/business docs/technical docs/project-standards"
-echo "  docs/intake docs/pending-sync docs/test-cases docs/ops"
+echo "  docs/intake docs/test-cases docs/ops"
 echo "  features/ src/"
 echo
 echo "变更记录："

@@ -2,6 +2,14 @@
 
 仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
 
+## [0.1.17] - 2026-12-21
+
+- 去掉 `docs/pending-sync/`。做 Story 时撞见、本次又不改的文档差距，记在该 Story 的决策记录里，不写成 ADR。没有正在做的 Story 时，用 `context` 直接改已沉淀的 `docs/`。已有该目录的 Workspace 升级时不会删除。
+
+## [0.1.16] - 2026-12-21
+
+- `ba-ux-design` 读 `docs/project-standards/vi.md`，并对照现有界面实现。VI 未定义时先问人：先写 VI，或本轮只按现有实现来画。
+
 ## [0.1.15] - 2026-12-21
 
 - `ba-solution-design` 送到人审前自检完整性和合理性。差距要覆盖客户确认要补的项，每个功能五段都要有内容，并且方案是在现有能力上补差距。不通过则保持 `draft`。

@@ -1,5 +1,5 @@
 {
-  "version": "0.1.15",
+  "version": "0.1.17",
   "naming": "单步 Skill 由人点名一次做一步。业务侧单步用 ba- 前缀。loop- 前缀表示整环批量、自动端到端，当前未提供。迭代目录是 features/<milestone>/feature_<name>/。环与环之间用文首 status 衔接，由 .workspace/scripts/check-handoff.sh 判定能不能开始。原始材料由人放入 docs/intake/ 并自己提交，没有对应 Skill。",
   "groups": {
     "requirements": [
@@ -29,7 +29,7 @@
       },
       {
         "name": "ba-ux-design",
-        "description": "业务方案之后画界面。默认 HTML，部分场景用 Figma 等",
+        "description": "业务方案之后画界面。遵循项目 VI，并对照现有界面。默认 HTML",
         "when": "business/ 已有方案文件。可后做，不挡住技术方案和拆 Story",
         "produces": ["features/<milestone>/feature_<name>/prototypes/**"],
         "dependsOn": ["ba-solution-design"],
@@ -93,8 +93,8 @@
       },
       {
         "name": "context",
-        "description": "处理 docs/pending-sync 零散草稿或单次小变更写回 docs",
-        "when": "非整次迭代收尾的零散同步时",
+        "description": "没有正在做的 Story 时，把一次小变更写进已沉淀 docs",
+        "when": "一次小变更只需改 docs 的一小处，且没有正在做的 Story",
         "produces": ["docs/**"],
         "dependsOn": [],
         "next": []

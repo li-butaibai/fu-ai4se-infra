@@ -1,6 +1,6 @@
 # AI4SE Infra 需求 Discovery
 
-状态：**已定稿 v1.2.25**（业务方案送到人审前自检完整性和合理性）。  
+状态：**已定稿 v1.2.27**（去掉 `docs/pending-sync/`。本次不改的文档差距记在 Story 决策记录）。  
 日期：2026-12-15（Asia/Shanghai）  
 对照参考：[InspireChina/ai4se-harness-suite](https://github.com/InspireChina/ai4se-harness-suite) v0.4.1 —— **仅作参考，另起 Infra。**
 
@@ -56,7 +56,6 @@ AI4SE Infra：与业务无关的可安装工程基础设施（Skill、Rules、�
     intake/
     business/
     technical/
-    pending-sync/
     project-standards/      # 自管：本项目自定义规范
     test-cases/
     ops/
@@ -85,7 +84,7 @@ AI4SE Infra：与业务无关的可安装工程基础设施（Skill、Rules、�
 
 **产物状态**：`raw` → `draft` → `ready-for-review` → `approved`。迭代内批准用于进入下一门禁；**写入 `docs/` 整体上下文**还要经过迭代结束同步。
 
-**`intake/` vs `pending-sync/` vs `features/`**：`intake/` 是人自己放入并提交的客户原始材料，没有对应 Skill；`features/<milestone>/feature_<name>/` 是一个 feature 的工作区；`pending-sync/` 是零散的文档↔代码差距草稿。三者都不是「已同步的整体真理」。
+**`intake/` vs `features/`**：`intake/` 是人自己放入并提交的客户原始材料，没有对应 Skill。`features/<milestone>/feature_<name>/` 是一个 feature 的工作区。两者都不是已同步的整体真理。做 Story 时撞见、本次又不改的文档差距，记在该 Story 的决策记录里。没有正在做的 Story 时，用 `context` 直接改 `docs/`。
 
 **`.workspace/standards/`（Infra → Workspace）**：install 写入，upgrade 可覆盖，不要手改，并且整个 `.workspace/` 不进 Git。克隆 Workspace 后要再跑一次 install，才会有 Skill 和默认规矩。首期预置：
 
@@ -189,6 +188,7 @@ standards/
 
 - 默认画成可在浏览器打开的 HTML，覆盖主流程和主要校验失败状态。
 - 部分场景改用 Figma 或其他工具。链接、画板和供开发对照的版本写在 `prototypes/`，不只留在对话里。
+- 视觉规范由项目写在 `docs/project-standards/vi.md`。已定义则新界面遵循它，并对照 `src/` 里已有界面，能复用的组件就复用。未定义时先问人：先写 VI，或本轮只按现有实现来画。不自己编一套视觉。
 
 这一步不改业务方案的 `status`，也不作为技术方案和拆 Story 的放行条件。
 
@@ -198,7 +198,7 @@ standards/
 
 - 已经存在的行为以代码为准。方案第一部分是需求背景，其中写差距：现有能力，以及本次要补上的。不写看过哪些文件。
 - 例如现有 SLA 不能配置，本次增加可配置；现有 SLA 不能暂停，本次支持暂停。代码里还没有的能力，现有能力写「还没有」。
-- 意图还没落地时，以人批准后的方案指导开发。不属于本迭代的零散差距仍进 `docs/pending-sync/`。  
+- 意图还没落地时，以人批准后的方案指导开发。不属于本迭代的差距不写进本方案。做 Story 时若撞见且本次不改，记在该 Story 的决策记录里。  
 
 #### 4.1.6 人审门禁（业务）
 
@@ -305,7 +305,7 @@ AI 辅助（第一期）：
 |---|---|
 | 已实现行为（as-built） | **代码**为唯一基线；对齐结果经人审后写入 `business/` / `technical/` / `ops/` |
 | 迭代进行中的设计与 Story | **`features/<milestone>/feature_<name>/`**；迭代结束经同步 Skill 进入 `docs/` |
-| 文档↔代码零散差距 | 先落 `docs/pending-sync/`，人判断后写入对应正文；或并入下一次 `feature` 同步 |
+| 文档↔代码、本次不改的差距 | 记在正在做的 Story 决策记录里。迭代结束由 `sync-feature` 决定写入 `docs/` 或留给下一次 feature。没有 Story 时用 `context` 直接改 `docs/` |
 | 已批准且已同步的意图 | **`docs/business/` / `docs/technical/`**；迭代内未同步前以 `features/<milestone>/feature_<name>/` 中 `approved` 为准指导本迭代开发 |
 | 原始讨论 | `intake/`，可引用不可当验收依据 |
 | 本地会话/半成品分支 | 分身，不是团队真理 |
@@ -315,7 +315,7 @@ AI 辅助（第一期）：
 - 不在「开发做到一半」时把未稳定上下文合进主分支干扰他人  
 - 与**对应代码变更同一发布节奏**：本地先改 → 测绿/修复确认 → 代码 MR + 本迭代 `features/<milestone>/feature_<name>/` 增量一并评审  
 - **迭代结束**：跑同步 Skill，把该留下的设计/决策/索引写入 `docs/`，人审后再合主线；不要把未同步的半成品 `feature` 内容直接当成整体上下文  
-- 零散差距可走 `docs/pending-sync/`；过期条目应关闭  
+- 做 Story 时撞见、本次又不改的文档差距，记在该 Story 的决策记录。迭代结束由同步 Skill 决定写入 `docs/` 或留给下一次 feature  
 
 **建议固定汇合点**（可并行 Loop，但汇合要有节拍）：
 
@@ -397,7 +397,7 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 | 区 | 升级 |
 |---|---|
 | 托管：`.workspace/`（Skill、门禁脚本、standards） | 可覆盖，gitignore |
-| 自管：`docs/` 下业务正文（含 `business/`、`technical/`、`project-standards/`、`intake/`、`pending-sync/`、`test-cases/`、`ops/`）、`features/`、`src/` | 不覆盖 |
+| 自管：`docs/` 下业务正文（含 `business/`、`technical/`、`project-standards/`、`intake/`、`test-cases/`、`ops/`）、`features/`、`src/` | 不覆盖 |
 
 ---
 
@@ -409,7 +409,7 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 | 布局 | `src/<repo>` submodule；README 自描述 |
 | 整体 vs 迭代 | **`docs/`** = 项目整体已沉淀上下文；**`features/<milestone>/feature_<name>/`** = 迭代进行中；结束后 Skill 同步进 docs |
 | docs 内命名 | 沉淀用 **`business/`** + **`technical/`**；不用 suite 的 architecture/features |
-| 中间态 | **`docs/pending-sync/`** 仅零散差距；整次迭代过程在 `features/<milestone>/feature_<name>/`，不靠常驻 `facts/` |
+| 中间态 | 迭代过程在 `features/<milestone>/feature_<name>/`。本次不改的文档差距记在 Story 决策记录。不设常驻 `facts/` 或 `pending-sync/` |
 | standards | **Infra 提供并装进 Workspace**；托管、可升级覆盖；含 architecture/layers/naming/test/adr 与 `templates/` |
 | 项目规范 | **`docs/project-standards/`** 自管；upgrade 不覆盖；与 `standards/` 冲突时以项目规范为准 |
 | 设计端 | 业务详细设计 + 高阶技术方案；均人审 |
@@ -469,5 +469,7 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 - **v1.2.23**：`ba-drill-me` 在现有能力上主动向客户提问，补全要做和明确不做的需求。客户未确认的不算需求。含糊到无法理解时仍用 `ba-grill`。
 - **v1.2.24**：`ba-grill` 并入 `ba-drill-me`。同一个 Skill 先把含糊诉求问清楚，再基于现有能力向客户提问，补全要做和明确不做的需求。
 - **v1.2.25**：`ba-solution-design` 送到人审前自检完整性和合理性。不通过则保持 `draft`。`approved` 仍由人改。
+- **v1.2.26**：`ba-ux-design` 遵循 `docs/project-standards/vi.md`，并对照现有界面实现。VI 未定义时先问人，不自己编一套视觉。
+- **v1.2.27**：去掉 `docs/pending-sync/`。做 Story 时撞见、本次又不改的文档差距，记在该 Story 的决策记录，不写成 ADR。没有正在做的 Story 时，用 `context` 直接改 `docs/`。
 
 下一步：实现随安装器演进。本文件不写业务代码。

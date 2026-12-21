@@ -184,7 +184,6 @@ mkdir -p \
   "$PROJECT_ROOT/docs/intake" \
   "$PROJECT_ROOT/docs/business" \
   "$PROJECT_ROOT/docs/technical" \
-  "$PROJECT_ROOT/docs/pending-sync" \
   "$PROJECT_ROOT/docs/project-standards" \
   "$PROJECT_ROOT/docs/test-cases" \
   "$PROJECT_ROOT/docs/ops" \
