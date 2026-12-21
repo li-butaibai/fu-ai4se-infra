@@ -18,5 +18,5 @@
 ## 不要做
 
 - 不要把业务项目的设计文档写进本仓库
-- 不要在 Workspace 里手改 `docs/standards/`；要改默认规矩就改本仓库再升级
+- 不要在 Workspace 里手改 `.workspace/standards/`；要改默认规矩就改本仓库再升级
 - 本项目特有的规范放进该 Workspace 的 `docs/project-standards/`

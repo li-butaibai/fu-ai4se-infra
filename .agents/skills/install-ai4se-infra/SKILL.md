@@ -25,6 +25,6 @@ description: 把 AI4SE Infra 安装或升级到指定 Workspace。用户说初�
 
 ## 装完
 
-在 Workspace 运行 `scripts/verify-workspace.sh`，由人提交推送。
+在 Workspace 运行 `.workspace/scripts/verify-workspace.sh`，由人提交推送。
 
 路径约定见 Infra 仓库 `installer/placeholders.md`。Skill 清单见 `installer/catalog.json`。

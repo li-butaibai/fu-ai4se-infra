@@ -17,7 +17,7 @@ description: 在 features/<milestone>/feature_<name>/ 编写本迭代业务详�
 
 ## 产出
 
-在 `features/<milestone>/feature_<name>/business/` 写详细设计，复制 `docs/standards/templates/business-module.md`。每个功能写清边界、流程、界面操作、校验、依赖。
+在 `features/<milestone>/feature_<name>/business/` 写详细设计，复制 `.workspace/standards/templates/business-module.md`。每个功能写清边界、流程、界面操作、校验、依赖。
 
 有界面时，在 `features/<milestone>/feature_<name>/prototypes/` 生成可打开的 HTML。
 
@@ -27,4 +27,4 @@ description: 在 features/<milestone>/feature_<name>/ 编写本迭代业务详�
 
 状态最多到 `ready-for-review`。人审通过后把文首 `status` 改为 `approved`。下一步 `technical-design`。本步不拆 Story，也不写入 `docs/business/`（那是迭代结束同步的事）。
 
-机器衔接：`scripts/check-handoff.sh <milestone> <name> technical-design` 只有在本目录全部业务设计都是 `approved` 时才通过。AI 不要自己改成 `approved`。
+机器衔接：`.workspace/scripts/check-handoff.sh <milestone> <name> technical-design` 只有在本目录全部业务设计都是 `approved` 时才通过。AI 不要自己改成 `approved`。

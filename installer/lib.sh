@@ -99,7 +99,7 @@ normalize_tools() {
 write_project_json() {
   dest="$1"
   if [ -f "$dest" ]; then
-    printf '保留 %s\n' ".agents/harness/project.json"
+    printf '保留 %s\n' ".workspace/harness/project.json"
     return 0
   fi
   mkdir -p "$(dirname "$dest")"
@@ -138,14 +138,14 @@ link_skills_for_tools() {
   case ",$tools," in
     *,claude,*)
       mkdir -p "$root/.claude"
-      ln -sfn ../.agents/skills "$root/.claude/skills"
+      ln -sfn ../.workspace/skills "$root/.claude/skills"
       printf '投影 Claude Code：.claude/skills\n'
       ;;
   esac
   case ",$tools," in
     *,cursor,*)
       mkdir -p "$root/.cursor"
-      ln -sfn ../.agents/skills "$root/.cursor/skills"
+      ln -sfn ../.workspace/skills "$root/.cursor/skills"
       printf '投影 Cursor：.cursor/skills\n'
       ;;
   esac

@@ -7,6 +7,6 @@ alwaysApply: true
 
 先读仓库根目录的 AGENTS.md。不要一次加载整个 docs 目录。
 
-默认工程规矩在 docs/standards，本项目覆盖在 docs/project-standards。两者冲突时以 project-standards 为准。
+默认工程规矩在 .workspace/standards，本项目覆盖在 docs/project-standards。两者冲突时以 project-standards 为准。
 
-不要手改 docs/standards。不要自动合并主分支。自动化测试未全绿时不要推远端。
+不要手改 .workspace/standards。不要自动合并主分支。自动化测试未全绿时不要推远端。

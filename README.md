@@ -10,7 +10,7 @@
 
 - 铺出 Workspace：`docs/`（整体沉淀）+ `features/<milestone>/feature_<name>/`（迭代进行中）
 - 导航 `AGENTS.md` 与 Claude Code / Cursor 投影
-- 默认工程规矩、Loop Skill、`scripts/verify-workspace.sh`、`.agents/harness/catalog.json`
+- 默认工程规矩、Loop Skill、`.workspace/scripts/verify-workspace.sh`、`.workspace/harness/catalog.json`
 - 自管区只在文件不存在时初始化
 
 Skill 是 L3 步骤说明，供人在工具里点名执行，不是自动编排引擎。
@@ -25,7 +25,7 @@ Skill 是 L3 步骤说明，供人在工具里点名执行，不是自动编排�
 
 `--tools` 可多选，接受 `claude`（也可写成 `claudecode`）与 `cursor`。省略目录、`--name` 或 `--tools` 且在终端里运行时，脚本会询问。
 
-装完后在 Workspace 里执行 `scripts/verify-workspace.sh`。通过后由人提交并推到 Git。
+装完后在 Workspace 里执行 `.workspace/scripts/verify-workspace.sh`。通过后由人提交并推到 Git。
 
 ## 校验本仓库
 
@@ -47,4 +47,4 @@ Skill 是 L3 步骤说明，供人在工具里点名执行，不是自动编排�
 
 | 托管（upgrade 可覆盖） | 自管（不覆盖） |
 |---|---|
-| `.agents/skills/`、`.agents/overlay/`、`docs/standards/`、`scripts/verify-workspace.sh`、导航文件 | `docs/` 下业务正文、`features/`、`containers/` |
+| `.workspace/`（Skill、默认规矩、门禁脚本、导航）。不进 Git | `docs/` 下业务正文、`features/`、`src/` |

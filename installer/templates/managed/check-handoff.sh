@@ -3,16 +3,16 @@
 # 不启动 Skill，不判断测试是否变绿，也不代替人审。
 #
 # 用法：
-#   scripts/check-handoff.sh <milestone> <name>
-#   scripts/check-handoff.sh <milestone> <name> <skill>
+#   .workspace/scripts/check-handoff.sh <milestone> <name>
+#   .workspace/scripts/check-handoff.sh <milestone> <name> <skill>
 #
 # 给出 Skill 时：门禁开着退出 0，关着退出 1。
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 
 usage() {
-  echo "用法：scripts/check-handoff.sh <milestone> <name> [skill]" >&2
+  echo "用法：.workspace/scripts/check-handoff.sh <milestone> <name> [skill]" >&2
   exit 2
 }
 

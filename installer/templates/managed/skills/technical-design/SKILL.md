@@ -15,7 +15,7 @@ description: 需求环内的高阶技术方案。业务设计 approved 之后、
 
 ## 产出
 
-写入 `features/<milestone>/feature_<name>/technical/`，结构用 `docs/standards/templates/technical-design.md`。必须覆盖 API、集成、数据与领域、复杂流程、关键决策。
+写入 `features/<milestone>/feature_<name>/technical/`，结构用 `.workspace/standards/templates/technical-design.md`。必须覆盖 API、集成、数据与领域、复杂流程、关键决策。
 
 需要长期保留的决策可先写在 `features/<milestone>/feature_<name>/decisions/`；同步进 `docs/` 时再进入 `docs/technical/adr/`。
 
@@ -23,4 +23,4 @@ description: 需求环内的高阶技术方案。业务设计 approved 之后、
 
 状态最多到 `ready-for-review`。人审通过后把文首 `status` 改为 `approved`。本步在需求环内结束，下一步仍是需求环的 `split-stories`。开发环不从这里开始。
 
-机器衔接：开始前跑 `scripts/check-handoff.sh <milestone> <name> technical-design`。业务设计未全部 `approved` 时停止。人把技术方案改为 `approved` 之后，`split-stories` 才开启。AI 不要自己改成 `approved`。
+机器衔接：开始前跑 `.workspace/scripts/check-handoff.sh <milestone> <name> technical-design`。业务设计未全部 `approved` 时停止。人把技术方案改为 `approved` 之后，`split-stories` 才开启。AI 不要自己改成 `approved`。

@@ -61,8 +61,17 @@ if [ "$OFFLINE" -ne 1 ] && git -C "$INFRA_ROOT" rev-parse --is-inside-work-tree 
 fi
 
 PROJECT_ROOT="$(cd "$TARGET" && pwd)"
-MANIFEST="$PROJECT_ROOT/.agents/harness/ai4se-infra.json"
-PROJECT_JSON="$PROJECT_ROOT/.agents/harness/project.json"
+MANIFEST="$PROJECT_ROOT/.workspace/harness/ai4se-infra.json"
+PROJECT_JSON="$PROJECT_ROOT/.workspace/harness/project.json"
+OLD_MANIFEST="$PROJECT_ROOT/.agents/harness/ai4se-infra.json"
+OLD_PROJECT_JSON="$PROJECT_ROOT/.agents/harness/project.json"
+
+if [ ! -f "$MANIFEST" ] && [ -f "$OLD_MANIFEST" ]; then
+  MANIFEST="$OLD_MANIFEST"
+fi
+if [ ! -f "$PROJECT_JSON" ] && [ -f "$OLD_PROJECT_JSON" ]; then
+  PROJECT_JSON="$OLD_PROJECT_JSON"
+fi
 
 if [ ! -f "$MANIFEST" ] || [ ! -f "$PROJECT_JSON" ]; then
   echo "错误：这里还不是已安装的 Workspace。请先运行 install.sh。" >&2
@@ -74,7 +83,7 @@ PROJECT_NAME="$(read_project_field "$PROJECT_JSON" name)"
 TOOLS_LABEL="$(read_project_field "$PROJECT_JSON" tools)"
 
 if [ -z "$PROJECT_NAME" ] || [ -z "$TOOLS_LABEL" ]; then
-  echo "错误：.agents/harness/project.json 缺少 name 或 tools。" >&2
+  echo "错误：.workspace/harness/project.json 缺少 name 或 tools。" >&2
   exit 1
 fi
 
@@ -88,17 +97,17 @@ fi
 
 echo
 echo "将覆盖的托管区："
-echo "  .agents/skills/"
-echo "  .agents/overlay/"
-echo "  docs/standards/"
-echo "  scripts/verify-workspace.sh"
-echo "  scripts/check-handoff.sh"
+echo "  .workspace/skills/"
+echo "  .workspace/overlay/"
+echo "  .workspace/standards/"
+echo "  .workspace/scripts/verify-workspace.sh"
+echo "  .workspace/scripts/check-handoff.sh"
 echo "  AGENTS.md，以及已选工具的投影（${TOOLS_LABEL}）"
 echo
 echo "不会覆盖："
 echo "  docs/business docs/technical docs/project-standards"
 echo "  docs/intake docs/pending-sync docs/test-cases docs/ops"
-echo "  features/ containers/"
+echo "  features/ src/"
 echo
 echo "变更记录："
 sed -n '1,80p' "$INFRA_ROOT/CHANGELOG.md"
@@ -109,15 +118,21 @@ if [ "$YES" -ne 1 ]; then
   exit 0
 fi
 
-copy_tree_overwrite "$MANAGED/skills" "$PROJECT_ROOT/.agents/skills"
-copy_tree_overwrite "$MANAGED/standards" "$PROJECT_ROOT/docs/standards"
-copy_tree_overwrite "$MANAGED/overlay" "$PROJECT_ROOT/.agents/overlay"
-copy_file "$MANAGED/verify-workspace.sh" "$PROJECT_ROOT/scripts/verify-workspace.sh"
-copy_file "$MANAGED/check-handoff.sh" "$PROJECT_ROOT/scripts/check-handoff.sh"
-chmod +x "$PROJECT_ROOT/scripts/verify-workspace.sh" "$PROJECT_ROOT/scripts/check-handoff.sh"
-copy_file "$INSTALLER_DIR/catalog.json" "$PROJECT_ROOT/.agents/harness/catalog.json"
+copy_tree_overwrite "$MANAGED/skills" "$PROJECT_ROOT/.workspace/skills"
+copy_tree_overwrite "$MANAGED/standards" "$PROJECT_ROOT/.workspace/standards"
+copy_tree_overwrite "$MANAGED/overlay" "$PROJECT_ROOT/.workspace/overlay"
+copy_file "$MANAGED/verify-workspace.sh" "$PROJECT_ROOT/.workspace/scripts/verify-workspace.sh"
+copy_file "$MANAGED/check-handoff.sh" "$PROJECT_ROOT/.workspace/scripts/check-handoff.sh"
+chmod +x "$PROJECT_ROOT/.workspace/scripts/verify-workspace.sh" "$PROJECT_ROOT/.workspace/scripts/check-handoff.sh"
+copy_file "$INSTALLER_DIR/catalog.json" "$PROJECT_ROOT/.workspace/harness/catalog.json"
 render_navigation "$PROJECT_ROOT" "$MANAGED" "$TOOLS_LABEL"
 link_skills_for_tools "$PROJECT_ROOT" "$TOOLS_LABEL"
-write_manifest "$MANIFEST"
+write_manifest "$PROJECT_ROOT/.workspace/harness/ai4se-infra.json"
 
-echo "已升到 ${INFRA_VERSION}。自管区未改。"
+rm -rf "$PROJECT_ROOT/docs/standards" \
+  "$PROJECT_ROOT/.agents/skills" \
+  "$PROJECT_ROOT/.agents/overlay" \
+  "$PROJECT_ROOT/.agents/harness"
+rm -f "$PROJECT_ROOT/scripts/verify-workspace.sh" "$PROJECT_ROOT/scripts/check-handoff.sh"
+
+echo "已升到 ${INFRA_VERSION}。自管区未改。.workspace 不进入 Git。"

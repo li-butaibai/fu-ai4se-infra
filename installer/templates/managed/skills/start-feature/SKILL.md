@@ -21,4 +21,4 @@ description: 从 features/_template 复制出 features/<milestone>/feature_<name
 
 工作区已就绪。模糊需求先 `ba-grill`，再 `ba-business-design`。
 
-机器衔接：目录已存在时 `scripts/check-handoff.sh <milestone> <name> start-feature` 会拒绝覆盖。建好后用不带 Skill 名的同一命令看五环哪一步开着。
+机器衔接：目录已存在时 `.workspace/scripts/check-handoff.sh <milestone> <name> start-feature` 会拒绝覆盖。建好后用不带 Skill 名的同一命令看五环哪一步开着。

@@ -142,16 +142,16 @@ if [ "$DRY_RUN" -eq 1 ]; then
   echo "项目：${PROJECT_NAME}"
   echo "工具：${TOOLS_LABEL}"
   echo "（dry-run：不写文件）"
-  echo "将写入托管区：.agents/skills docs/standards scripts/verify-workspace.sh scripts/check-handoff.sh catalog 导航与工具投影"
-  echo "将初始化自管区（若缺失）：docs/ features/ containers/ 等 scaffold"
-  echo "将写入清单：.agents/harness/ai4se-infra.json 与 project.json（若缺失）"
+  echo "将写入托管区：.workspace/（skills、standards、scripts、harness）与导航、工具投影。该目录不进入 Git。"
+  echo "将初始化自管区（若缺失）：docs/ features/ src/ 等 scaffold"
+  echo "将写入清单：.workspace/harness/ai4se-infra.json 与 project.json（若缺失）"
   exit 0
 fi
 
 mkdir -p "$TARGET"
 PROJECT_ROOT="$(cd "$TARGET" && pwd)"
-MANIFEST="$PROJECT_ROOT/.agents/harness/ai4se-infra.json"
-PROJECT_JSON="$PROJECT_ROOT/.agents/harness/project.json"
+MANIFEST="$PROJECT_ROOT/.workspace/harness/ai4se-infra.json"
+PROJECT_JSON="$PROJECT_ROOT/.workspace/harness/project.json"
 
 if [ -f "$PROJECT_JSON" ]; then
   PROJECT_NAME="$(read_project_field "$PROJECT_JSON" name)"
@@ -175,30 +175,30 @@ echo "项目：${PROJECT_NAME}"
 echo "工具：${TOOLS_LABEL}"
 
 mkdir -p \
-  "$PROJECT_ROOT/.agents/skills" \
-  "$PROJECT_ROOT/.agents/harness" \
-  "$PROJECT_ROOT/.agents/overlay" \
-  "$PROJECT_ROOT/.agents/local" \
+  "$PROJECT_ROOT/.workspace/skills" \
+  "$PROJECT_ROOT/.workspace/harness" \
+  "$PROJECT_ROOT/.workspace/overlay" \
+  "$PROJECT_ROOT/.workspace/local" \
+  "$PROJECT_ROOT/.workspace/standards" \
+  "$PROJECT_ROOT/.workspace/scripts" \
   "$PROJECT_ROOT/docs/intake" \
   "$PROJECT_ROOT/docs/business" \
   "$PROJECT_ROOT/docs/technical" \
   "$PROJECT_ROOT/docs/pending-sync" \
-  "$PROJECT_ROOT/docs/standards" \
   "$PROJECT_ROOT/docs/project-standards" \
   "$PROJECT_ROOT/docs/test-cases" \
   "$PROJECT_ROOT/docs/ops" \
   "$PROJECT_ROOT/features" \
-  "$PROJECT_ROOT/containers" \
-  "$PROJECT_ROOT/scripts"
+  "$PROJECT_ROOT/src"
 
 if [ "$FORCE" -eq 1 ] || [ ! -f "$MANIFEST" ]; then
-  copy_tree_overwrite "$MANAGED/skills" "$PROJECT_ROOT/.agents/skills"
-  copy_tree_overwrite "$MANAGED/standards" "$PROJECT_ROOT/docs/standards"
-  copy_tree_overwrite "$MANAGED/overlay" "$PROJECT_ROOT/.agents/overlay"
-  copy_file "$MANAGED/verify-workspace.sh" "$PROJECT_ROOT/scripts/verify-workspace.sh"
-  copy_file "$MANAGED/check-handoff.sh" "$PROJECT_ROOT/scripts/check-handoff.sh"
-  chmod +x "$PROJECT_ROOT/scripts/verify-workspace.sh" "$PROJECT_ROOT/scripts/check-handoff.sh"
-  copy_file "$CATALOG" "$PROJECT_ROOT/.agents/harness/catalog.json"
+  copy_tree_overwrite "$MANAGED/skills" "$PROJECT_ROOT/.workspace/skills"
+  copy_tree_overwrite "$MANAGED/standards" "$PROJECT_ROOT/.workspace/standards"
+  copy_tree_overwrite "$MANAGED/overlay" "$PROJECT_ROOT/.workspace/overlay"
+  copy_file "$MANAGED/verify-workspace.sh" "$PROJECT_ROOT/.workspace/scripts/verify-workspace.sh"
+  copy_file "$MANAGED/check-handoff.sh" "$PROJECT_ROOT/.workspace/scripts/check-handoff.sh"
+  chmod +x "$PROJECT_ROOT/.workspace/scripts/verify-workspace.sh" "$PROJECT_ROOT/.workspace/scripts/check-handoff.sh"
+  copy_file "$CATALOG" "$PROJECT_ROOT/.workspace/harness/catalog.json"
   render_navigation "$PROJECT_ROOT" "$MANAGED" "$TOOLS_LABEL"
   link_skills_for_tools "$PROJECT_ROOT" "$TOOLS_LABEL"
 else
@@ -206,7 +206,7 @@ else
 fi
 
 copy_tree_if_missing "$SCAFFOLD" "$PROJECT_ROOT"
-write_project_json "$PROJECT_ROOT/.agents/harness/project.json"
+write_project_json "$PROJECT_ROOT/.workspace/harness/project.json"
 write_manifest "$MANIFEST"
 
 if [ ! -d "$PROJECT_ROOT/.git" ] && command -v git >/dev/null 2>&1; then
@@ -214,4 +214,4 @@ if [ ! -d "$PROJECT_ROOT/.git" ] && command -v git >/dev/null 2>&1; then
   echo "已 git init。提交与推送由人完成。"
 fi
 
-echo "完成。下一步：在 Workspace 里运行 scripts/verify-workspace.sh，通过后提交。"
+echo "完成。下一步：在 Workspace 里运行 .workspace/scripts/verify-workspace.sh，通过后提交。"

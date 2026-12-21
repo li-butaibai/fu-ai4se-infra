@@ -20,12 +20,12 @@ Infra {{INFRA_VERSION}}。已投影工具：{{TOOLS}}。
 | 本迭代技术方案 | `features/<milestone>/feature_<name>/technical/` |
 | 一个 Story 的开发 | 该 Story 文件，以及它指向的本迭代切片 |
 | 已沉淀的整体背景 | `docs/business/`、`docs/technical/` |
-| 默认工程规矩 | `docs/standards/` |
+| 默认工程规矩 | `.workspace/standards/` |
 | 本项目额外规矩 | `docs/project-standards/`（冲突时以这里为准） |
 | 零散待写回草稿 | `docs/pending-sync/` |
 | 测试报告 | `docs/test-cases/` |
 | 线上问题 | `docs/ops/` |
-| 服务代码 | `containers/<repo>/` 与该仓 README |
+| 服务代码 | `src/<repo>/` 与该仓 README |
 
 ## 五环
 
@@ -40,21 +40,23 @@ Infra {{INFRA_VERSION}}。已投影工具：{{TOOLS}}。
 | 运维环 `ops` | 线上事件 | 不看本迭代进度；改代码仍走 `dev-story` |
 | 知识环 `sync-feature` | 每条 Story 都是 `done` 或 `dropped` | 零散写回用 `context` |
 
-看门禁：`scripts/check-handoff.sh <milestone> <name>`。只问一步：再加 Skill 名，开着退出 0，关着退出 1。
+看门禁：`.workspace/scripts/check-handoff.sh <milestone> <name>`。只问一步：再加 Skill 名，开着退出 0，关着退出 1。
 
-Skill 在 `.agents/skills/`，清单见 `.agents/harness/catalog.json`。这些是单步：人点名一次做一步。业务侧单步用 `ba-` 前缀。`loop-` 前缀留给整环批量、自动端到端，当前未提供。
+Skill 在 `.workspace/skills/`，清单见 `.workspace/harness/catalog.json`。这些是单步：人点名一次做一步。业务侧单步用 `ba-` 前缀。`loop-` 前缀留给整环批量、自动端到端，当前未提供。
 
 提交 Workspace 用 `git-submit`：add、commit、`pull --rebase`、处理冲突、push。它不合并主分支。
 
-改 `containers/<repo>/` 用 `git-worktree`：建 `feature/<milestone>/<name>` 分支和 `.worktrees/<repo>/` 独立目录，在其中开发和测试，推送分支后清理本地 worktree。MR 由人提交。
+改 `src/<repo>/` 用 `git-worktree`：建 `feature/<milestone>/<name>` 分支和 `.worktrees/<repo>/` 独立目录，在其中开发和测试，推送分支后清理本地 worktree。MR 由人提交。
+
+用户要添加代码库时用 `add-repo`，以 submodule 挂到 `src/<name>/`。
 
 ## 门禁
 
-- 形状：`scripts/verify-workspace.sh`
-- 五环衔接：`scripts/check-handoff.sh <milestone> <name>`
+- 形状：`.workspace/scripts/verify-workspace.sh`
+- 五环衔接：`.workspace/scripts/check-handoff.sh <milestone> <name>`
 - 推远端前：被改服务仓 README 所写自动化测试全部通过
 - 禁止自动合并主分支
-- 不要手改 `docs/standards/`；本项目规范写 `docs/project-standards/`
+- 不要手改 `.workspace/standards/`；本项目规范写 `docs/project-standards/`
 - 不要把未同步的 `features/` 半成品当成 `docs/` 整体真理
 
 ## 状态

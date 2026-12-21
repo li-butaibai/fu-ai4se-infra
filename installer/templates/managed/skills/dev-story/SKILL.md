@@ -11,7 +11,7 @@ description: 按依赖顺序一次实现 features/<milestone>/feature_<name>/ �
 
 ## 读什么
 
-该 Story、它指向的本迭代业务/技术切片、相关服务仓 README、`docs/standards/` 与 `docs/project-standards/`。需要整体背景时再读 `docs/` 已沉淀部分。
+该 Story、它指向的本迭代业务/技术切片、相关服务仓 README、`.workspace/standards/` 与 `docs/project-standards/`。需要整体背景时再读 `docs/` 已沉淀部分。
 
 ## 模式
 
@@ -21,7 +21,7 @@ description: 按依赖顺序一次实现 features/<milestone>/feature_<name>/ �
 ## 步骤
 
 1. 缺会影响验收的信息时先问。
-2. 用 `git-worktree` 为要改的 `containers/<repo>/` 建立 feature 分支和独立目录。代码、自动化测试和评审都在那个目录里做。
+2. 用 `git-worktree` 为要改的 `src/<repo>/` 建立 feature 分支和独立目录。代码、自动化测试和评审都在那个目录里做。
 3. 无法端到端时只完成本机可测部分并记录缺口。
 4. 跑该仓 README 中的测试；失败则修，不要推远端。
 5. 决策落盘后请开发者审代码与决策。人同意后，按 `git-worktree` 推送该分支并清理本地 worktree。不要创建 MR，不要合并主分支。Workspace 自己的文档改动再用 `git-submit`。
@@ -30,4 +30,4 @@ description: 按依赖顺序一次实现 features/<milestone>/feature_<name>/ �
 
 本 Story 可评审。人合入主分支后，把该 Story 的 `status` 改为 `done`；明确不做则改为 `dropped`。整个迭代的文档同步留给 `sync-feature`，不要在这里做。
 
-机器衔接：开始前跑 `scripts/check-handoff.sh <milestone> <name> dev-story`。只做 `status: approved` 的那一条。质量环可以同时写测试计划，不必等本步结束。
+机器衔接：开始前跑 `.workspace/scripts/check-handoff.sh <milestone> <name> dev-story`。只做 `status: approved` 的那一条。质量环可以同时写测试计划，不必等本步结束。

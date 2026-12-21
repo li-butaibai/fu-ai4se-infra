@@ -1,6 +1,15 @@
 # 变更记录
 
-仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.agents/harness/ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
+仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
+
+## [0.1.10] - 2026-12-21
+
+- Infra 安装内容改到 `.workspace/`，并写入 Workspace 的 `.gitignore`。`docs/` 只保留用户沉淀的业务上下文、技术上下文和 `project-standards/`。
+
+## [0.1.9] - 2026-12-21
+
+- 代码库目录从 `containers/` 改为 `src/`。
+- 新增 `add-repo`：用户要添加代码库时，用 `git submodule add` 挂到 `src/<name>/`。
 
 ## [0.1.8] - 2026-12-21
 

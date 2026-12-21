@@ -1,25 +1,25 @@
 # 路径与占位符约定
 
-安装进 Workspace 的 Skill 使用相对路径（相对 Workspace 根），便于随仓库分发。  
+安装进 Workspace 的 Skill 使用相对路径（相对 Workspace 根）。`.workspace/` 由 install 生成，不进 Git。  
 渲染时仅替换导航类文件中的 `{{PROJECT_NAME}}`、`{{INFRA_VERSION}}`、`{{TOOLS}}`。
 
 | 约定路径 | 含义 |
 |---|---|
 | `AGENTS.md` | 导航地图 |
-| `.agents/skills/` | 托管 Skill |
+| `.workspace/skills/` | 托管 Skill |
 | `docs/` | 项目整体已沉淀上下文 |
 | `docs/intake/` | 客户原始材料 |
 | `docs/business/` | 已同步的业务沉淀 |
 | `docs/technical/` | 已同步的技术方案 / ADR |
 | `docs/pending-sync/` | 零散待写回草稿 |
-| `docs/standards/` | Infra 默认工程规矩（托管） |
+| `.workspace/standards/` | Infra 默认工程规矩（托管） |
 | `docs/project-standards/` | 本项目自定义规范 |
 | `docs/test-cases/` | 测试计划、用例、报告 |
 | `docs/ops/` | 线上问题记录 |
 | `features/<milestone>/feature_<name>/` | 当前迭代工作区 |
 | `features/_template/` | 新迭代复制用模板 |
 | `features/_done/` | 已结束迭代档案（可选） |
-| `containers/<repo>/` | 服务仓 submodule |
-| `scripts/verify-workspace.sh` | Workspace 形状检查 |
+| `src/<repo>/` | 服务仓 submodule |
+| `.workspace/scripts/verify-workspace.sh` | Workspace 形状检查 |
 
 与 ai4se-harness-suite 的差异：不使用 `docs/features` / `docs/facts` / `docs/architecture` 作为主路径；迭代过程在 `features/<milestone>/feature_<name>/`，沉淀在 `docs/`。

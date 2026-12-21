@@ -1,11 +1,11 @@
 ---
 name: git-worktree
-description: 为 containers 里的服务仓创建 feature 分支和独立 worktree，在其中开发和测试，完成后推送分支并清理本地 worktree。不创建 MR。
+description: 为 src 里的服务仓创建 feature 分支和独立 worktree，在其中开发和测试，完成后推送分支并清理本地 worktree。不创建 MR。
 ---
 
 # 服务仓 feature worktree
 
-在 `containers/<repo>/` 里开发时用本 Skill。Workspace 自己的提交用 `git-submit`。
+在 `src/<repo>/` 里开发时用本 Skill。Workspace 自己的提交用 `git-submit`。
 
 ## 何时用
 
@@ -13,7 +13,7 @@ description: 为 containers 里的服务仓创建 feature 分支和独立 worktr
 
 ## 建工作区
 
-1. 进入 `containers/<repo>/`。这个检出保持原分支，不要在这里切到 feature 分支。
+1. 进入 `src/<repo>/`。这个检出保持原分支，不要在这里切到 feature 分支。
 2. `git fetch`。默认分支用 `origin/HEAD` 指向的那一条。
 3. 分支名是 `feature/<milestone>/<name>`。独立目录是 Workspace 根下的 `.worktrees/<repo>/<milestone>-<name>/`。
 4. 分支还不存在时：
@@ -37,11 +37,11 @@ git worktree add -b "feature/<milestone>/<name>" \
 ## 完成
 
 1. 在 worktree 里 `git push -u origin HEAD`。不要 `--force`。
-2. 工作区干净后，回到 `containers/<repo>/` 执行 `git worktree remove <目录>`。还有未提交改动时停止，不要 `--force`。
+2. 工作区干净后，回到 `src/<repo>/` 执行 `git worktree remove <目录>`。还有未提交改动时停止，不要 `--force`。
 3. 把远端分支名告诉人。MR 由人自己提交。不要创建或合并 MR，不要合并主分支。
 
 ## 不要做
 
-- 不要在 `containers/<repo>/` 的原检出里改 feature 代码
+- 不要在 `src/<repo>/` 的原检出里改 feature 代码
 - 不要把 `.worktrees/` 提交进 Workspace
 - 不要在清理 worktree 之前删掉远端分支

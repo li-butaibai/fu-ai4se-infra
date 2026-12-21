@@ -11,7 +11,7 @@ description: 引导收集线上问题信息并记录根因与修复。没有生�
 
 ## 步骤
 
-1. 按 `docs/standards/templates/ops-incident.md` 列出还缺的信息。
+1. 按 `.workspace/standards/templates/ops-incident.md` 列出还缺的信息。
 2. 能读到日志就摘出与本次现象相关的片段。不能访问生产时，停止索要权限，改为列出需要人去收集的条目。
 3. 人把材料放进记录后，再判断根因和修法。
 4. 修复代码时遵守 `dev-story` 的测试与合入规则。
@@ -21,4 +21,4 @@ description: 引导收集线上问题信息并记录根因与修复。没有生�
 
 记录在 `docs/ops/`，并与对应代码变更一起进入评审。不要在修复做到一半时把记录合进主分支。
 
-机器衔接：运维环由线上事件触发。`scripts/check-handoff.sh <milestone> <name> ops` 不看本迭代走到哪。要改代码时，仍按 `dev-story` 的测试与合入规则做。
+机器衔接：运维环由线上事件触发。`.workspace/scripts/check-handoff.sh <milestone> <name> ops` 不看本迭代走到哪。要改代码时，仍按 `dev-story` 的测试与合入规则做。

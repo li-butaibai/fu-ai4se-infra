@@ -12,7 +12,7 @@ description: 依据已批准的业务设计和 Story 编写测试计划与测试
 ## 产出
 
 - 测试计划与给人执行的用例：`docs/test-cases/`
-- 迭代报告：复制 `docs/standards/templates/test-report.md`
+- 迭代报告：复制 `.workspace/standards/templates/test-report.md`
 
 报告要写明测出的问题、遗留、非问题、原因，以及问题属于哪个 feature 或 story。
 
@@ -20,10 +20,10 @@ description: 依据已批准的业务设计和 Story 编写测试计划与测试
 
 ## 回流
 
-若要修改所有项目的默认规矩，记录成给 Infra 的变更建议，不要手改 `docs/standards/`。只影响本项目的规矩写入 `docs/project-standards/`。
+若要修改所有项目的默认规矩，记录成给 Infra 的变更建议，不要手改 `.workspace/standards/`。只影响本项目的规矩写入 `docs/project-standards/`。
 
 ## 结束
 
 计划或报告已落盘。是否放行由人决定。
 
-机器衔接：`scripts/check-handoff.sh <milestone> <name> quality` 在 Story 已拆出（不再是 `draft`）时开启，用来写计划和用例。执行报告要等构建进入测试环境，这一步脚本不检查。质量环不挡住 `dev-story`。
+机器衔接：`.workspace/scripts/check-handoff.sh <milestone> <name> quality` 在 Story 已拆出（不再是 `draft`）时开启，用来写计划和用例。执行报告要等构建进入测试环境，这一步脚本不检查。质量环不挡住 `dev-story`。

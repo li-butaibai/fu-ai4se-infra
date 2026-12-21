@@ -1,6 +1,6 @@
 # AI4SE Infra 需求 Discovery
 
-状态：**已定稿 v1.2.13**（服务仓在 feature worktree 中开发，MR 由人提交）。  
+状态：**已定稿 v1.2.15**（Infra 安装内容在 `.workspace/`，不进 Git）。  
 日期：2026-12-15（Asia/Shanghai）  
 对照参考：[InspireChina/ai4se-harness-suite](https://github.com/InspireChina/ai4se-harness-suite) v0.4.1 —— **仅作参考，另起 Infra。**
 
@@ -36,7 +36,7 @@ AI4SE Infra：与业务无关的可安装工程基础设施（Skill、Rules、�
 |---|---|
 | **Infra** | 发方法论；`install` / `upgrade`；托管区可覆盖 |
 | **Workspace** | 项目元仓：上下文 + harness；团队共享；从这里开 AI 工具 |
-| **Service** | `containers/<repo>/` 下独立 git（submodule）；数量与单体/微服务不写死；**README 自描述**，不按前端/后端/移动端拆父目录 |
+| **Service** | `src/<repo>/` 下独立 git（submodule）；数量与单体/微服务不写死；**README 自描述**，不按前端/后端/移动端拆父目录 |
 
 ---
 
@@ -44,31 +44,31 @@ AI4SE Infra：与业务无关的可安装工程基础设施（Skill、Rules、�
 
 ```
 <workspace>/
-  AGENTS.md                 # 导航地图 ONLY（可投影为 CLAUDE.md 等）
-  .agents/
-    skills/                 # Infra 托管：严禁手改；upgrade 可覆盖
-    harness/                # 安装/升级清单与版本
-    overlay/                # Infra 团队级增量的安装落点（托管，可覆盖）
-    local/                  # gitignore 个人
-  docs/                     # 项目整体上下文（已沉淀、可长期引用）
-    intake/                 # 原始、未批准资料；不是团队「已定真理」
-    business/               # 已从迭代同步进来的业务沉淀
-    technical/              # 已同步的技术方案 / ADR 等
-    pending-sync/           # 零散差距草稿（非整次迭代）；人审后写入对应正文
-    standards/              # Infra 托管：默认工程规矩
+  AGENTS.md                 # 导航地图 ONLY；由 install 生成，不进 Git
+  .workspace/               # Infra 安装内容，gitignore，upgrade 可覆盖
+    skills/
+    harness/                # 安装清单与版本
+    overlay/
+    standards/              # 默认工程规矩
+    scripts/                # verify、check-handoff
+    local/                  # 个人
+  docs/                     # 进 Git：用户沉淀的上下文
+    intake/
+    business/
+    technical/
+    pending-sync/
     project-standards/      # 自管：本项目自定义规范
     test-cases/
     ops/
   features/                 # 迭代进行中的上下文（与 docs 并列）
     <milestone>/            # 里程碑或版本，如 20270130
-      feature_<name>/       # 一个 feature 的工作区
-        business/           # 本 feature 业务详细设计
-        technical/          # 本 feature 高阶技术方案
-        stories/            # User / Tech Story
-        prototypes/         # HTML 原型
-        decisions/          # 本 feature 决策日志
-  containers/               # submodule 落点
-  scripts/                  # verify 等机械门禁（托管）
+      feature_<name>/
+        business/
+        technical/
+        stories/
+        prototypes/
+        decisions/
+  src/                      # submodule 落点
 ```
 
 **`docs/` vs `features/`：**
@@ -87,7 +87,7 @@ AI4SE Infra：与业务无关的可安装工程基础设施（Skill、Rules、�
 
 **`intake/` vs `pending-sync/` vs `features/`**：`intake/` 是人自己放入并提交的客户原始材料，没有对应 Skill；`features/<milestone>/feature_<name>/` 是一个 feature 的工作区；`pending-sync/` 是零散的文档↔代码差距草稿。三者都不是「已同步的整体真理」。
 
-**`standards/`（Infra → Workspace）**：install 写入，upgrade 可覆盖，不要手改。首期预置：
+**`.workspace/standards/`（Infra → Workspace）**：install 写入，upgrade 可覆盖，不要手改，并且整个 `.workspace/` 不进 Git。克隆 Workspace 后要再跑一次 install，才会有 Skill 和默认规矩。首期预置：
 
 ```
 standards/
@@ -101,9 +101,9 @@ standards/
 
 | 层 | 位置 | 谁维护 | 升级 |
 |---|---|---|---|
-| 默认工程规矩 | `docs/standards/` | Infra | 可覆盖 |
-| 本项目自定义规范 | `docs/project-standards/` | 项目团队 | 不覆盖 |
-| 团队级增量 | Infra overlay → `.agents/overlay/` | Infra | 可覆盖 |
+| 默认工程规矩 | `.workspace/standards/` | Infra | 可覆盖，不进 Git |
+| 本项目自定义规范 | `docs/project-standards/` | 项目团队 | 不覆盖，进 Git |
+| 团队级增量 | Infra overlay → `.workspace/overlay/` | Infra | 可覆盖，不进 Git |
 
 冲突时以 `project-standards/` 为准。能机械检查的约束要落到可执行校验。
 
@@ -143,7 +143,7 @@ standards/
 | 机械硬约束 | 单测、集成测、架构测试（如 ArchUnit）、verify 脚本、原型/模板完整性检查 |
 | 人工 | 业务设计评审、技术方案评审、开发对 AI 决策与代码的评审、合主分支、QA 放行判断 |
 
-人把文首 `status` 改成 `approved` / `done` 之后，机器才放行下一环。Workspace 用 `scripts/check-handoff.sh <milestone> <name>` 查看；加上 Skill 名时，开着退出 0，关着退出 1。AI 不自己把状态改成 `approved`。
+人把文首 `status` 改成 `approved` / `done` 之后，机器才放行下一环。Workspace 用 `.workspace/scripts/check-handoff.sh <milestone> <name>` 查看；加上 Skill 名时，开着退出 0，关着退出 1。AI 不自己把状态改成 `approved`。
 
 | 环 | 机器放行条件 |
 |---|---|
@@ -238,7 +238,9 @@ BA 自检 → 提交 Workspace → 与客户业务、客户 ID、内部技术架
 
 Workspace 当前分支的 add、commit、`pull --rebase`、冲突处理和 push 用共用 Skill `git-submit`。它不合并主分支。
 
-改 `containers/<repo>/` 时，用 `git-worktree` 从默认分支建 `feature/<milestone>/<name>`，检出到 Workspace 的 `.worktrees/<repo>/<milestone>-<name>/`。代码、自动化测试和评审都在这个目录。完成后推送该分支，删除本地 worktree。MR 由人提交。`containers/<repo>/` 原来的检出不切到 feature 分支。  
+改 `src/<repo>/` 时，用 `git-worktree` 从默认分支建 `feature/<milestone>/<name>`，检出到 Workspace 的 `.worktrees/<repo>/<milestone>-<name>/`。代码、自动化测试和评审都在这个目录。完成后推送该分支，删除本地 worktree。MR 由人提交。`src/<repo>/` 原来的检出不切到 feature 分支。
+
+用户要添加代码库时，用 `add-repo` 执行 `git submodule add <url> src/<name>`。  
 
 #### 4.3.3 本地可测性
 
@@ -322,7 +324,7 @@ AI 辅助（第一期）：
 
 ## 5. Git 与 worktree
 
-- Workspace 一仓；服务多仓 submodule 于 `containers/<repo>/`  
+- Workspace 一仓；服务多仓 submodule 于 `src/<repo>/`  
 - Feature：同名分支；先子仓再 Workspace（文档+指针）  
 - Worktree 用于并行，不代替分支  
 - 主分支合入：**人审后人合**  
@@ -331,7 +333,7 @@ AI 辅助（第一期）：
 
 ## 6. 团队协作
 
-Workspace 共享 Skill、规范、上下文。个人 `.agents/local/` 与 `*.local.md` 可忽略。  
+Workspace 共享 Skill、规范、上下文。个人 `.workspace/local/` 与 `*.local.md` 可忽略。  
 BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点协同。
 
 ---
@@ -386,8 +388,8 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 
 | 区 | 升级 |
 |---|---|
-| 托管：官方 Skill、门禁脚本、`docs/standards/`（含 `templates/`） | 可覆盖 |
-| 自管：`docs/` 下业务正文（含 `business/`、`technical/`、`project-standards/`、`intake/`、`pending-sync/`、`test-cases/`、`ops/`）、`features/`、`containers/` | 不覆盖 |
+| 托管：`.workspace/`（Skill、门禁脚本、standards） | 可覆盖，gitignore |
+| 自管：`docs/` 下业务正文（含 `business/`、`technical/`、`project-standards/`、`intake/`、`pending-sync/`、`test-cases/`、`ops/`）、`features/`、`src/` | 不覆盖 |
 
 ---
 
@@ -396,7 +398,7 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 | 项 | 结论 |
 |---|---|
 | 仓策略 | 另起 Infra；suite 参考 |
-| 布局 | `containers/<repo>` submodule；README 自描述 |
+| 布局 | `src/<repo>` submodule；README 自描述 |
 | 整体 vs 迭代 | **`docs/`** = 项目整体已沉淀上下文；**`features/<milestone>/feature_<name>/`** = 迭代进行中；结束后 Skill 同步进 docs |
 | docs 内命名 | 沉淀用 **`business/`** + **`technical/`**；不用 suite 的 architecture/features |
 | 中间态 | **`docs/pending-sync/`** 仅零散差距；整次迭代过程在 `features/<milestone>/feature_<name>/`，不靠常驻 `facts/` |
@@ -437,8 +439,8 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 - **v1.2.1**：`architecture` → `technical`，`features` → `business`。  
 - **v1.2.2**：废除常驻 `facts/`；改为待审中间态，人审后晋升到对应文档。  
 - **v1.2.3**：中间态目录定名为 `docs/pending-sync/`。  
-- **v1.2.4**：`docs/standards/` 由 Infra 安装进 Workspace，属托管区。  
-- **v1.2.5**：本项目自定义规范放 `docs/project-standards/`（自管）；`.agents/overlay/` 仅作 Infra 团队级增量落点。  
+- **v1.2.4**：`.workspace/standards/` 由 Infra 安装进 Workspace，属托管区。  
+- **v1.2.5**：本项目自定义规范放 `docs/project-standards/`（自管）；`.workspace/overlay/` 仅作 Infra 团队级增量落点。  
 - **v1.2.6**：`docs/` 只承载整体沉淀；新增根目录 `feature/` 承载迭代上下文；迭代结束用 Skill 同步进 docs。  
 - **v1.2.7**：`split-stories` 定为需求环最后产出；开发环从单 Story 实现开始。  
 - **v1.2.8**：`loop-` 只表示整环批量、自动端到端。单步 Skill 使用 `intake`、`split-stories`、`dev-story` 这类名字。  
@@ -446,6 +448,8 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 - **v1.2.10**：五环衔接看文首 `status`。`check-handoff` 判定下一步能不能开始；质量环与开发环可并行，运维环独立，整次同步要等 Story 收尾。  
 - **v1.2.11**：不提供 `ba-intake`。原始材料由人放入 `docs/intake/` 并自己提交。迭代工作区改为 `features/<milestone>/feature_<name>/`，例如 `features/20270130/feature_activity/`。  
 - **v1.2.12**：共用 `git-submit` 提交 Workspace 当前分支（add、commit、pull --rebase、冲突、push）。不合并主分支。各环需要提交时调用它。  
-- **v1.2.13**：服务仓开发用 `git-worktree`。先建对应 feature 分支和独立 worktree，在其中开发、测试、评审，再推远端并清理本地 worktree。MR 由人提交。
+- **v1.2.13**：服务仓开发用 `git-worktree`。先建对应 feature 分支和独立 worktree，在其中开发、测试、评审，再推远端并清理本地 worktree。MR 由人提交。  
+- **v1.2.14**：代码库落点改为 `src/<repo>/`。用户说添加代码库时，用 `add-repo` 以 submodule 挂入。  
+- **v1.2.15**：Infra 安装内容统一放进 `.workspace/`，并加入 gitignore。`docs/` 只留用户沉淀的业务、技术和项目规范。
 
 下一步：实现随安装器演进。本文件不写业务代码。

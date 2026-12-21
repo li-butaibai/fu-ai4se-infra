@@ -26,10 +26,10 @@ description: 迭代结束后，将 features/<milestone>/feature_<name>/ 中应�
 
 - 不要把草稿、未批准 Story、仅临时打桩说明原样倒进 `docs/`
 - 不要在开发做到一半时跑本 Skill 污染整体上下文
-- 不要手改 `docs/standards/`
+- 不要手改 `.workspace/standards/`
 
 ## 结束
 
 `docs/` 已反映本迭代沉淀；`features/<milestone>/feature_<name>/` 状态明确（进行中档案或 `_done`）。整体导航仍以 `AGENTS.md` 为准。
 
-机器衔接：开始前跑 `scripts/check-handoff.sh <milestone> <name> sync-feature`。还有 Story 不是 `done` 或 `dropped` 时停止。零散写回用 `context`，不要用本步。
+机器衔接：开始前跑 `.workspace/scripts/check-handoff.sh <milestone> <name> sync-feature`。还有 Story 不是 `done` 或 `dropped` 时停止。零散写回用 `context`，不要用本步。
