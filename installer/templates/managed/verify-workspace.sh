@@ -34,10 +34,10 @@ need_dir features
 need_dir features/_template/business
 need_dir features/_template/technical
 need_dir features/_template/stories
-need_dir src
+need_dir repo
 
 need_file AGENTS.md
-need_file .workspace/harness/ai4se-infra.json
+need_file .workspace/harness/fu-ai4se-infra.json
 need_file .workspace/harness/project.json
 need_file .workspace/standards/architecture.md
 need_file .workspace/standards/layers.md

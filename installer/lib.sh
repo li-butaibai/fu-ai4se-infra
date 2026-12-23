@@ -123,7 +123,7 @@ write_manifest() {
   now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   cat > "$dest" <<EOF
 {
-  "module": "ai4se-infra",
+  "module": "fu-ai4se-infra",
   "version": "$(json_escape "$INFRA_VERSION")",
   "projectName": "$(json_escape "$PROJECT_NAME")",
   "tools": "$(json_escape "$TOOLS_LABEL")",

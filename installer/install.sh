@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 把 AI4SE Infra 装进一个新的或已有的 Workspace 目录。
+# 把 fu-ai4se-infra 装进一个新的或已有的 Workspace 目录。
 #
 # 用法：
 #   ./install.sh <workspace 目录> --name "项目名" --tools claude,cursor
@@ -138,19 +138,19 @@ done
 IFS="$old_ifs"
 
 if [ "$DRY_RUN" -eq 1 ]; then
-  echo "安装 AI4SE Infra ${INFRA_VERSION} → ${TARGET}"
+  echo "安装 fu-ai4se-infra ${INFRA_VERSION} → ${TARGET}"
   echo "项目：${PROJECT_NAME}"
   echo "工具：${TOOLS_LABEL}"
   echo "（dry-run：不写文件）"
   echo "将写入托管区：.workspace/（skills、standards、scripts、harness）与导航、工具投影。该目录不进入 Git。"
-  echo "将初始化自管区（若缺失）：docs/ features/ src/ 等 scaffold"
-  echo "将写入清单：.workspace/harness/ai4se-infra.json 与 project.json（若缺失）"
+  echo "将初始化自管区（若缺失）：docs/ features/ repo/ 等 scaffold"
+  echo "将写入清单：.workspace/harness/fu-ai4se-infra.json 与 project.json（若缺失）"
   exit 0
 fi
 
 mkdir -p "$TARGET"
 PROJECT_ROOT="$(cd "$TARGET" && pwd)"
-MANIFEST="$PROJECT_ROOT/.workspace/harness/ai4se-infra.json"
+MANIFEST="$PROJECT_ROOT/.workspace/harness/fu-ai4se-infra.json"
 PROJECT_JSON="$PROJECT_ROOT/.workspace/harness/project.json"
 
 if [ -f "$PROJECT_JSON" ]; then
@@ -170,7 +170,7 @@ if [ -f "$MANIFEST" ]; then
   fi
 fi
 
-echo "安装 AI4SE Infra ${INFRA_VERSION} → ${PROJECT_ROOT}"
+echo "安装 fu-ai4se-infra ${INFRA_VERSION} → ${PROJECT_ROOT}"
 echo "项目：${PROJECT_NAME}"
 echo "工具：${TOOLS_LABEL}"
 
@@ -188,7 +188,7 @@ mkdir -p \
   "$PROJECT_ROOT/docs/test-cases" \
   "$PROJECT_ROOT/docs/ops" \
   "$PROJECT_ROOT/features" \
-  "$PROJECT_ROOT/src"
+  "$PROJECT_ROOT/repo"
 
 if [ "$FORCE" -eq 1 ] || [ ! -f "$MANIFEST" ]; then
   copy_tree_overwrite "$MANAGED/skills" "$PROJECT_ROOT/.workspace/skills"

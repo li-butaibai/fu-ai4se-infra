@@ -1,6 +1,6 @@
-# AI4SE Infra 需求 Discovery
+# fu-ai4se-infra 需求 Discovery
 
-状态：**已定稿 v1.2.35**（`loop-run` 里的断点不中断，记成决策后继续）。  
+状态：**已定稿 v1.2.36**（代码库落点 `repo/`；feature worktree 落在该 feature 的 `worktrees/`）。  
 日期：2026-12-15（Asia/Shanghai）  
 对照参考：[InspireChina/ai4se-harness-suite](https://github.com/InspireChina/ai4se-harness-suite) v0.4.1 —— **仅作参考，另起 Infra。**
 
@@ -23,7 +23,7 @@
 
 ## 1. 这是什么
 
-AI4SE Infra：与业务无关的可安装工程基础设施（Skill、Rules、模板、目录约定、机械门禁、安装/升级脚本）。  
+fu-ai4se-infra：与业务无关的可安装工程基础设施（Skill、Rules、模板、目录约定、机械门禁、安装/升级脚本）。  
 第一期交付方法论文物；**MVP = 绿场项目从 0→1**（项目进入 Phase 2+ 后，**以代码为 as-built 唯一基线**，见 §4.6）。
 
 不是：代码一次性生成器、自建工单/CI/监控产品、多工具文件锁引擎。
@@ -36,7 +36,7 @@ AI4SE Infra：与业务无关的可安装工程基础设施（Skill、Rules、�
 |---|---|
 | **Infra** | 发方法论；`install` / `upgrade`；托管区可覆盖 |
 | **Workspace** | 项目元仓：上下文 + harness；团队共享；从这里开 AI 工具 |
-| **Service** | `src/<repo>/` 下独立 git（submodule）；数量与单体/微服务不写死；**README 自描述**，不按前端/后端/移动端拆父目录 |
+| **Service** | `repo/<repo>/` 下独立 git（submodule）；数量与单体/微服务不写死；**README 自描述**，不按前端/后端/移动端拆父目录 |
 
 ---
 
@@ -67,7 +67,8 @@ AI4SE Infra：与业务无关的可安装工程基础设施（Skill、Rules、�
         stories/
         prototypes/
         decisions/
-  src/                      # submodule 落点
+        worktrees/          # 本 feature 的服务仓 worktree，不进 Git
+  repo/                     # submodule 落点
 ```
 
 **`docs/` vs `features/`：**
@@ -170,7 +171,7 @@ standards/
 
 #### 4.1.3 业务详细设计说明书（按模块或整体+索引）
 
-落在 `features/<milestone>/feature_<name>/business/`。写边界和流程之前，先对照 `src/` 里这块的现有实现。
+落在 `features/<milestone>/feature_<name>/business/`。写边界和流程之前，先对照 `repo/` 里这块的现有实现。
 
 需求背景整个 feature 写一份，其中包含相对代码基线的差距。一个 feature 有多个功能时，下面五项按功能各写一遍：
 
@@ -188,13 +189,13 @@ standards/
 
 - 默认画成可在浏览器打开的 HTML，覆盖主流程和主要校验失败状态。
 - 部分场景改用 Figma 或其他工具。链接、画板和供开发对照的版本写在 `prototypes/`，不只留在对话里。
-- 视觉规范由项目写在 `docs/project-standards/vi.md`。已定义则新界面遵循它，并对照 `src/` 里已有界面，能复用的组件就复用。未定义时先问人：先写 VI，或本轮只按现有实现来画。不自己编一套视觉。
+- 视觉规范由项目写在 `docs/project-standards/vi.md`。已定义则新界面遵循它，并对照 `repo/` 里已有界面，能复用的组件就复用。未定义时先问人：先写 VI，或本轮只按现有实现来画。不自己编一套视觉。
 
 这一步不改业务方案的 `status`，也不作为技术方案和拆 Story 的放行条件。
 
 #### 4.1.5 以现有代码为基线
 
-`ba-solution-design` 开始时就读 `src/` 里这块的实现，并把结果写进业务方案开头，而不是另写一份可跳过的差距稿。
+`ba-solution-design` 开始时就读 `repo/` 里这块的实现，并把结果写进业务方案开头，而不是另写一份可跳过的差距稿。
 
 - 已经存在的行为以代码为准。方案第一部分是需求背景，其中写差距：现有能力，以及本次要补上的。不写看过哪些文件。
 - 例如现有 SLA 不能配置，本次增加可配置；现有 SLA 不能暂停，本次支持暂停。代码里还没有的能力，现有能力写「还没有」。
@@ -236,7 +237,7 @@ BA 自检 → 提交 Workspace → 与客户业务、客户 ID、内部技术架
 
 #### 4.3.2 单 Story 执行节奏
 
-1. 准备基础环境：要改的 `src/<repo>/` 先核对默认分支是否已是远端最新，不是则快进更新，再创建 feature 分支和 worktree。更新失败或工作区不干净时停止  
+1. 准备基础环境：要改的 `repo/<repo>/` 先核对默认分支是否已是远端最新，不是则快进更新，再创建 feature 分支和 worktree。更新失败或工作区不干净时停止  
 2. 在这套最新代码上写 spec：实现范围、要守的架构约束、自动化测试用例。断点是安全、破坏性变更、契约变化、与验收冲突、缺了会影响验收的信息。有断点就停下问人，不写代码。没有断点就在已建好的 worktree 里继续  
 3. 同步实现业务代码和测试代码，遵守 `architecture.md`、`layers.md` 与 `docs/project-standards/`  
 4. 本 Story 改到的前端和后端都能在本地启动、且不依赖拉不起来的外部系统时，按 README 启动服务，跑通 spec 里的功能测试。否则只完成本机可测的单元和集成，缺口记入决策，不假装测通  
@@ -250,9 +251,9 @@ BA 自检 → 提交 Workspace → 与客户业务、客户 ID、内部技术架
 
 Workspace 当前分支的 add、commit、`pull --rebase`、冲突处理和 push 用共用 Skill `git-submit`。它不合并主分支。
 
-改 `src/<repo>/` 之前先准备基础环境：`git fetch` 后，默认分支落后于远端时快进更新，不能快进或工作区不干净则停止。然后再用 `git-worktree` 从这条最新的默认分支建 `feature/<milestone>/<name>`，检出到 Workspace 的 `.worktrees/<repo>/<milestone>-<name>/`。代码、自动化测试和评审都在这个目录。完成后推送该分支，删除本地 worktree。MR 由人提交。`src/<repo>/` 原来的检出不切到 feature 分支。
+改 `repo/<repo>/` 之前先准备基础环境：`git fetch` 后，默认分支落后于远端时快进更新，不能快进或工作区不干净则停止。然后再用 `git-worktree` 从这条最新的默认分支建 `feature/<milestone>/<name>`，检出到该 feature 的 `features/<milestone>/feature_<name>/worktrees/<repo>/`。代码、自动化测试和评审都在这个目录。完成后推送该分支，删除本地 worktree。MR 由人提交。`repo/<repo>/` 原来的检出不切到 feature 分支。
 
-用户要添加代码库时，用 `add-repo` 执行 `git submodule add <url> src/<name>`。  
+用户要添加代码库时，用 `add-repo` 执行 `git submodule add <url> repo/<name>`。  
 
 #### 4.3.3 本地可测性
 
@@ -336,7 +337,8 @@ AI 辅助（第一期）：
 
 ## 5. Git 与 worktree
 
-- Workspace 一仓；服务多仓 submodule 于 `src/<repo>/`  
+- Workspace 一仓；服务多仓 submodule 于 `repo/<repo>/`  
+- 各 feature 的服务仓 worktree 落在 `features/<milestone>/feature_<name>/worktrees/<repo>/`，不进 Git  
 - Feature：同名分支；先子仓再 Workspace（文档+指针）  
 - Worktree 用于并行，不代替分支  
 - 主分支合入：**人审后人合**  
@@ -384,7 +386,7 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 
 ### 9.1 install
 
-1. Clone Infra（如 GitHub 上的 AI4SE Infra 仓）  
+1. Clone Infra（如 GitHub 上的 fu-ai4se-infra 仓）  
 2. 执行 install/init，指定未来 Workspace 目录  
 3. 输入项目名等基本信息  
 4. **多选**目标工具（MVP 深支持 Claude Code、Cursor；选项可扩展）  
@@ -401,7 +403,7 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 | 区 | 升级 |
 |---|---|
 | 托管：`.workspace/`（Skill、门禁脚本、standards） | 可覆盖，gitignore |
-| 自管：`docs/` 下业务正文（含 `business/`、`technical/`、`project-standards/`、`intake/`、`test-cases/`、`ops/`）、`features/`、`src/` | 不覆盖 |
+| 自管：`docs/` 下业务正文（含 `business/`、`technical/`、`project-standards/`、`intake/`、`test-cases/`、`ops/`）、`features/`、`repo/` | 不覆盖 |
 
 ---
 
@@ -410,7 +412,7 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 | 项 | 结论 |
 |---|---|
 | 仓策略 | 另起 Infra；suite 参考 |
-| 布局 | `src/<repo>` submodule；README 自描述 |
+| 布局 | `repo/<repo>` submodule；README 自描述；feature worktree 在该 feature 的 `worktrees/<repo>/` |
 | 整体 vs 迭代 | **`docs/`** = 项目整体已沉淀上下文；**`features/<milestone>/feature_<name>/`** = 迭代进行中；结束后 Skill 同步进 docs |
 | docs 内命名 | 沉淀用 **`business/`** + **`technical/`**；不用 suite 的 architecture/features |
 | 中间态 | 迭代过程在 `features/<milestone>/feature_<name>/`。本次不改的文档差距记在 Story 决策记录。不设常驻 `facts/` 或 `pending-sync/` |
@@ -483,5 +485,6 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 - **v1.2.33**：`loop-run` 的每一条 `dev-run` 交给一个新的 subagent。父流程只排顺序和收结果。没有 subagent 时停止。
 - **v1.2.34**：`loop-run` 的队列和当前 Story 写在 `decisions/loop-run.md`。每条开始前标成进行中。中断后再次点名，从第一条未完成的 Story 接着做。
 - **v1.2.35**：单独点名 `dev-run` 时，断点停下来问人。`loop-run` 里的断点不中断，记成决策后继续。说不出桩或代码库不能快进时仍停止。
+- **v1.2.36**：代码库落点由 `src/<repo>/` 改为 `repo/<repo>/`。各 feature 的服务仓 worktree 落在 `features/<milestone>/feature_<name>/worktrees/<repo>/`，不再用根目录 `.worktrees/`。
 
 下一步：实现随安装器演进。本文件不写业务代码。

@@ -1,9 +1,9 @@
 ---
-name: install-ai4se-infra
-description: 把 AI4SE Infra 安装或升级到指定 Workspace。用户说初始化 workspace、安装 infra、升级 harness 时使用。
+name: install-fu-ai4se-infra
+description: 把 fu-ai4se-infra 安装或升级到指定 Workspace。用户说初始化 workspace、安装 infra、升级 harness 时使用。
 ---
 
-# 安装 / 升级 AI4SE Infra
+# 安装 / 升级 fu-ai4se-infra
 
 ## 安装
 

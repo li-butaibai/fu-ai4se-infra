@@ -5,4 +5,4 @@
 /CLAUDE.md
 *.local.md
 .DS_Store
-.worktrees/
+features/**/worktrees/

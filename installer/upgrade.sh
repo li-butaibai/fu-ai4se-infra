@@ -61,12 +61,15 @@ if [ "$OFFLINE" -ne 1 ] && git -C "$INFRA_ROOT" rev-parse --is-inside-work-tree 
 fi
 
 PROJECT_ROOT="$(cd "$TARGET" && pwd)"
-MANIFEST="$PROJECT_ROOT/.workspace/harness/ai4se-infra.json"
+MANIFEST="$PROJECT_ROOT/.workspace/harness/fu-ai4se-infra.json"
 PROJECT_JSON="$PROJECT_ROOT/.workspace/harness/project.json"
+LEGACY_MANIFEST="$PROJECT_ROOT/.workspace/harness/ai4se-infra.json"
 OLD_MANIFEST="$PROJECT_ROOT/.agents/harness/ai4se-infra.json"
 OLD_PROJECT_JSON="$PROJECT_ROOT/.agents/harness/project.json"
 
-if [ ! -f "$MANIFEST" ] && [ -f "$OLD_MANIFEST" ]; then
+if [ ! -f "$MANIFEST" ] && [ -f "$LEGACY_MANIFEST" ]; then
+  MANIFEST="$LEGACY_MANIFEST"
+elif [ ! -f "$MANIFEST" ] && [ -f "$OLD_MANIFEST" ]; then
   MANIFEST="$OLD_MANIFEST"
 fi
 if [ ! -f "$PROJECT_JSON" ] && [ -f "$OLD_PROJECT_JSON" ]; then
@@ -107,7 +110,7 @@ echo
 echo "不会覆盖："
 echo "  docs/business docs/technical docs/project-standards"
 echo "  docs/intake docs/test-cases docs/ops"
-echo "  features/ src/"
+echo "  features/ repo/"
 echo
 echo "变更记录："
 sed -n '1,80p' "$INFRA_ROOT/CHANGELOG.md"
@@ -127,7 +130,8 @@ chmod +x "$PROJECT_ROOT/.workspace/scripts/verify-workspace.sh" "$PROJECT_ROOT/.
 copy_file "$INSTALLER_DIR/catalog.json" "$PROJECT_ROOT/.workspace/harness/catalog.json"
 render_navigation "$PROJECT_ROOT" "$MANAGED" "$TOOLS_LABEL"
 link_skills_for_tools "$PROJECT_ROOT" "$TOOLS_LABEL"
-write_manifest "$PROJECT_ROOT/.workspace/harness/ai4se-infra.json"
+write_manifest "$PROJECT_ROOT/.workspace/harness/fu-ai4se-infra.json"
+rm -f "$PROJECT_ROOT/.workspace/harness/ai4se-infra.json"
 
 rm -rf "$PROJECT_ROOT/docs/standards" \
   "$PROJECT_ROOT/.agents/skills" \

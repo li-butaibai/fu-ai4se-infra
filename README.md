@@ -1,8 +1,8 @@
-# AI4SE Infra
+# fu-ai4se-infra
 
 与具体业务无关的工程基础设施。装进业务项目的 Workspace 后，人和 AI 共用同一份项目上下文。
 
-范围以 [`docs/discovery/AI4SE-Infra-需求-Discovery.md`](docs/discovery/AI4SE-Infra-需求-Discovery.md) v1.2.6 为准。当前版本见 [`VERSION`](VERSION)。
+范围以 [`docs/discovery/fu-ai4se-infra-需求-Discovery.md`](docs/discovery/fu-ai4se-infra-需求-Discovery.md) 为准。当前版本见 [`VERSION`](VERSION)。
 
 ## 现在能做什么
 
@@ -47,4 +47,4 @@ Skill 是 L3 步骤说明，供人在工具里点名执行，不是自动编排�
 
 | 托管（upgrade 可覆盖） | 自管（不覆盖） |
 |---|---|
-| `.workspace/`（Skill、默认规矩、门禁脚本、导航）。不进 Git | `docs/` 下业务正文、`features/`、`src/` |
+| `.workspace/`（Skill、默认规矩、门禁脚本、导航）。不进 Git | `docs/` 下业务正文、`features/`、`repo/` |

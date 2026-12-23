@@ -20,7 +20,7 @@ Workspace 根仓库有要留下的改动，例如 `docs/`、`features/`、导航
 5. 出现冲突时停在冲突上：`git status` 列出文件，读两边后按这次改动的意图改完，`git add` 已解决的文件，再 `git rebase --continue`。不要 `rebase --skip`，不要整文件用 `--ours` 或 `--theirs` 盖掉。人要求放弃这次变基时用 `git rebase --abort`。
 6. `git push`。没有上游时用 `git push -u origin HEAD`。不要 `--force`。不要合并主分支。
 
-服务仓的代码要先在 `src/<repo>/` 里提交并推送。Workspace 这次只在需要时记录已经推送过的子模块指针。
+服务仓的代码要先在 `repo/<repo>/` 里提交并推送。Workspace 这次只在需要时记录已经推送过的子模块指针。
 
 ## 结束
 

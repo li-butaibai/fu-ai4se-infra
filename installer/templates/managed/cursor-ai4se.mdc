@@ -3,7 +3,7 @@ description: AI4SE Workspace 导航。先读 AGENTS.md，再按任务打开单�
 alwaysApply: true
 ---
 
-项目 {{PROJECT_NAME}} 使用 AI4SE Infra {{INFRA_VERSION}}。
+项目 {{PROJECT_NAME}} 使用 fu-ai4se-infra {{INFRA_VERSION}}。
 
 先读仓库根目录的 AGENTS.md。不要一次加载整个 docs 目录。
 

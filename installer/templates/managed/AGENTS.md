@@ -24,7 +24,7 @@ Infra {{INFRA_VERSION}}。已投影工具：{{TOOLS}}。
 | 本项目额外规矩 | `docs/project-standards/`（冲突时以这里为准） |
 | 测试报告 | `docs/test-cases/` |
 | 线上问题 | `docs/ops/` |
-| 服务代码 | `src/<repo>/` 与该仓 README |
+| 服务代码 | `repo/<repo>/` 与该仓 README |
 
 ## 五环
 
@@ -47,9 +47,9 @@ Skill 在 `.workspace/skills/`，清单见 `.workspace/harness/catalog.json`。�
 
 提交 Workspace 用 `git-submit`：add、commit、`pull --rebase`、处理冲突、push。它不合并主分支。
 
-改 `src/<repo>/` 用 `git-worktree`：建 `feature/<milestone>/<name>` 分支和 `.worktrees/<repo>/` 独立目录，在其中开发和测试，推送分支后清理本地 worktree。MR 由人提交。
+改 `repo/<repo>/` 用 `git-worktree`：建 `feature/<milestone>/<name>` 分支和本 feature 下的 `worktrees/<repo>/`，在其中开发和测试，推送分支后清理本地 worktree。MR 由人提交。
 
-用户要添加代码库时用 `add-repo`，以 submodule 挂到 `src/<name>/`。
+用户要添加代码库时用 `add-repo`，以 submodule 挂到 `repo/<name>/`。
 
 ## 门禁
 

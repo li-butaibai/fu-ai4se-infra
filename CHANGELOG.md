@@ -1,6 +1,12 @@
 # 变更记录
 
-仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
+仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/fu-ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
+
+## [0.1.26] - 2026-12-23
+
+- 工程名由 `AI4SE Infra` 改为 `fu-ai4se-infra`（清单改为 `.workspace/harness/fu-ai4se-infra.json`，升级时自动迁移旧版 `ai4se-infra.json`）。
+- 代码库目录由 `src/` 改为 `repo/`。`add-repo`、导航与门禁同步更新。
+- 服务仓 worktree 落在对应 feature 的 `features/<milestone>/feature_<name>/worktrees/<repo>/`，不再用根目录 `.worktrees/`。
 
 ## [0.1.25] - 2026-12-21
 

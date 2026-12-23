@@ -1,5 +1,5 @@
 {
-  "version": "0.1.25",
+  "version": "0.1.26",
   "naming": "单步 Skill 由人点名一次做一步。业务侧单步用 ba- 前缀。loop- 前缀表示整环批量、自动端到端，当前提供 loop-run。迭代目录是 features/<milestone>/feature_<name>/。环与环之间用文首 status 衔接，由 .workspace/scripts/check-handoff.sh 判定能不能开始。原始材料由人放入 docs/intake/ 并自己提交，没有对应 Skill。",
   "groups": {
     "requirements": [
@@ -57,7 +57,7 @@
         "name": "dev-run",
         "description": "一次实现一个 Story。默认准备环境并落地代码和测试。--dry-run 只检查做 spec 会遇到哪些断点，不写 spec，不改文件",
         "when": "Story 已 approved，且它写下的前置 Story 已 done 或 dropped",
-        "produces": ["features/<milestone>/feature_<name>/stories/*-spec.md", "src/** 代码与测试", "features/<milestone>/feature_<name>/ 决策记录"],
+        "produces": ["features/<milestone>/feature_<name>/stories/*-spec.md", "repo/** 代码与测试", "features/<milestone>/feature_<name>/ 决策记录"],
         "dependsOn": ["split-stories"],
         "next": ["dev-run", "sync-feature"]
       },
@@ -65,7 +65,7 @@
         "name": "loop-run",
         "description": "按依赖顺序自动实现一个 feature 的全部已批准 Story，或指定清单。每条 dev-run 一个 subagent。断点记成决策后继续。进度写在 decisions/loop-run.md",
         "when": "要一次做完一个 feature 里多条已 approved 的 Story 时",
-        "produces": ["src/** 代码与测试", "features/<milestone>/feature_<name>/decisions/loop-run.md"],
+        "produces": ["repo/** 代码与测试", "features/<milestone>/feature_<name>/decisions/loop-run.md"],
         "dependsOn": ["split-stories"],
         "next": ["sync-feature"]
       }
@@ -120,16 +120,16 @@
       {
         "name": "git-worktree",
         "description": "先把服务仓默认分支更新到远端最新，再创建 feature 分支和独立 worktree，推送后清理，不创建 MR",
-        "when": "准备改 src/<repo>/ 的基础环境时",
+        "when": "准备改 repo/<repo>/ 的基础环境时",
         "produces": ["远端 feature 分支"],
         "dependsOn": [],
         "next": []
       },
       {
         "name": "add-repo",
-        "description": "把用户给出的 Git 仓库以 submodule 添加到 src/<name>",
+        "description": "把用户给出的 Git 仓库以 submodule 添加到 repo/<name>",
         "when": "用户说给我添加这个代码库，或给出仓库地址时",
-        "produces": ["src/<name>/**", ".gitmodules"],
+        "produces": ["repo/<name>/**", ".gitmodules"],
         "dependsOn": [],
         "next": ["git-submit"]
       }

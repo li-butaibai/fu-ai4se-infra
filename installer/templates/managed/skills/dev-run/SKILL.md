@@ -29,8 +29,8 @@ description: 按依赖顺序一次实现一个 Story。默认先准备环境再�
 
 人调用 `dev-run --dry-run` 时用这一节，不执行下面的默认步骤。
 
-1. 同样先确认这条 Story 已 `approved`，前置已收尾。从 Story 和技术方案确定要改的 `src/<repo>/`。看不出来要改哪个仓时，这条本身就是断点，写在检查结果里。
-2. 对每个仓只做 `git fetch`，阅读 `origin/HEAD` 指向的默认分支上的代码。不合并，不创建 feature 分支，不创建 worktree，不改 `src/<repo>/` 的检出。
+1. 同样先确认这条 Story 已 `approved`，前置已收尾。从 Story 和技术方案确定要改的 `repo/<repo>/`。看不出来要改哪个仓时，这条本身就是断点，写在检查结果里。
+2. 对每个仓只做 `git fetch`，阅读 `origin/HEAD` 指向的默认分支上的代码。不合并，不创建 feature 分支，不创建 worktree，不改 `repo/<repo>/` 的检出。
 3. 对照 Story、技术方案和这份代码，检查若现在写 spec 会遇到哪些断点。不写 spec，不写 `*-spec.md`，不改 Story，不改业务方案或技术方案，不改 `docs/`，不写决策记录，不改代码。
 4. 没有断点时回复「无断点，可以按默认模式写 spec 并落地」。
 5. 有断点时逐条列出：断在哪、缺什么信息、要改 Story 的哪一节或业务方案、技术方案的哪一节。只列在回复里，不改文件。
@@ -39,7 +39,7 @@ description: 按依赖顺序一次实现一个 Story。默认先准备环境再�
 
 以下是默认模式。
 
-1. 准备基础环境。从这条 Story 和它指向的技术方案确定要改的 `src/<repo>/`。看不出来要改哪个仓时先问人。对每个仓按 `git-worktree` 做：确认默认分支相对远端是否最新，不是则快进更新，然后创建 `feature/<milestone>/<name>` 和 `.worktrees/<repo>/<milestone>-<name>/`。一条 Story 改多个仓时，每个仓各准备一次，用同一条分支名。`src/<repo>/` 原检出不切到 feature 分支。更新失败或工作区不干净时停止，不写 spec，不写代码。
+1. 准备基础环境。从这条 Story 和它指向的技术方案确定要改的 `repo/<repo>/`。看不出来要改哪个仓时先问人。对每个仓按 `git-worktree` 做：确认默认分支相对远端是否最新，不是则快进更新，然后创建 `feature/<milestone>/<name>` 和本 feature 下的 `worktrees/<repo>/`。一条 Story 改多个仓时，每个仓各准备一次，用同一条分支名。`repo/<repo>/` 原检出不切到 feature 分支。更新失败或工作区不干净时停止，不写 spec，不写代码。
 2. 在这套最新代码上写 spec。spec 与该 Story 放在同一目录，文件名是 Story 文件名去掉 `.md` 再加 `-spec.md`。复制 `.workspace/standards/templates/story-spec.md`。依据是这条 Story、它指向的技术方案，以及刚更新过的代码。
 3. spec 写清实现范围、本 Story 要守的架构约束，以及自动化测试用例。用例覆盖这条 Story 的验收和失败分支，层级是单元、集成，或功能。给人执行的测试计划和报告仍由 `quality` 写。
 4. 写完 spec 先看断点。任务里没有来源时，有断点就停下来问人，不写代码。来源是 `loop-run` 时，把断点写成决策后继续。没有断点就在已经建好的 worktree 里继续。

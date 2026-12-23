@@ -1,4 +1,4 @@
-# AI4SE Infra（本仓库）
+# fu-ai4se-infra（本仓库）
 
 本仓库是基础设施，不是业务 Workspace。改这里的模板和脚本，再通过 `install` / `upgrade` 进入业务项目。
 
@@ -6,7 +6,7 @@
 
 | 目的 | 文件 |
 |---|---|
-| 已锁范围 | `docs/discovery/AI4SE-Infra-需求-Discovery.md` |
+| 已锁范围 | `docs/discovery/fu-ai4se-infra-需求-Discovery.md` |
 | 怎么装 | `README.md`、`install.sh` |
 | Skill 清单 | `installer/catalog.json` |
 | 路径约定 | `installer/placeholders.md` |

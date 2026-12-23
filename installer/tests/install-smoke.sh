@@ -34,8 +34,9 @@ test -f "$WORK/.workspace/skills/technical-design/SKILL.md"
 test -f "$WORK/.workspace/skills/git-submit/SKILL.md"
 test -f "$WORK/.workspace/skills/git-worktree/SKILL.md"
 test -f "$WORK/.workspace/skills/add-repo/SKILL.md"
-test -f "$WORK/src/README.md"
-grep -q '.worktrees/' "$WORK/.gitignore"
+test -f "$WORK/repo/README.md"
+test ! -e "$WORK/src"
+grep -q 'features/\*\*/worktrees/' "$WORK/.gitignore"
 grep -q '.workspace/' "$WORK/.gitignore"
 test ! -e "$WORK/docs/standards"
 test ! -e "$WORK/docs/pending-sync"
@@ -92,7 +93,7 @@ grep -q "PROJECT_MARKER" "$WORK/docs/project-standards/README.md"
 
 python3 - <<PY
 import json
-p = "$WORK/.workspace/harness/ai4se-infra.json"
+p = "$WORK/.workspace/harness/fu-ai4se-infra.json"
 data = json.load(open(p))
 data["version"] = "0.0.0"
 json.dump(data, open(p, "w"))
