@@ -1,0 +1,4 @@
+.DS_Store
+.tmp-install-test/
+*.local.md
+.agents/local/

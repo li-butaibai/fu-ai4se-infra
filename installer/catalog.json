@@ -1,0 +1,138 @@
+{
+  "version": "0.1.26",
+  "naming": "单步 Skill 由人点名一次做一步。业务侧单步用 ba- 前缀。loop- 前缀表示整环批量、自动端到端，当前提供 loop-run。迭代目录是 features/<milestone>/feature_<name>/。环与环之间用文首 status 衔接，由 .workspace/scripts/check-handoff.sh 判定能不能开始。原始材料由人放入 docs/intake/ 并自己提交，没有对应 Skill。",
+  "groups": {
+    "requirements": [
+      {
+        "name": "start-feature",
+        "description": "从模板创建 features/<milestone>/feature_<name>/ 迭代工作区",
+        "when": "开始一次新迭代或大 feature 时",
+        "produces": ["features/<milestone>/feature_<name>/**"],
+        "dependsOn": [],
+        "next": ["ba-drill-me", "ba-solution-design"]
+      },
+      {
+        "name": "ba-drill-me",
+        "description": "先问清含糊诉求，再基于现有能力向客户提问，补全要做和明确不做的需求",
+        "when": "准备写业务方案，需求还没问完整时",
+        "produces": ["features/<milestone>/feature_<name>/decisions/drill-notes.md"],
+        "dependsOn": ["start-feature"],
+        "next": ["ba-solution-design"]
+      },
+      {
+        "name": "ba-solution-design",
+        "description": "编写本迭代业务方案，不包含界面视觉稿",
+        "when": "范围与 MVP 已对齐，准备落业务方案时",
+        "produces": ["features/<milestone>/feature_<name>/business/**"],
+        "dependsOn": ["start-feature"],
+        "next": ["technical-design", "ba-ux-design"]
+      },
+      {
+        "name": "ba-ux-design",
+        "description": "业务方案之后画界面。遵循项目 VI，并对照现有界面。默认 HTML",
+        "when": "business/ 已有方案文件。可后做，不挡住技术方案和拆 Story",
+        "produces": ["features/<milestone>/feature_<name>/prototypes/**"],
+        "dependsOn": ["ba-solution-design"],
+        "next": []
+      },
+      {
+        "name": "technical-design",
+        "description": "需求环内完成高阶技术方案，写完才进入 split-stories",
+        "when": "本迭代业务设计已 approved，尚未拆 Story",
+        "produces": ["features/<milestone>/feature_<name>/technical/**"],
+        "dependsOn": ["ba-solution-design"],
+        "next": ["split-stories"]
+      },
+      {
+        "name": "split-stories",
+        "description": "需求环最后一步：双设计通过后拆 User Story 与 Tech Story，交给开发环",
+        "when": "业务设计与技术方案都已 approved",
+        "produces": ["features/<milestone>/feature_<name>/stories/**"],
+        "dependsOn": ["ba-solution-design", "technical-design"],
+        "next": ["dev-run", "loop-run", "quality"]
+      }
+    ],
+    "build": [
+      {
+        "name": "dev-run",
+        "description": "一次实现一个 Story。默认准备环境并落地代码和测试。--dry-run 只检查做 spec 会遇到哪些断点，不写 spec，不改文件",
+        "when": "Story 已 approved，且它写下的前置 Story 已 done 或 dropped",
+        "produces": ["features/<milestone>/feature_<name>/stories/*-spec.md", "repo/** 代码与测试", "features/<milestone>/feature_<name>/ 决策记录"],
+        "dependsOn": ["split-stories"],
+        "next": ["dev-run", "sync-feature"]
+      },
+      {
+        "name": "loop-run",
+        "description": "按依赖顺序自动实现一个 feature 的全部已批准 Story，或指定清单。每条 dev-run 一个 subagent。断点记成决策后继续。进度写在 decisions/loop-run.md",
+        "when": "要一次做完一个 feature 里多条已 approved 的 Story 时",
+        "produces": ["repo/** 代码与测试", "features/<milestone>/feature_<name>/decisions/loop-run.md"],
+        "dependsOn": ["split-stories"],
+        "next": ["sync-feature"]
+      }
+    ],
+    "quality": [
+      {
+        "name": "quality",
+        "description": "测试计划、用例与迭代测试报告",
+        "when": "Story 已拆出即可写计划；执行报告等构建进入测试环境",
+        "produces": ["docs/test-cases/**"],
+        "dependsOn": ["split-stories"],
+        "next": []
+      }
+    ],
+    "ops": [
+      {
+        "name": "ops",
+        "description": "线上问题调研引导与根因/修复记录",
+        "when": "上线后出现问题需要落盘时",
+        "produces": ["docs/ops/**"],
+        "dependsOn": [],
+        "next": ["dev-run", "context"]
+      }
+    ],
+    "context": [
+      {
+        "name": "sync-feature",
+        "description": "迭代结束将 features/<milestone>/feature_<name>/ 应沉淀内容同步进 docs/",
+        "when": "迭代目标已收尾，准备更新项目整体上下文时",
+        "produces": ["docs/business/**", "docs/technical/**"],
+        "dependsOn": ["dev-run"],
+        "next": []
+      },
+      {
+        "name": "context",
+        "description": "没有正在做的 Story 时，把一次小变更写进已沉淀 docs",
+        "when": "一次小变更只需改 docs 的一小处，且没有正在做的 Story",
+        "produces": ["docs/**"],
+        "dependsOn": [],
+        "next": []
+      }
+    ],
+    "foundation": [
+      {
+        "name": "git-submit",
+        "description": "提交并推送 Workspace 当前分支：add、commit、pull --rebase、处理冲突、push",
+        "when": "其他 Skill 或人要把 Workspace 改动推到当前分支远端时",
+        "produces": ["当前分支上的一次提交"],
+        "dependsOn": [],
+        "next": []
+      },
+      {
+        "name": "git-worktree",
+        "description": "先把服务仓默认分支更新到远端最新，再创建 feature 分支和独立 worktree，推送后清理，不创建 MR",
+        "when": "准备改 repo/<repo>/ 的基础环境时",
+        "produces": ["远端 feature 分支"],
+        "dependsOn": [],
+        "next": []
+      },
+      {
+        "name": "add-repo",
+        "description": "把用户给出的 Git 仓库以 submodule 添加到 repo/<name>",
+        "when": "用户说给我添加这个代码库，或给出仓库地址时",
+        "produces": ["repo/<name>/**", ".gitmodules"],
+        "dependsOn": [],
+        "next": ["git-submit"]
+      }
+    ]
+  }
+}

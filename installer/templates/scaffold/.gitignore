@@ -1,0 +1,8 @@
+.workspace/
+.claude/
+.cursor/
+/AGENTS.md
+/CLAUDE.md
+*.local.md
+.DS_Store
+features/**/worktrees/

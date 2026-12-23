@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# 检查 Workspace 骨架是否还在。不跑业务测试。
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+fail=0
+
+need_dir() {
+  if [ ! -d "$ROOT/$1" ]; then
+    echo "缺少目录 $1" >&2
+    fail=1
+  fi
+}
+
+need_file() {
+  if [ ! -f "$ROOT/$1" ]; then
+    echo "缺少文件 $1" >&2
+    fail=1
+  fi
+}
+
+need_dir .workspace/skills
+need_dir .workspace/harness
+need_dir .workspace/overlay
+need_dir .workspace/local
+need_dir docs/intake
+need_dir docs/business
+need_dir docs/technical
+need_dir .workspace/standards/templates
+need_dir docs/project-standards
+need_dir docs/test-cases
+need_dir docs/ops
+need_dir features
+need_dir features/_template/business
+need_dir features/_template/technical
+need_dir features/_template/stories
+need_dir repo
+
+need_file AGENTS.md
+need_file .workspace/harness/fu-ai4se-infra.json
+need_file .workspace/harness/project.json
+need_file .workspace/standards/architecture.md
+need_file .workspace/standards/layers.md
+need_file .workspace/standards/naming.md
+need_file .workspace/standards/test.md
+need_file .workspace/standards/adr.md
+need_file .workspace/standards/templates/adr.md
+need_file .workspace/skills/dev-run/SKILL.md
+need_file .workspace/skills/loop-run/SKILL.md
+need_file .workspace/skills/sync-feature/SKILL.md
+need_file .workspace/skills/start-feature/SKILL.md
+need_file .workspace/skills/ba-drill-me/SKILL.md
+need_file .workspace/skills/ba-solution-design/SKILL.md
+need_file .workspace/skills/ba-ux-design/SKILL.md
+need_file .workspace/standards/templates/ui-prototype.md
+need_file .workspace/standards/templates/story-spec.md
+need_file .workspace/standards/templates/loop-run.md
+need_file .workspace/skills/technical-design/SKILL.md
+need_file .workspace/skills/git-submit/SKILL.md
+need_file .workspace/skills/git-worktree/SKILL.md
+need_file .workspace/skills/add-repo/SKILL.md
+need_file .workspace/scripts/check-handoff.sh
+need_file .workspace/harness/catalog.json
+need_file features/README.md
+need_dir docs/test-cases/e2e-cases
+need_dir docs/test-cases/reports
+
+if [ -f "$ROOT/AGENTS.md" ]; then
+  lines="$(wc -l < "$ROOT/AGENTS.md" | tr -d ' ')"
+  if [ "$lines" -gt 200 ]; then
+    echo "AGENTS.md 有 ${lines} 行，导航应保持在 200 行以内。" >&2
+    fail=1
+  fi
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo "Workspace 形状检查未通过。" >&2
+  exit 1
+fi
+
+echo "Workspace 形状检查通过。"

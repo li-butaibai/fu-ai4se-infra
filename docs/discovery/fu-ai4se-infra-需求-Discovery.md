@@ -1,0 +1,490 @@
+# fu-ai4se-infra 需求 Discovery
+
+状态：**已定稿 v1.2.36**（代码库落点 `repo/`；feature worktree 落在该 feature 的 `worktrees/`）。  
+日期：2026-12-15（Asia/Shanghai）  
+对照参考：[InspireChina/ai4se-harness-suite](https://github.com/InspireChina/ai4se-harness-suite) v0.4.1 —— **仅作参考，另起 Infra。**
+
+---
+
+## 0. 本阶段目标
+
+对齐范围与边界；不写实现代码。v1.2 以六类工作场景校准端到端过程。
+
+| # | 场景 | 本文 |
+|---|---|---|
+| 1 | TL 从 Infra 安装并初始化 Workspace | §3、§9、§11 |
+| 2 | BA 原始资料入库 → 模块化业务详细设计 → 原型 → 人审 | §4.1 |
+| 3 | 技术架构高阶方案 → 线下人审 | §4.2 |
+| 4 | 双设计通过后拆 Story → 串行开发 Loop | §4.3 |
+| 5 | 质量 Loop：用例/计划/报告/回流 | §4.4 |
+| 6 | 运维修复 + 上下文发布；Infra upgrade | §4.5、§4.6、§9 |
+
+---
+
+## 1. 这是什么
+
+fu-ai4se-infra：与业务无关的可安装工程基础设施（Skill、Rules、模板、目录约定、机械门禁、安装/升级脚本）。  
+第一期交付方法论文物；**MVP = 绿场项目从 0→1**（项目进入 Phase 2+ 后，**以代码为 as-built 唯一基线**，见 §4.6）。
+
+不是：代码一次性生成器、自建工单/CI/监控产品、多工具文件锁引擎。
+
+---
+
+## 2. 三层与形态
+
+| 层 | 职责 |
+|---|---|
+| **Infra** | 发方法论；`install` / `upgrade`；托管区可覆盖 |
+| **Workspace** | 项目元仓：上下文 + harness；团队共享；从这里开 AI 工具 |
+| **Service** | `repo/<repo>/` 下独立 git（submodule）；数量与单体/微服务不写死；**README 自描述**，不按前端/后端/移动端拆父目录 |
+
+---
+
+## 3. Workspace 结构（安装产物）
+
+```
+<workspace>/
+  AGENTS.md                 # 导航地图 ONLY；由 install 生成，不进 Git
+  .workspace/               # Infra 安装内容，gitignore，upgrade 可覆盖
+    skills/
+    harness/                # 安装清单与版本
+    overlay/
+    standards/              # 默认工程规矩
+    scripts/                # verify、check-handoff
+    local/                  # 个人
+  docs/                     # 进 Git：用户沉淀的上下文
+    intake/
+    business/
+    technical/
+    project-standards/      # 自管：本项目自定义规范
+    test-cases/
+    ops/
+  features/                 # 迭代进行中的上下文（与 docs 并列）
+    <milestone>/            # 里程碑或版本，如 20270130
+      feature_<name>/
+        business/
+        technical/
+        stories/
+        prototypes/
+        decisions/
+        worktrees/          # 本 feature 的服务仓 worktree，不进 Git
+  repo/                     # submodule 落点
+```
+
+**`docs/` vs `features/`：**
+
+| | `docs/` | `features/<milestone>/feature_<name>/` |
+|---|---|---|
+| 存什么 | 项目整体、已沉淀、跨迭代仍有效的上下文 | **当前迭代**的设计、Story、原型、决策 |
+| 何时写 | 迭代结束后由同步 Skill 写入；ops/test 等日常也可直接写 | 迭代进行中（业务设计→技术方案→拆 Story→开发） |
+| 是否团队主线真理 | 主分支上已同步的正文是 | 过程区；未同步前不是整体上下文 |
+
+迭代结束后用人审过的 `sync-feature`（或等价 Skill）把本迭代该留下的内容同步进 `docs/business/`、`docs/technical/` 等；`features/<milestone>/feature_<name>/` 可保留作过程档案，或移入 `features/_done/<milestone>/feature_<name>/`。进行中不要把半成品直接当 `docs/` 主线。
+
+**上下文预算**：`AGENTS.md` 只导航。开发时优先加载 **当前 `features/<milestone>/feature_<name>/` 的单个 Story** + 它指向的切片；需要整体背景时再读 `docs/` 已沉淀部分。禁止默认全量。
+
+**产物状态**：`raw` → `draft` → `ready-for-review` → `approved`。迭代内批准用于进入下一门禁；**写入 `docs/` 整体上下文**还要经过迭代结束同步。
+
+**`intake/` vs `features/`**：`intake/` 是人自己放入并提交的客户原始材料，没有对应 Skill。`features/<milestone>/feature_<name>/` 是一个 feature 的工作区。两者都不是已同步的整体真理。做 Story 时撞见、本次又不改的文档差距，记在该 Story 的决策记录里。没有正在做的 Story 时，用 `context` 直接改 `docs/`。
+
+**`.workspace/standards/`（Infra → Workspace）**：install 写入，upgrade 可覆盖，不要手改，并且整个 `.workspace/` 不进 Git。克隆 Workspace 后要再跑一次 install，才会有 Skill 和默认规矩。首期预置：
+
+```
+standards/
+  architecture.md   layers.md   naming.md   test.md   adr.md
+  templates/
+```
+
+本项目已沉淀的 API、库表、集成与已采纳决策在 **`docs/technical/`**；进行中的方案先写在 **`features/<milestone>/feature_<name>/technical/`**。
+
+**两层规范：**
+
+| 层 | 位置 | 谁维护 | 升级 |
+|---|---|---|---|
+| 默认工程规矩 | `.workspace/standards/` | Infra | 可覆盖，不进 Git |
+| 本项目自定义规范 | `docs/project-standards/` | 项目团队 | 不覆盖，进 Git |
+| 团队级增量 | Infra overlay → `.workspace/overlay/` | Infra | 可覆盖，不进 Git |
+
+冲突时以 `project-standards/` 为准。能机械检查的约束要落到可执行校验。
+
+---
+
+## 4. 端到端过程（按场景）
+
+```
+[场景1] Infra install → Workspace 首提交
+    ↓
+[场景2] intake 入库 → 定范围/MVP → 业务方案（不含视觉稿）→ BA自检 → 多方人审
+    ↓
+[场景3] 高阶技术方案（API/集成/数据与领域/流程/ADR）→ 线下人审
+    ↓
+[场景4] 拆 User Story + Tech Story（AC+技术约束进每个 Story）→ 按依赖串行开发
+    ↓
+        测绿 → 决策落盘 → 开发人审代码与决策 → 人合主分支 → CI/CD 到开发/测试环境
+    ↓
+[场景5] QA 用例与计划 →（环境就绪后）执行与报告 → 迭代复盘回流规范
+    ↓
+[场景6] 线上问题调研/修复/记录 → 上下文与代码同节奏发布
+    ↕
+[随时] Infra upgrade（人决定是否升）；各 Loop 可并行，跨阶段靠门禁
+```
+
+**设计端 = 两部分**：① 业务方案（场景2）② 高阶技术架构设计（场景3）。两者都有**人工门禁**；AI 流程只承认门禁存在，**不实现线下评审会产品**。界面用 `ba-ux-design` 在方案写出后另做，默认 HTML，也可 Figma 等，不挡住场景3和拆 Story。
+
+**Story 拆分是需求环的最后产出。** 业务详细设计与高阶技术方案都评审通过之后，用 `split-stories` 拆出 User Story 与 Tech Story（含 AC 与技术约束）。开发环从这些 Story 开始，不在需求环里写代码。
+
+---
+
+### 4.0 门禁三类
+
+| 类型 | 例子 |
+|---|---|
+| 文档/流程 | 状态字段、`approved`、提问/决策日志 |
+| 机械硬约束 | 单测、集成测、架构测试（如 ArchUnit）、verify 脚本、原型/模板完整性检查 |
+| 人工 | 业务设计评审、技术方案评审、开发对 AI 决策与代码的评审、合主分支、QA 放行判断 |
+
+人把文首 `status` 改成 `approved` / `done` 之后，机器才放行下一环。Workspace 用 `.workspace/scripts/check-handoff.sh <milestone> <name>` 查看；加上 Skill 名时，开着退出 0，关着退出 1。AI 不自己把状态改成 `approved`。
+
+| 环 | 机器放行条件 |
+|---|---|
+| 需求环 · `ba-ux-design` | `business/` 里已有方案文件。不要求 `approved`，也不挡住技术方案和拆 Story |
+| 需求环 · `technical-design` | `features/<milestone>/feature_<name>/business/` 里每份方案都是 `approved` |
+| 需求环 · `split-stories` | 业务设计与技术方案都是 `approved` |
+| 开发环 · `dev-run` | 至少一条 Story 为 `approved`；一次一个 |
+| 质量环 · `quality` | Story 已拆出且不再是 `draft`；与开发环并行。执行报告另等人确认测试环境 |
+| 运维环 · `ops` | 不看本迭代进度 |
+| 知识环 · `sync-feature` | 每条 Story 都是 `done` 或 `dropped` |
+
+---
+
+### 4.1 场景2：业务设计（原「需求 Loop」主体）
+
+#### 4.1.1 原始资料（intake）
+
+人把客户侧零散、不完整、甚至矛盾的原始材料（会议纪要、立项材料、讨论记录等）放入 `docs/intake/`，并自己提交。没有收入材料的 Skill。  
+**规则**：intake **不是**已批准需求；下游 Skill 可读，但不得跳过设计与人审直接当 AC。
+
+#### 4.1.2 范围与模块切分
+
+与客户对齐项目范围与 MVP 后，按**业务场景/业务模块**拆分（支付、活动、卡券、用户、通知等——举例）。  
+产出：范围/MVP 说明 + 模块索引（进行中写在 `features/<milestone>/feature_<name>/`；沉淀后同步进 `docs/business/`）。
+
+#### 4.1.3 业务详细设计说明书（按模块或整体+索引）
+
+落在 `features/<milestone>/feature_<name>/business/`。写边界和流程之前，先对照 `repo/` 里这块的现有实现。
+
+需求背景整个 feature 写一份，其中包含相对代码基线的差距。一个 feature 有多个功能时，下面五项按功能各写一遍：
+
+1. 功能边界  
+2. 功能流程  
+3. 界面操作  
+4. 必要校验  
+5. 必要依赖  
+
+并满足 BA 对「完整、全面」的模板要求（实现阶段用 Skill + 模板固化）。`ba-solution-design` 送到人审前自检完整性和合理性：差距表覆盖客户确认要补的项，每个功能五段都有内容，并且方案是在现有能力上补差距。自检不通过保持 `draft`。
+
+#### 4.1.4 界面设计
+
+业务方案写出之后，用 `ba-ux-design` 单独做，不必和方案同一轮完成。落在 `features/<milestone>/feature_<name>/prototypes/`。
+
+- 默认画成可在浏览器打开的 HTML，覆盖主流程和主要校验失败状态。
+- 部分场景改用 Figma 或其他工具。链接、画板和供开发对照的版本写在 `prototypes/`，不只留在对话里。
+- 视觉规范由项目写在 `docs/project-standards/vi.md`。已定义则新界面遵循它，并对照 `repo/` 里已有界面，能复用的组件就复用。未定义时先问人：先写 VI，或本轮只按现有实现来画。不自己编一套视觉。
+
+这一步不改业务方案的 `status`，也不作为技术方案和拆 Story 的放行条件。
+
+#### 4.1.5 以现有代码为基线
+
+`ba-solution-design` 开始时就读 `repo/` 里这块的实现，并把结果写进业务方案开头，而不是另写一份可跳过的差距稿。
+
+- 已经存在的行为以代码为准。方案第一部分是需求背景，其中写差距：现有能力，以及本次要补上的。不写看过哪些文件。
+- 例如现有 SLA 不能配置，本次增加可配置；现有 SLA 不能暂停，本次支持暂停。代码里还没有的能力，现有能力写「还没有」。
+- 意图还没落地时，以人批准后的方案指导开发。不属于本迭代的差距不写进本方案。做 Story 时若撞见且本次不改，记在该 Story 的决策记录里。  
+
+#### 4.1.6 人审门禁（业务）
+
+BA 自检 → 提交 Workspace → 与客户业务、客户 ID、内部技术架构师/TL 等评审（线下）。  
+通过后状态 → `approved`，才进入场景3。
+
+---
+
+### 4.2 场景3：高阶技术方案
+
+输入：本迭代已批准的业务详细设计（`features/<milestone>/feature_<name>/business/`）。  
+由技术架构师 / TL 用 `technical-design` 在**需求环内**写完，产出到 **`features/<milestone>/feature_<name>/technical/`**。这一步不是开发环的开始。**至少覆盖**：
+
+1. **API 设计**（前后端与外部交互契约轮廓）  
+2. **系统集成设计**（集成点识别，支撑对外沟通与可行性）  
+3. **数据结构与数据库设计**；并识别 **Domain Model**（及 Command/接口轮廓等，与务实 DDD/六边形一致）  
+4. **核心/复杂业务流程**的时序图或流程图（端到端可跑通）  
+5. **关键架构决策（ADR）**（缓存、MQ、一致性等）  
+
+**方案评审**：内外部线下评审；AI 流程只保留人工门禁，不内建评审会系统。  
+通过后 → `approved`，才进入需求环最后一步：Story 拆分。拆完才进入开发环。
+
+默认技术取向（第一期）：Java + Vue；**务实六边形 + 读写分离（CQRS）**（写走领域，读可走查询模型）；库 MySQL 或 PostgreSQL 项目自选。
+
+---
+
+### 4.3 场景4：需求环收口（Story）与开发环
+
+#### 4.3.1 Story 拆分（需求环最后产出）
+
+- 同时产出 **User Story** 与 **Tech Story**（落在 `features/<milestone>/feature_<name>/stories/`，并指向本迭代 `technical/` 相关切片）  
+- 每个 Story 自包含：业务上下文摘要、**Given / When / Then 验收**、相关技术/架构约束与方案指针（避免开发时吞整个大模块）。标题写成 `AC1：`、`AC2：`。一条验收只写一个可观察结果  
+- 按可以单独开发并交付的一块能力拆成一个 Story。同一块能力里的多个场景写成该 Story 的多条验收，不按验收条数拆 Story。例如 SLA 计算这个 feature 拆成配置管理、计算规则、临期和过期通知三个 Story；配置的新增、删除、启用、禁用留在配置管理这一个 Story 里
+- 拆分时识别 Story 之间的依赖。有依赖则在边界写清下游只用的输入、事件或接口，下游验收以此为 Given，不包含上游的内部规则。这份依赖就是实现顺序：`dev-run` 一次做一个，前置未完成则不做。`loop-run` 做完本 feature 的多条 Story 时也按它。循环依赖用打桩解开：先约定共用的输入、事件或接口，一边对着桩实现，生产方完成后再换成真实实现。说不出桩住什么时停止，请人改拆分。  
+
+#### 4.3.2 单 Story 执行节奏
+
+1. 准备基础环境：要改的 `repo/<repo>/` 先核对默认分支是否已是远端最新，不是则快进更新，再创建 feature 分支和 worktree。更新失败或工作区不干净时停止  
+2. 在这套最新代码上写 spec：实现范围、要守的架构约束、自动化测试用例。断点是安全、破坏性变更、契约变化、与验收冲突、缺了会影响验收的信息。有断点就停下问人，不写代码。没有断点就在已建好的 worktree 里继续  
+3. 同步实现业务代码和测试代码，遵守 `architecture.md`、`layers.md` 与 `docs/project-standards/`  
+4. 本 Story 改到的前端和后端都能在本地启动、且不依赖拉不起来的外部系统时，按 README 启动服务，跑通 spec 里的功能测试。否则只完成本机可测的单元和集成，缺口记入决策，不假装测通  
+5. **约定自动化全部通过**才允许推远端「可评审」  
+6. 汇总 AI 自动决策 + 人工选择决策，交开发评审  
+7. 开发：**读代码、读决策、改不合理处** → 人合主分支（**禁止自动 merge**）→ CI/CD 部署到开发/测试环境  
+
+`dev-run --dry-run` 不执行上面的落地步骤，也不写 spec。它 `git fetch` 后只读远端默认分支，检查现在写 spec 会遇到哪些断点。没有断点就说明可以改走默认模式。有断点时只在回复里列出断在哪、缺什么、要改 Story 或设计的哪一节。不建 feature 分支，不改代码，不改文件。
+
+`loop-run` 指定一个 feature，或该 feature 里的 Story 清单，按依赖顺序自动走上面的落地步骤。只做 `approved` 的 Story。每一条 Story 的 `dev-run` 交给一个新的 subagent，父流程只排顺序和收结果。没有 subagent 时停止。进度写在 `decisions/loop-run.md`：启动 subagent 前把当前 Story 标成进行中。进程中断后文件仍在，再次点名从第一条未完成的 Story 接着做。单独点名 `dev-run` 时，断点停下来问人。`loop-run` 在交给 subagent 的任务里写明来源 `loop-run`。subagent 只认这个来源：有来源则断点不中断，选一个不改已批准验收、也不做破坏性操作的做法，写入决策记录后继续，父流程再记入进度文件。没写来源就按单独点名，断点停下来问人。说不出桩、代码库不能快进时仍停止，并把该行标成已停止。同一条 feature 分支上一条接一条。不创建 MR，不把 `status` 改成 `done`。  
+
+Workspace 当前分支的 add、commit、`pull --rebase`、冲突处理和 push 用共用 Skill `git-submit`。它不合并主分支。
+
+改 `repo/<repo>/` 之前先准备基础环境：`git fetch` 后，默认分支落后于远端时快进更新，不能快进或工作区不干净则停止。然后再用 `git-worktree` 从这条最新的默认分支建 `feature/<milestone>/<name>`，检出到该 feature 的 `features/<milestone>/feature_<name>/worktrees/<repo>/`。代码、自动化测试和评审都在这个目录。完成后推送该分支，删除本地 worktree。MR 由人提交。`repo/<repo>/` 原来的检出不切到 feature 分支。
+
+用户要添加代码库时，用 `add-repo` 执行 `git submodule add <url> repo/<name>`。  
+
+#### 4.3.3 本地可测性
+
+Workspace 应约定（模板/脚本，第一期能到什么程度写进实现）：如何启动触达服务及依赖（DB / Redis / MQ 等）。有条件则本地拉起后跑通；无条件则降级为单仓/单机可测范围并显式记录。
+
+#### 4.3.4 双模式开关
+
+| 模式 | 行为 |
+|---|---|
+| A 遇规即停 | 安全、破坏性迁移、契约变更、与 AC 冲突等必须中断 |
+| B 先自动后复核 | 决策强制落盘，阶段末人审调整 |
+
+---
+
+### 4.4 场景5：质量 Loop
+
+输入：已批准业务设计、Story/AC、技术方案；以及部署到测试环境的构建。
+
+AI 辅助（第一期）：
+
+1. 静态检查与质量方法论视角的**设计漏洞提示**（需求/技术方案）  
+2. 测试用例设计、测试计划起草  
+3. 环境就绪后：协助执行与**测试报告**生成  
+
+人工：QA 自审、与相关角色沟通、是否正式评审 —— 线下，流程上保留门禁认知。
+
+报告与缺陷：
+
+- 第一期**强制**测试报告（含问题归属到 feature/story、处理情况）  
+- Bug 须有承载工具，但**不强制**绑定某一家（Jira/Excel/其他）；集成点预留，项目自选  
+- 每迭代最终报告：测出的问题、遗留、非问题、原因、改进建议  
+- **回流**：TL/BA/PM/QA/Dev 据此决定改哪些工程规矩、Skill、门禁。改默认规矩走 Infra 再 upgrade；只本项目偏离的写 `project-standards/`。不直接改托管 `standards/`。
+
+研发侧「测绿才推」与质量侧「环境执行 + 报告」分工保留；质量知识必须落盘供优化。
+
+---
+
+### 4.5 场景6：运维 Loop
+
+1. Skill 引导：要调研哪些信息、如何调研（日志、复现、影响面）  
+2. 能打通生产观测更好；不能则**人收集后交给 AI**  
+3. 修复并记录：根因、修法、是否 ADR、若为非问题也要记录便于复发时快速回复  
+4. 收回 `docs/ops/`，并按 §4.6 与代码变更一同进入团队上下文  
+
+第一期：目录 + 模板 + 收回门禁 + 轻量 Skill；不做监控/工单产品。
+
+---
+
+### 4.6 上下文 Loop（完善发布策略）
+
+**真理分层**：
+
+| 对象 | 谁说了算 |
+|---|---|
+| 已实现行为（as-built） | **代码**为唯一基线；对齐结果经人审后写入 `business/` / `technical/` / `ops/` |
+| 迭代进行中的设计与 Story | **`features/<milestone>/feature_<name>/`**；迭代结束经同步 Skill 进入 `docs/` |
+| 文档↔代码、本次不改的差距 | 记在正在做的 Story 决策记录里。迭代结束由 `sync-feature` 决定写入 `docs/` 或留给下一次 feature。没有 Story 时用 `context` 直接改 `docs/` |
+| 已批准且已同步的意图 | **`docs/business/` / `docs/technical/`**；迭代内未同步前以 `features/<milestone>/feature_<name>/` 中 `approved` 为准指导本迭代开发 |
+| 原始讨论 | `intake/`，可引用不可当验收依据 |
+| 本地会话/半成品分支 | 分身，不是团队真理 |
+
+**何时写入团队 Workspace 主线**：
+
+- 不在「开发做到一半」时把未稳定上下文合进主分支干扰他人  
+- 与**对应代码变更同一发布节奏**：本地先改 → 测绿/修复确认 → 代码 MR + 本迭代 `features/<milestone>/feature_<name>/` 增量一并评审  
+- **迭代结束**：跑同步 Skill，把该留下的设计/决策/索引写入 `docs/`，人审后再合主线；不要把未同步的半成品 `feature` 内容直接当成整体上下文  
+- 做 Story 时撞见、本次又不改的文档差距，记在该 Story 的决策记录。迭代结束由同步 Skill 决定写入 `docs/` 或留给下一次 feature  
+
+**建议固定汇合点**（可并行 Loop，但汇合要有节拍）：
+
+1. 迭代内：业务设计 / 技术方案 `approved`（仍在 `features/<milestone>/feature_<name>/`）  
+2. 每个 Story 合入（代码 + 该 Story 决策，文档仍主要在 `features/<milestone>/feature_<name>/`）  
+3. **迭代结束同步**：`features/<milestone>/feature_<name>/` → `docs/`（人审）  
+4. 迭代质量报告合入 `docs/test-cases/`  
+5. 线上修复合入（代码 + `docs/ops/`）  
+6. Infra `upgrade` 后托管区变更合入  
+
+冲突：不按 AI 工具裁断；推荐单人单工具；多工具自行处理。
+
+---
+
+## 5. Git 与 worktree
+
+- Workspace 一仓；服务多仓 submodule 于 `repo/<repo>/`  
+- 各 feature 的服务仓 worktree 落在 `features/<milestone>/feature_<name>/worktrees/<repo>/`，不进 Git  
+- Feature：同名分支；先子仓再 Workspace（文档+指针）  
+- Worktree 用于并行，不代替分支  
+- 主分支合入：**人审后人合**  
+
+---
+
+## 6. 团队协作
+
+Workspace 共享 Skill、规范、上下文。个人 `.workspace/local/` 与 `*.local.md` 可忽略。  
+BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点协同。
+
+---
+
+## 7. 第一期 MVP 范围
+
+### 做
+
+- Infra：`install`（场景1）+ **`upgrade`（场景6延伸）** + 托管/自管区  
+- Workspace 骨架、导航 `AGENTS.md`、Skill、机械门禁  
+- 场景2–6 的进出与门禁；Story 串行；决策落盘  
+- 工具首发：**Claude Code + Cursor**（安装器 UI **支持多选**，便于以后加 Codex 等，但 MVP 深适配仅前两者；内核工具中立）  
+- 栈：Java + Vue；务实六边形 + CQRS  
+- 原型：业务方案之后单独做。默认 HTML，部分场景可用 Figma 等，链接和对照说明落在 `prototypes/`  
+- ops 轻量落盘；质量报告落盘；upgrade 展示 changelog / 变更范围 / 由人决定是否升  
+
+### 不做
+
+- 自建工单、流水线产品、监控产品；强制某 Bug 系统  
+- iOS / React / Python / Android 专项；五工具深度适配  
+- 完整 L4 引擎（L3 必达，Skill 易串联到 L4）  
+- 存量陌生老项目一次性 Brownfield 专线（但 **本项目 Phase2+ 的代码基线对齐要做**）  
+- 端分类父目录；写死服务个数  
+
+---
+
+## 8. 与 harness-suite
+
+另起 Infra；借鉴安装器、docs 分类、嵌套仓、skill 清单、L3/L4 叙事。  
+目录命名与 suite 不同：suite 用 `architecture/` + `features/`；本文用 **`business/` + `technical/`**，与「设计端两段」对齐。  
+规则与过程以本文场景为准（尤其：intake、双设计后人拆 Story、代码为 as-built、upgrade、HTML 原型）。
+
+---
+
+## 9. 安装与升级（场景1 + upgrade）
+
+### 9.1 install
+
+1. Clone Infra（如 GitHub 上的 fu-ai4se-infra 仓）  
+2. 执行 install/init，指定未来 Workspace 目录  
+3. 输入项目名等基本信息  
+4. **多选**目标工具（MVP 深支持 Claude Code、Cursor；选项可扩展）  
+5. 写入目录结构、托管 Skill/规则/模板、按工具格式投影、生成导航与清单  
+6. TL 将 Workspace **首提交并推远端**，团队只克隆 Workspace（及 submodule 协议）  
+
+### 9.2 upgrade
+
+1. 脚本拉 Infra 远端，比较 Workspace 已装版本与清单  
+2. 展示：是否有升级、变更范围、CHANGELOG、风险摘要  
+3. **人决定**是否升级  
+4. 仅覆盖 **Infra 托管区**；自管区不覆盖，冲突则报告  
+
+| 区 | 升级 |
+|---|---|
+| 托管：`.workspace/`（Skill、门禁脚本、standards） | 可覆盖，gitignore |
+| 自管：`docs/` 下业务正文（含 `business/`、`technical/`、`project-standards/`、`intake/`、`test-cases/`、`ops/`）、`features/`、`repo/` | 不覆盖 |
+
+---
+
+## 10. 已决摘要（v1.2.6）
+
+| 项 | 结论 |
+|---|---|
+| 仓策略 | 另起 Infra；suite 参考 |
+| 布局 | `repo/<repo>` submodule；README 自描述；feature worktree 在该 feature 的 `worktrees/<repo>/` |
+| 整体 vs 迭代 | **`docs/`** = 项目整体已沉淀上下文；**`features/<milestone>/feature_<name>/`** = 迭代进行中；结束后 Skill 同步进 docs |
+| docs 内命名 | 沉淀用 **`business/`** + **`technical/`**；不用 suite 的 architecture/features |
+| 中间态 | 迭代过程在 `features/<milestone>/feature_<name>/`。本次不改的文档差距记在 Story 决策记录。不设常驻 `facts/` 或 `pending-sync/` |
+| standards | **Infra 提供并装进 Workspace**；托管、可升级覆盖；含 architecture/layers/naming/test/adr 与 `templates/` |
+| 项目规范 | **`docs/project-standards/`** 自管；upgrade 不覆盖；与 `standards/` 冲突时以项目规范为准 |
+| 设计端 | 业务详细设计 + 高阶技术方案；均人审 |
+| Story | **双设计通过后再拆**；User+Tech；AC+技术约束；串行单 Story |
+| 原型 | 与业务方案拆开。默认 HTML，也可 Figma 等。不挡住技术方案和拆 Story |
+| as-built | 代码为准；人审后回流到 business/technical/ops |
+| 研发 | 双模式；测绿才推；人合主分支 |
+| 质量 | 用例/计划/报告；Bug 工具不绑死；迭代回流 |
+| 运维 | 调研引导 + 记录收回 |
+| 上下文 | 与代码同节奏发布；主线不收半成品 |
+| 安装升级 | install + upgrade；人决定升 |
+| 工具/栈 | Claude Code+Cursor 深做；Java+Vue；绿场 MVP |
+| 成熟度 | L3；可串联 L4 |
+
+---
+
+## 11. 场景适合性结论（评审用）
+
+整体过程**合适**，作为 AI4SE 主路径成立。相对 v1.1，场景校准后必须坚持的修正：
+
+1. **Story 后置**到双设计批准之后（避免无技术约束的 Story 或过载 Feature 上下文）。  
+2. **intake 分区**与 **approved** 状态，防止原始纪要污染验收。  
+3. **代码为 as-built 唯一 Source**，Phase2+ 强制差距识别。  
+4. **install + upgrade** 与托管/自管写进产品面。  
+5. **上下文与代码同 MR/同发布节奏**，禁止半成品污染主线。  
+6. 本地依赖可拉起性、串行 Story、界面原型（默认 HTML，可 Figma）、质量报告回流 —— 写入范围，不建成外部 SaaS。
+
+---
+
+## 12. 锁版记录
+
+- v1.0：另起 Infra、submodule、ops 轻量。  
+- v1.1：机械门禁、需求前置、双模式、工具栈收窄、托管区。  
+- **v1.2**：六场景校准；设计双段；Story 时机；intake；HTML 原型；代码为准；上下文发布；upgrade。  
+- **v1.2.1**：`architecture` → `technical`，`features` → `business`。  
+- **v1.2.2**：废除常驻 `facts/`；改为待审中间态，人审后晋升到对应文档。  
+- **v1.2.3**：中间态目录定名为 `docs/pending-sync/`。  
+- **v1.2.4**：`.workspace/standards/` 由 Infra 安装进 Workspace，属托管区。  
+- **v1.2.5**：本项目自定义规范放 `docs/project-standards/`（自管）；`.workspace/overlay/` 仅作 Infra 团队级增量落点。  
+- **v1.2.6**：`docs/` 只承载整体沉淀；新增根目录 `feature/` 承载迭代上下文；迭代结束用 Skill 同步进 docs。  
+- **v1.2.7**：`split-stories` 定为需求环最后产出；开发环从单 Story 实现开始。  
+- **v1.2.8**：`loop-` 只表示整环批量、自动端到端。单步 Skill 使用 `intake`、`split-stories`、`dev-story` 这类名字。  
+- **v1.2.9**：业务侧单步加 `ba-`（`ba-intake`、`ba-grill`、`ba-business-design`）。`technical-design` 由架构/TL 在需求环内完成，之后才是 `split-stories`。  
+- **v1.2.10**：五环衔接看文首 `status`。`check-handoff` 判定下一步能不能开始；质量环与开发环可并行，运维环独立，整次同步要等 Story 收尾。  
+- **v1.2.11**：不提供 `ba-intake`。原始材料由人放入 `docs/intake/` 并自己提交。迭代工作区改为 `features/<milestone>/feature_<name>/`，例如 `features/20270130/feature_activity/`。  
+- **v1.2.12**：共用 `git-submit` 提交 Workspace 当前分支（add、commit、pull --rebase、冲突、push）。不合并主分支。各环需要提交时调用它。  
+- **v1.2.13**：服务仓开发用 `git-worktree`。先建对应 feature 分支和独立 worktree，在其中开发、测试、评审，再推远端并清理本地 worktree。MR 由人提交。  
+- **v1.2.14**：代码库落点改为 `src/<repo>/`。用户说添加代码库时，用 `add-repo` 以 submodule 挂入。  
+- **v1.2.15**：Infra 安装内容统一放进 `.workspace/`，并加入 gitignore。`docs/` 只留用户沉淀的业务、技术和项目规范。
+- **v1.2.16**：业务方案与界面设计拆开。`ba-solution-design` 只写方案；`ba-ux-design` 在方案之后画界面，默认 HTML，部分场景可用 Figma 等。界面不挡住技术方案和拆 Story。
+- **v1.2.17**：`ba-solution-design` 以现有代码为基线。业务方案第一部分是需求背景，其中写已经具备的能力和本次要补的差距，然后才写边界和流程。
+- **v1.2.18**：Story 验收用 Given / When / Then。标题写成 `AC1：`、`AC2：`。User Story 与 Tech Story 相同。一条只写一个可观察结果。
+- **v1.2.19**：`split-stories` 按可单独开发并交付的一块能力拆分。同一块能力里的多个场景写成该 Story 的多条验收。
+- **v1.2.20**：拆分时识别 Story 依赖。有依赖则约定下游只用的输入、事件或接口，不把上游内部实现写进下游验收。开发仍按依赖顺序，一次一个。
+- **v1.2.21**：Story 上的依赖就是实现顺序。`dev-story` 一次做一个，前置未完成则跳过。以后用 loop 做完本 feature 的全部 Story 时按同一顺序。当前不提供这个 loop。
+- **v1.2.22**：循环依赖用打桩解开。先约定共用的输入、事件或接口，一边对着桩实现，生产方完成后再换成真实实现。说不出桩住什么时，请人改拆分。
+- **v1.2.23**：`ba-drill-me` 在现有能力上主动向客户提问，补全要做和明确不做的需求。客户未确认的不算需求。含糊到无法理解时仍用 `ba-grill`。
+- **v1.2.24**：`ba-grill` 并入 `ba-drill-me`。同一个 Skill 先把含糊诉求问清楚，再基于现有能力向客户提问，补全要做和明确不做的需求。
+- **v1.2.25**：`ba-solution-design` 送到人审前自检完整性和合理性。不通过则保持 `draft`。`approved` 仍由人改。
+- **v1.2.26**：`ba-ux-design` 遵循 `docs/project-standards/vi.md`，并对照现有界面实现。VI 未定义时先问人，不自己编一套视觉。
+- **v1.2.27**：去掉 `docs/pending-sync/`。做 Story 时撞见、本次又不改的文档差距，记在该 Story 的决策记录，不写成 ADR。没有正在做的 Story 时，用 `context` 直接改 `docs/`。
+- **v1.2.28**：`dev-story` 先依据 Story 和技术方案写 spec，其中包含自动化测试设计。没有断点再同步实现业务代码和测试代码。前后端都能在本地启动、且不依赖拉不起来的外部系统时，启动服务做功能测试。测试通过后才推远端。
+- **v1.2.29**：开发一条 Story 的第一步是准备基础环境。要改的代码库先核对并更新到远端最新，再创建 feature 分支和 worktree。不能快进或工作区不干净时停止。spec 和代码都在这套最新代码上进行。
+- **v1.2.30**：开发环 Skill 由 `dev-story` 改名为 `dev-run`。门禁和上下游引用使用新名字。
+- **v1.2.31**：`dev-run` 默认落地。`--dry-run` 只检查现在写 spec 会遇到哪些断点，并列出要改的 Story 或设计位置。不写 spec，不改文件，不建分支，不改代码。
+- **v1.2.32**：新增 `loop-run`。按依赖自动实现一个 feature 的全部已批准 Story，或指定清单。实现取舍由 AI 记录。安全、破坏性变更、改验收、说不出桩、代码库不能快进时停止。不创建 MR，不合主分支，不把 Story 改成 `done`。
+- **v1.2.33**：`loop-run` 的每一条 `dev-run` 交给一个新的 subagent。父流程只排顺序和收结果。没有 subagent 时停止。
+- **v1.2.34**：`loop-run` 的队列和当前 Story 写在 `decisions/loop-run.md`。每条开始前标成进行中。中断后再次点名，从第一条未完成的 Story 接着做。
+- **v1.2.35**：单独点名 `dev-run` 时，断点停下来问人。`loop-run` 里的断点不中断，记成决策后继续。说不出桩或代码库不能快进时仍停止。
+- **v1.2.36**：代码库落点由 `src/<repo>/` 改为 `repo/<repo>/`。各 feature 的服务仓 worktree 落在 `features/<milestone>/feature_<name>/worktrees/<repo>/`，不再用根目录 `.worktrees/`。
+
+下一步：实现随安装器演进。本文件不写业务代码。

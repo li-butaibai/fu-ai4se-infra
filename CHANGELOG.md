@@ -1,0 +1,137 @@
+# 变更记录
+
+仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/fu-ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
+
+## [0.1.26] - 2026-12-23
+
+- 工程名由 `AI4SE Infra` 改为 `fu-ai4se-infra`（清单改为 `.workspace/harness/fu-ai4se-infra.json`，升级时自动迁移旧版 `ai4se-infra.json`）。
+- 代码库目录由 `src/` 改为 `repo/`。`add-repo`、导航与门禁同步更新。
+- 服务仓 worktree 落在对应 feature 的 `features/<milestone>/feature_<name>/worktrees/<repo>/`，不再用根目录 `.worktrees/`。
+
+## [0.1.25] - 2026-12-21
+
+- 单独点名 `dev-run` 时，断点仍停下来问人。`loop-run` 交给 subagent 的任务里写明来源 `loop-run`，断点记成决策后继续。没写来源就按单独点名处理。说不出桩或代码库不能快进时仍停止。
+
+## [0.1.24] - 2026-12-21
+
+- `loop-run` 把队列和当前 Story 写在 `decisions/loop-run.md`。每条开始前就标成进行中。进程中断后，再次点名从第一条未完成的 Story 接着做。
+
+## [0.1.23] - 2026-12-21
+
+- `loop-run` 里每一条 Story 的 `dev-run` 交给一个新的 subagent。父流程只排顺序和收结果。没有 subagent 时停止，不在父流程里把多条做完。
+
+## [0.1.22] - 2026-12-21
+
+- 新增 `loop-run`。指定一个 feature，或该 feature 里的 Story 清单，按依赖顺序自动实现。实现中的取舍由 AI 决定，写入 Story 决策记录和 `decisions/loop-run.md`。安全、破坏性变更、改验收、说不出桩、代码库不能快进时停止。不创建 MR，不把 Story 改成 `done`。
+
+## [0.1.21] - 2026-12-21
+
+- `dev-run` 增加 `--dry-run`。只检查现在写 spec 会遇到哪些断点，并列出缺什么、要改 Story 或设计的哪一节。不写 spec，不改文件，不建 feature 分支，不改代码。
+
+## [0.1.20] - 2026-12-21
+
+- 开发环 Skill 由 `dev-story` 改名为 `dev-run`。`check-handoff` 和上下游引用使用新名字。
+
+## [0.1.19] - 2026-12-21
+
+- 开发一条 Story 前先准备基础环境。要改的代码库核对默认分支是否已是远端最新，不是则快进更新，再创建 feature 分支和 worktree。不能快进或工作区不干净时停止。spec 和代码都在这套最新代码上进行。
+
+## [0.1.18] - 2026-12-21
+
+- `dev-story` 先依据 Story 和技术方案写 spec，其中包含自动化测试设计。没有断点就在同一轮实现业务代码和测试代码，并遵守架构规范。前后端都能在本地启动、且不依赖拉不起来的外部系统时，启动服务跑功能测试。测试通过后才推远端。
+
+## [0.1.17] - 2026-12-21
+
+- 去掉 `docs/pending-sync/`。做 Story 时撞见、本次又不改的文档差距，记在该 Story 的决策记录里，不写成 ADR。没有正在做的 Story 时，用 `context` 直接改已沉淀的 `docs/`。已有该目录的 Workspace 升级时不会删除。
+
+## [0.1.16] - 2026-12-21
+
+- `ba-ux-design` 读 `docs/project-standards/vi.md`，并对照现有界面实现。VI 未定义时先问人：先写 VI，或本轮只按现有实现来画。
+
+## [0.1.15] - 2026-12-21
+
+- `ba-solution-design` 送到人审前自检完整性和合理性。差距要覆盖客户确认要补的项，每个功能五段都要有内容，并且方案是在现有能力上补差距。不通过则保持 `draft`。
+
+## [0.1.14] - 2026-12-21
+
+- 新增 `ba-drill-me`，并收掉单独的 `ba-grill`。先把含糊诉求问清楚，再基于现有能力向客户提问，把确认要补和明确不做的需求记入 `decisions/drill-notes.md`。客户未确认的不算需求。
+
+## [0.1.13] - 2026-12-21
+
+- `split-stories` 识别 Story 之间的依赖。有依赖时在边界约定下游只用的输入、事件或接口，不把上游内部实现写进下游验收。
+- 这份依赖就是实现顺序。`dev-story` 一次做一个，前置未完成则不做。以后用 loop 做完本 feature 的全部 Story 时按同一顺序。当前不提供这个 loop。
+- 循环依赖用打桩解开。先约定共用的输入、事件或接口，一边对着桩实现，生产方完成后再换成真实实现。
+
+## [0.1.12] - 2026-12-21
+
+- Story 验收改为 Given / When / Then，标题写成 `AC1：`、`AC2：`。User Story 与 Tech Story 用同一结构，一条只写一个可观察结果。
+- `split-stories` 按可单独交付的能力拆分。同一块能力里的多个场景写成该 Story 的多条验收。
+
+## [0.1.11] - 2026-12-21
+
+- 业务方案与界面设计拆开。`ba-solution-design` 只写方案；`ba-ux-design` 在方案之后画界面，默认 HTML，部分场景可用 Figma 等。界面不挡住技术方案和拆 Story。
+- `ba-solution-design` 写方案前先读现有代码。业务方案第一部分是需求背景，其中写明已经具备的能力，以及本次要补上的差距。
+
+## [0.1.10] - 2026-12-21
+
+- Infra 安装内容改到 `.workspace/`，并写入 Workspace 的 `.gitignore`。`docs/` 只保留用户沉淀的业务上下文、技术上下文和 `project-standards/`。
+
+## [0.1.9] - 2026-12-21
+
+- 代码库目录从 `containers/` 改为 `src/`。
+- 新增 `add-repo`：用户要添加代码库时，用 `git submodule add` 挂到 `src/<name>/`。
+
+## [0.1.8] - 2026-12-21
+
+- 新增 `git-worktree`：为 `containers/<repo>/` 创建 `feature/<milestone>/<name>` 和 `.worktrees/` 独立目录，在其中开发并推送分支，然后清理本地 worktree。不创建 MR。
+
+## [0.1.7] - 2026-12-21
+
+- 新增共用 Skill `git-submit`：提交并推送 Workspace 当前分支，包含 add、commit、`pull --rebase`、处理冲突和 push。不合并主分支。
+
+## [0.1.6] - 2026-12-21
+
+- 去掉 `ba-intake`。原始材料由人放入 `docs/intake/` 并自己提交。
+- 迭代工作区改为 `features/<milestone>/feature_<name>/`，例如 `features/20270130/feature_activity/`。`check-handoff` 改为接收里程碑和名称。
+
+## [0.1.5] - 2026-12-21
+
+- 五环衔接改由文首 `status` 判定。`scripts/check-handoff.sh <feature-id> [skill]` 查看或检查某一步能不能开始。
+- 技术方案要业务设计全部 `approved`；拆 Story 要双设计都 `approved`；开发环要有 `approved` 的 Story；知识环整次同步要每条 Story 为 `done` 或 `dropped`。
+- 质量环在 Story 拆出后即可写计划，与开发环并行。运维环不看本迭代进度。
+
+## [0.1.4] - 2026-12-21
+
+- 业务侧单步改为 `ba-intake`、`ba-grill`、`ba-business-design`。
+- `technical-design` 明确在需求环内完成，写完才进入 `split-stories`；开发环仍从 `dev-story` 开始。
+
+## [0.1.3] - 2026-12-21
+
+- 单步 Skill 去掉 `loop-` 前缀。`loop-` 只留给整环批量、自动端到端，当前不交付这类 Skill。
+
+## [0.1.2] - 2026-12-21
+
+- `loop-split-stories` 定为需求环最后产出；`loop-technical-design` 与它同属需求环
+- 开发环从 `loop-dev-story` 开始
+
+## [0.1.1] - 2026-12-21
+
+对照 ai4se-harness-suite 补齐 harness 工程化能力（目录模型仍按本仓库 Discovery）：
+
+- `installer/catalog.json`：Skill 分组、时机、产出、依赖
+- `installer/placeholders.md`：路径约定
+- `.agents/verify.sh`：Infra 自检（bash、VERSION/CHANGELOG、skill 名、catalog、占位符、冒烟）
+- `install.sh --dry-run` / `--list`
+- 新增 `loop-start-feature`、`loop-grill`；安装时写入 `.agents/harness/catalog.json`
+- `docs/test-cases/` 细分 e2e / manual / smoking / dev-self / reports
+- Infra 侧安装说明 Skill：`.agents/skills/install-ai4se-infra`
+
+## [0.1.0] - 2026-12-21
+
+第一刀实现：安装与升级，以及 Workspace 骨架。
+
+- `install`：创建 Workspace，写入目录、导航、托管规范、Loop 入口 Skill、形状检查；按所选工具投影 Claude Code / Cursor
+- `upgrade`：有 `origin` 时先快进拉取；展示变更后由人确认；只覆盖托管区
+- **`docs/`** 承载项目整体沉淀；**`feature/<id>/`** 承载迭代进行中上下文；`loop-sync-feature` 在迭代结束同步进 docs
+- 自管区（`docs/` 业务正文、`feature/`、`containers/` 等）首次只铺说明，再次安装或升级不覆盖
+- 默认工程规矩按务实六边形 + 读写分离（CQRS），栈为 Java 与 Vue
