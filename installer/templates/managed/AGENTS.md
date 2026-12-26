@@ -35,7 +35,7 @@ Infra {{INFRA_VERSION}}。已投影工具：{{TOOLS}}。
 | 需求环 · 技术方案 | 业务方案文首都是 `approved` | 人审，AI 不自批 |
 | 需求环 · 界面 `ba-ux-design` | `business/` 里已有方案文件 | 可后做；不挡住技术方案和拆 Story |
 | 需求环 · 拆 Story | 业务设计与技术方案都是 `approved` | 同上 |
-| 开发环 `dev-run` | 有 Story 为 `approved` | 一次一条。`--dry-run` 只检查断点 |
+| 开发环 `dev-run` | 有 Story 为 `approved` | 一次一条。`--dry-run` 只列未定的业务和设计决策 |
 | 开发环 `loop-run` | 有 Story 为 `approved` | 每条 `dev-run` 一个 subagent。进度在 `decisions/loop-run.md`，可接着做 |
 | 质量环 `quality` | Story 已拆出且不再是 `draft` | 与开发环并行写计划；执行报告等测试环境 |
 | 运维环 `ops` | 线上事件 | 不看本迭代进度；改代码仍走 `dev-run` |

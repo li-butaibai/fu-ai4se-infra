@@ -2,6 +2,18 @@
 
 仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/fu-ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
 
+## [0.1.28] - 2026-12-26
+
+- Story 在验收之前写「作为…我想要…以便…」。User Story 和 Tech Story 都写。角色、动作或价值为空则保持 `draft`。
+- `split-stories` 必须满足 INVEST 和 DoR。有一条不过就保持 `draft`，不标 `ready-for-review`。
+- 技术方案为每个跨过 API 的失败分支写稳定错误码。业务方案有失败分支而这里没有对应错误码时保持 `draft`。
+- `dev-run --dry-run` 只列出未定的业务决策和设计决策，不检查 `approved` 或前置是否 `done`。人补充后只改指出的小节，不接着执行 `dev-run`。
+
+## [0.1.27] - 2026-12-26
+
+- 业务方案模板在需求背景之前增加业务背景，并增加功能列表、核心业务对象定义、状态与转移。
+- 属性和状态仍有「待定」，或把删除、禁用、状态、数据归属、必填挂到技术方案时，`ba-solution-design` 保持 `draft`。表结构、token 实现、响应封装仍留到技术方案。
+
 ## [0.1.26] - 2026-12-23
 
 - 工程名由 `AI4SE Infra` 改为 `fu-ai4se-infra`（清单改为 `.workspace/harness/fu-ai4se-infra.json`，升级时自动迁移旧版 `ai4se-infra.json`）。

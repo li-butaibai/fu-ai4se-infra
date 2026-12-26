@@ -38,16 +38,40 @@ description: 需求环的最后一步。双设计批准后拆出 User Story 与 
 
 循环依赖用打桩解开。先写出双方共用的那份输入、事件或接口，其中一边对着桩实现，生产方完成后再换成真实实现。桩必须满足下游 Given 里的约定。说不出要桩住什么时，停止并请人改拆分。
 
+## 故事句
+
+每条 Story 在验收标准之前写：
+
+作为 <某类用户>，我想要 <做某事>，以便 <获得某种价值>。
+
+User Story 和 Tech Story 都写这句。角色用具体的人，不用笼统的「用户」。Tech Story 的角色可以是开发、测试或运维。价值要能看出为什么做。少了这句，或角色、动作、价值有一项为空，保持 `draft`。
+
+## INVEST
+
+拆分必须同时满足下面六条。有一条不过就保持 `draft`，不标 `ready-for-review`。
+
+- Independent：下游只依赖已写明的输入、事件或接口，不把上游内部规则写进自己的验收。循环依赖必须说得出桩住什么。
+- Negotiable：`approved` 之前故事句和验收可以改。故事不写表结构、token、响应封装。
+- Valuable：必须有上面的「作为…我想要…以便…」。
+- Estimable：边界、依赖、验收足够判断工作量。业务口径还有「待定」的不往下拆。
+- Small：按能单独开发并交付的一块能力拆。同一能力的多个场景留在同一 Story 的多条验收里。一次做不完再拆。
+- Testable：每条验收是 Given / When / Then，只写一个可观察结果。不写「支持」「优化」。
+
+## DoR
+
+标成 `ready-for-review` 之前必须同时具备：故事句三项都有内容、验收可测、依赖已写明或写了「无」、业务口径没有「待定」、指向本迭代技术方案、小到可以一次做完。缺任何一项就保持 `draft`。
+
 ## 产出
 
 在 `features/<milestone>/feature_<name>/stories/` 为每个 Story 复制 `.workspace/standards/templates/story.md`。
 
 - 同时包含 `user-story` 与需要的 `tech-story`
-- 每个 Story 自带业务摘要、Given / When / Then 验收、技术约束，并指向本迭代 technical 切片。标题写成 `AC1：`、`AC2：`，在本 Story 内从 1 连续编号。一条验收只写一个可观察结果，不写「支持」「优化」这类无法判定的句子
+- 每个 Story 自带故事句、业务摘要、Given / When / Then 验收、技术约束，并指向本迭代 technical 切片。标题写成 `AC1：`、`AC2：`，在本 Story 内从 1 连续编号。一条验收只写一个可观察结果，不写「支持」「优化」这类无法判定的句子
 - 标出依赖顺序；一次开发只做一个 Story
+- 按模板末尾的自检核对 INVEST 和 DoR
 
 ## 结束
 
-`features/<milestone>/feature_<name>/stories/` 已齐，每条都有 AC 和技术约束，文首 `status` 为 `ready-for-review`。需求环到此结束。人把要开发的 Story 改为 `approved` 后，开发环才从 `dev-run` 开始，一次只做一个。Story 仍留在 `features/<milestone>/feature_<name>/`，不在本步写入 `docs/`。
+`features/<milestone>/feature_<name>/stories/` 已齐。INVEST 和 DoR 都过的 Story，文首 `status` 为 `ready-for-review`。有一条不过的保持 `draft`。需求环到此结束。人把要开发的 Story 改为 `approved` 后，开发环才从 `dev-run` 开始，一次只做一个。Story 仍留在 `features/<milestone>/feature_<name>/`，不在本步写入 `docs/`。
 
 机器衔接：开始前跑 `.workspace/scripts/check-handoff.sh <milestone> <name> split-stories`。双设计缺一份 `approved` 就停止。

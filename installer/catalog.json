@@ -1,5 +1,5 @@
 {
-  "version": "0.1.26",
+  "version": "0.1.28",
   "naming": "单步 Skill 由人点名一次做一步。业务侧单步用 ba- 前缀。loop- 前缀表示整环批量、自动端到端，当前提供 loop-run。迭代目录是 features/<milestone>/feature_<name>/。环与环之间用文首 status 衔接，由 .workspace/scripts/check-handoff.sh 判定能不能开始。原始材料由人放入 docs/intake/ 并自己提交，没有对应 Skill。",
   "groups": {
     "requirements": [
@@ -55,7 +55,7 @@
     "build": [
       {
         "name": "dev-run",
-        "description": "一次实现一个 Story。默认准备环境并落地代码和测试。--dry-run 只检查做 spec 会遇到哪些断点，不写 spec，不改文件",
+        "description": "一次实现一个 Story。默认准备环境并落地代码和测试。--dry-run 只列出未定的业务决策和设计决策，不写 spec，不改代码",
         "when": "Story 已 approved，且它写下的前置 Story 已 done 或 dropped",
         "produces": ["features/<milestone>/feature_<name>/stories/*-spec.md", "repo/** 代码与测试", "features/<milestone>/feature_<name>/ 决策记录"],
         "dependsOn": ["split-stories"],
