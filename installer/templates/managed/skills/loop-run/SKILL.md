@@ -37,7 +37,7 @@ description: 按依赖顺序自动实现一个 feature 里全部已批准的 Sto
 
 父流程只排顺序、收结果、决定下一条或停止。每一条 Story 的 `dev-run` 交给一个新的 subagent，一条一个。当前工具没有 subagent 时停止，不要在父流程里把多条 Story 做完。
 
-交给 subagent 的只有：feature 路径、这一条 Story 的路径、相关仓的 `feature/<milestone>/<name>` 是否已经推送过，以及来源 `loop-run`。来源必须写在任务里。subagent 只做这一条，走 `dev-run` 的默认步骤：准备基础环境、写 spec、实现业务代码和测试代码、测试通过后推远端。断点按来源 `loop-run` 记成决策后继续。不要走 `--dry-run`，不要做其他 Story。
+交给 subagent 的只有：feature 路径、这一条 Story 的路径、相关仓的 `feature/<milestone>/<name>` 是否已经推送过，以及来源 `loop-run`。来源必须写在任务里。subagent 只做这一条，走 `dev-run` 的默认步骤：准备基础环境、先生成自动化测试用例（单元/集成/功能）、再实现业务代码、开发完成后验证这些用例，通过后才推远端。断点按来源 `loop-run` 记成决策后继续。不要走 `--dry-run`，不要做其他 Story。
 
 同一条分支上一条接一条。本轮该仓已经推过 `feature/<milestone>/<name>` 时，告诉 subagent 接着这条分支做，按 `git-worktree` 里「远端已有该分支」处理。不要从默认分支重新建一条。
 
