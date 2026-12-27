@@ -9,7 +9,7 @@
 - 决策
 - 后果
 
-模板：`templates/adr.md`。
+模板：`templates/tech-adr.md`。产出文件名用 `tech-adr-<nnn>-<slug>.md`。
 
 开发过程中由 AI 先做的选择记在该 Story 的决策记录里。升级为团队长期决策时，再写成一条 ADR，并把状态设为待评审。人接受之后才是已采纳。
 

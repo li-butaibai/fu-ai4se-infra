@@ -12,7 +12,7 @@ mode: html
 - 画法：
 - 视觉依据：`docs/project-standards/vi.md`，或「现有实现」
 
-本说明与对应原型文件须在同目录 `index.md`（页面清单）里登记，并用 `.workspace/scripts/check-prototypes.sh <milestone> <name>` 校验完整性。
+本说明与对应原型文件须在同目录 `ba-ux-index.md`（信息架构与页面清单）里登记，并用 `.workspace/scripts/check-prototypes.sh <milestone> <name>` 校验完整性。
 
 ## 原型
 

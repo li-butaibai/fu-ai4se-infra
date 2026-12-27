@@ -63,7 +63,7 @@ User Story 和 Tech Story 都写这句。角色用具体的人，不用笼统的
 
 ## 产出
 
-在 `features/<milestone>/feature_<name>/stories/` 为每个 Story 复制 `.workspace/standards/templates/story.md`。
+在 `features/<milestone>/feature_<name>/stories/` 为每个 Story 复制 `.workspace/standards/templates/dev-story.md`（文件名用 `dev-story-<nnn>-<slug>.md`）。
 
 - 同时包含 `user-story` 与需要的 `tech-story`
 - 每个 Story 自带故事句、业务摘要、Given / When / Then 验收、技术约束，并指向本迭代 technical 切片。标题写成 `AC1：`、`AC2：`，在本 Story 内从 1 连续编号。一条验收只写一个可观察结果，不写「支持」「优化」这类无法判定的句子

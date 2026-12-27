@@ -11,8 +11,8 @@ description: 依据已批准的业务设计和 Story 编写测试计划与测试
 
 ## 产出
 
-- 测试计划与给人执行的用例：`docs/test-cases/`
-- 迭代报告：复制 `.workspace/standards/templates/test-report.md`
+- 测试计划与给人执行的用例：`docs/test-cases/`（文件名以 `qa-` 开头，如 `qa-plan-<milestone>.md`、`qa-cases-<module>.md`）
+- 迭代报告：复制 `.workspace/standards/templates/qa-test-report.md`（文件名用 `qa-report-<milestone>.md`）
 
 报告要写明测出的问题、遗留、非问题、原因，以及问题属于哪个 feature 或 story。
 

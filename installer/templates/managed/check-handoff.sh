@@ -137,7 +137,7 @@ gate() {
     start-feature)
       echo closed
       ;;
-    ba-drill-me|ba-solution-design)
+    fu-research|ba-drill-me|ba-solution-design)
       echo open
       ;;
     ba-ux-design)
@@ -168,6 +168,7 @@ reason() {
   local skill="$1"
   case "$skill" in
     start-feature) echo "${FEATURE_PATH}/ 已存在，不要覆盖" ;;
+    fu-research) echo "可选；调研外部资料、竞品或技术方案提供思路（仅参考输入，不等于需求）。不改变后续门禁" ;;
     ba-drill-me) echo "可选；先问清含糊，再基于现有能力向客户补全需求。不改变后续门禁" ;;
     ba-solution-design) echo "工作区已在；人把业务方案 status 改为 approved 后才放行技术方案" ;;
     ba-ux-design)
@@ -245,7 +246,7 @@ echo "${FEATURE_PATH}"
 echo "业务设计 ${BUSINESS}；技术方案 ${TECHNICAL}；Story ${STORY_TOTAL}（draft ${STORY_DRAFT}，ready-for-review ${STORY_REVIEW}，approved ${STORY_APPROVED}，done ${STORY_DONE}，dropped ${STORY_DROPPED}）"
 echo
 echo "需求环"
-for skill in ba-drill-me ba-solution-design ba-ux-design technical-design split-stories; do
+for skill in fu-research ba-drill-me ba-solution-design ba-ux-design technical-design split-stories; do
   printf '  %-22s %s  %s\n' "$skill" "$(label "$(gate "$skill")")" "$(reason "$skill")"
 done
 echo "开发环"

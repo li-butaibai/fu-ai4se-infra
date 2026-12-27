@@ -8,4 +8,4 @@
 | `dev-self-cases/` | 开发自测索引（可选） |
 | `reports/` | 迭代测试报告 |
 
-报告模板：`.workspace/standards/templates/test-report.md`。
+报告模板：`.workspace/standards/templates/qa-test-report.md`（产物文件名以 `qa-` 开头）。

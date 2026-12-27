@@ -162,7 +162,8 @@ standards/
 #### 4.1.1 原始资料（intake）
 
 人把客户侧零散、不完整、甚至矛盾的原始材料（会议纪要、立项材料、讨论记录等）放入 `docs/intake/`，并自己提交。没有收入材料的 Skill。  
-**规则**：intake **不是**已批准需求；下游 Skill 可读，但不得跳过设计与人审直接当 AC。
+需要参考外部资料、行业标准、技术方案或竞品做法来启发思路时，可用通用可选 Skill `fu-research`（两段式：默认先确认调研对象与维度再开搜，带 `--no-pause` 不中断；迭代内落在 `decisions/research-<topic>.md`，跨迭代落在 `docs/intake/research-<topic>.md`）。  
+**规则**：intake 与 `fu-research` 调研报告都**不是**已批准需求；下游 Skill 可读，但不得跳过设计与人审直接当 AC。
 
 #### 4.1.2 范围与模块切分
 
@@ -200,7 +201,7 @@ standards/
 
 业务方案写出之后，用 `ba-ux-design` 单独做，不必和方案同一轮完成。落在 `features/<milestone>/feature_<name>/prototypes/`。
 
-- 分两段执行：第一段先写 `prototypes/index.md`（信息架构：导航与入口、页面层级与跳转、功能合并与信息承载；以及页面清单，把 `business/*.md` 每个 `## 功能：` 映射到具体页面/弹窗或 `无界面`），跑 `check-prototypes.sh <milestone> <name> --ia-only` 后**默认停下来等人确认**；第二段再按确认后的结构逐页生成原型。带 `--no-pause` 时不中断，按同样顺序一次画完。
+- 分两段执行：第一段先写 `prototypes/ba-ux-index.md`（信息架构：导航与入口、页面层级与跳转、功能合并与信息承载；以及页面清单，把 `business/*.md` 每个 `## 功能：` 映射到具体页面/弹窗或 `无界面`），跑 `check-prototypes.sh <milestone> <name> --ia-only` 后**默认停下来等人确认**；第二段再按确认后的结构逐页生成原型（`ba-ux-<page>.md` / `.html`）。带 `--no-pause` 时不中断，按同样顺序一次画完。
 - 默认画成可在浏览器打开的 HTML，覆盖主流程和主要校验失败状态。
 - 部分场景改用 Figma 或其他工具。链接、画板和供开发对照的版本写在 `prototypes/`，并在 `index.md` 里登记，不只留在对话里。
 - 视觉规范由项目写在 `docs/project-standards/vi.md`。已定义则新界面遵循它，并对照 `repo/` 里已有界面，能复用的组件就复用。未定义时先问人：先写 VI，或本轮只按现有实现来画。不自己编一套视觉。
@@ -225,14 +226,18 @@ BA 自检 → 提交 Workspace → 与客户业务、客户 ID、内部技术架
 
 ### 4.2 场景3：高阶技术方案
 
-输入：本迭代已批准的业务详细设计（`features/<milestone>/feature_<name>/business/`）。  
-由技术架构师 / TL 用 `technical-design` 在**需求环内**写完，产出到 **`features/<milestone>/feature_<name>/technical/`**。这一步不是开发环的开始。**至少覆盖**：
+输入：本迭代已批准的业务详细设计（`features/<milestone>/feature_<name>/business/`）、`repo/` 现有代码与 `.workspace/standards/architecture.md`、`layers.md`。  
+由技术架构师 / TL 用 `technical-design` 在**需求环内**写完，产出到 **`features/<milestone>/feature_<name>/technical/`**，**统一拆为四份 `tech-` 前缀文档**：`tech-overview.md`（切片索引、模块划分与依赖图、系统集成、核心流程时序、关键决策）、`tech-domain.md`（写路径务实 DDD 领域层 + 读路径 CQRS 查询模型）、`tech-database.md`（表结构、ER 图、出站适配与消亡落法）、`tech-api.md`（API 契约、响应封装与错误码）；某项无改动时不建对应文件并在 `tech-overview.md` 标明原因，便于后续按切片精准加载。这一步不是开发环的开始。**至少覆盖**：
 
-1. **API 设计**（前后端与外部交互契约轮廓）  
-2. **系统集成设计**（集成点识别，支撑对外沟通与可行性）  
-3. **数据结构与数据库设计**；并识别 **Domain Model**（及 Command/接口轮廓等，与务实 DDD/六边形一致）  
-4. **核心/复杂业务流程**的时序图或流程图（端到端可跑通）  
-5. **关键架构决策（ADR）**（缓存、MQ、一致性等）  
+1. **模块划分与架构边界**（涉及的 `repo/<repo>/`、限界上下文/业务模块边界、依赖方向；禁止循环依赖和跨模块直连对方库表；多模块/多仓/外部集成时画 Mermaid `flowchart` 模块依赖图）  
+2. **领域层设计（写路径 · 务实 DDD）与查询模型（读路径 · CQRS）**（聚合根、实体/值对象、领域不变量、命令与事务边界、领域事件、出站端口，领域不依赖 Web/ORM/适配器，**领域对象与数据库表/PO 严格分离、不机械 1:1 对应**；简单边缘能力可显式标注减层；读路径走轻量查询模型。有聚合关系画 `classDiagram`，有多状态转移画 `stateDiagram-v2`）  
+3. **持久化与表结构**（按存储与查询设计表结构、索引与唯一约束，领域聚合 ↔ PO/表的组装与转换留在出站持久化适配器，并接住业务方案中核心对象的消亡口径与同名重建约束；多表关联画 `erDiagram`）  
+4. **API 契约与错误码**（前后端与外部交互契约轮廓、鉴权/token、响应封装与失败分支错误码）  
+5. **系统集成设计**（集成点、同步/异步协议、幂等、重试与降级）  
+6. **核心/复杂业务流程**（跨模块/跨服务/含事务边界或异步事件的核心链路，用 Mermaid `sequenceDiagram` 画时序图并标清失败回滚路径，图旁保留步骤文字）  
+7. **关键架构决策（ADR）**（缓存、MQ、一致性、并发控制等）  
+
+送到人审前自检：已对照现有代码与六边形分层规范、模块无循环依赖、写路径聚合与不变量清晰、持久化接住消亡口径、复杂结构与流程按需配齐 Mermaid UML 图、错误码覆盖全部跨 API 失败分支、未擅改业务口径；有一条不通过保持 `draft`。
 
 每个会跨过 API 的失败分支在技术方案里有一行错误码：稳定且不重复的编码、对应哪条业务失败、调用方看到的结果、能否重试。成功路径不编错误码。不同失败不用同一个码。业务上为什么失败以已批准业务方案为准。错误码、HTTP 状态、响应里怎么放这个码在技术方案里定。不用「系统错误」当作唯一错误，不留「待定」。业务方案有失败分支而这里没有对应错误码时，技术方案保持 `draft`。
 
@@ -513,5 +518,8 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 - **v1.2.41**：`ba-solution-design` 模板与自检增加核心业务对象生命周期（生成 / 使用 / 消亡）核对：每阶段必须落到本方案「功能：」节、「现有能力」、「外部提供」或「本次不做」，并与对应功能正文闭环；无状态对象也要写生命周期。缺阶段或落点悬空时保持 `draft`。
 - **v1.2.42**：收紧 `ba-solution-design` 的业务/技术边界：核心业务对象只写中文业务属性名与业务口径，不写数据库列名、英文键名和数据类型；生命周期的「消亡」只写业务口径（归档、过期、禁用、删除及能否恢复/历史展示/同名重建，或永久保留），不写软删/物理删等存储实现。
 - **v1.2.43**：`ba-ux-design` 升级为两段式并补齐页面完整性校验：第一段先按模板 `ui-prototype-index.md` 写出 `prototypes/index.md`（含信息架构：导航与入口、页面层级与跳转、功能合并与信息承载，以及把 `business/*.md` 每个 `## 功能：` 映射到页面或 `无界面` 的页面清单），默认停下等人确认后再画页（带 `--no-pause` 可不中断一次画完）；新增托管脚本 `.workspace/scripts/check-prototypes.sh`（支持 `--ia-only` 与全量模式）校验信息架构、功能全覆盖、无界面核对、文件落盘及 HTML 页间无死链，不通过则保持 `draft`。
+- **v1.2.44**：新增通用外部与竞品调研 Skill `fu-research` 及模板 `research-report.md`（可选，不挡门禁）。采用两段式：默认先对齐调研对象（直接竞品/邻近参考/标杆）与对比维度再开搜，带 `--no-pause` 不中断；迭代内落 `decisions/research-<topic>.md`，跨迭代落 `docs/intake/research-<topic>.md`。内置工具中立降级、不可信源防注入、事实/厂商自称/推断/建议分离，以及「不建议照搬的点 + 盲区待确认问题」收口；报告仅作参考输入，不等于已批准需求。
+- **v1.2.45**：升级 `technical-design` 并将技术方案统一拆为四份独立文档（`tech-overview.md`、`tech-domain.md`、`tech-database.md`、`tech-api.md`，无改动项不建并在总览标明原因），先对照 `repo/` 现有代码与 `architecture.md`/`layers.md`；明确模块边界与禁循环依赖、写路径务实 DDD 领域层（聚合根、领域不变量、命令/事务、出站端口，领域对象与数据库表/PO 严格分离、不机械 1:1 对应、转换落在出站适配器；允许边缘能力显式减层）、读路径 CQRS 查询模型、持久化表结构（接住业务消亡口径）、按需 Mermaid UML 图（`flowchart`、`classDiagram`、`stateDiagram-v2`、`sequenceDiagram`、`erDiagram`）以及跨文件一致性自检。
+- **v1.2.46**：全量统一文档与模板文件名前缀规范（写入 `standards/naming.md`）：业务与 UX 用 `ba-`（`ba-solution.md`、`ba-ux-index.md`、`ba-ux-page.md`、`ba-drill-notes.md`）、技术与 ADR 用 `tech-`（`tech-overview/domain/database/api/adr.md`）、研发用 `dev-`（`dev-story.md`、`dev-story-spec.md`、`dev-loop-run.md`）、质量用 `qa-`（`qa-test-report.md`）、运维用 `ops-`、外部调研用 `research-`；`check-prototypes.sh` 与 `upgrade.sh` 兼容旧文件名并自动清理升级残留旧模板。
 
 下一步：实现随安装器演进。本文件不写业务代码。

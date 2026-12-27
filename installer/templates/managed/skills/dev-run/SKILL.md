@@ -42,7 +42,7 @@ description: 按依赖顺序一次实现一个 Story。默认先准备环境，�
 以下是默认模式。
 
 1. 准备基础环境。从这条 Story 和它指向的技术方案确定要改的 `repo/<repo>/`。看不出来要改哪个仓时先问人。对每个仓按 `git-worktree` 做：确认默认分支相对远端是否最新，不是则快进更新，然后创建 `feature/<milestone>/<name>` 和本 feature 下的 `worktrees/<repo>/`。一条 Story 改多个仓时，每个仓各准备一次，用同一条分支名。`repo/<repo>/` 原检出不切到 feature 分支。更新失败或工作区不干净时停止，不写 spec，不写用例，不写代码。
-2. 在这套最新代码上写 spec。spec 与该 Story 放在同一目录，文件名是 Story 文件名去掉 `.md` 再加 `-spec.md`。复制 `.workspace/standards/templates/story-spec.md`。依据是这条 Story、它指向的技术方案，以及刚更新过的代码。spec 写清实现范围和本 Story 要守的架构约束。
+2. 在这套最新代码上写 spec。spec 与该 Story 放在同一目录，文件名是 Story 文件名去掉 `.md` 再加 `-spec.md`（如 `dev-story-001-rule-spec.md`）。复制 `.workspace/standards/templates/dev-story-spec.md`。依据是这条 Story、它指向的技术方案，以及刚更新过的代码。spec 写清实现范围和本 Story 要守的架构约束。
 3. 先生成要验证的自动化测试用例，再写业务代码。用例落在要改的 `repo/<repo>/` 里，并记进 spec 的「自动化测试」。层级只写「单元」「集成」或「功能」：单元测领域不变量和命令路径上的失败分支（对着领域和应用层写）；API 测试落在集成（入站适配器与持久化端口）；功能测试在改到的前后端都能本地启动且不依赖拉不起来的外部系统时写，请求打到真实接口（改了界面时用浏览器自动化）。覆盖按验收和失败分支算，一条验收或一个失败分支至少有一条对得上的用例，没有行覆盖率门槛。给人执行的测试计划和报告仍由 `quality` 写到 `docs/test-cases/`。这一步不实现业务行为。用例此时可以失败，这次失败不算验证。
 4. 用例生成后先看断点。任务里没有来源时，有断点就停下来问人，不写业务代码。来源是 `loop-run` 时，把断点写成决策后继续。没有断点就在已经建好的 worktree 里继续。
 5. 在 worktree 里实现业务代码，使第 3 步的自动化用例能够通过。不把用例改弱来迁就实现。用例和已批准验收冲突时，按断点处理。遵守 `architecture.md`、`layers.md` 和 `docs/project-standards/`：Java 领域不依赖 Web、ORM 和适配器实现，并带上架构测试；Vue 不把服务端业务规则写成另一套权威。项目规范与默认规矩冲突时，以项目规范为准。

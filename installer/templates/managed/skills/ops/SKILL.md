@@ -11,7 +11,7 @@ description: 引导收集线上问题信息并记录根因与修复。没有生�
 
 ## 步骤
 
-1. 按 `.workspace/standards/templates/ops-incident.md` 列出还缺的信息。
+1. 按 `.workspace/standards/templates/ops-incident.md` 列出还缺的信息（产出文件名用 `ops-<date>-<slug>.md`）。
 2. 能读到日志就摘出与本次现象相关的片段。不能访问生产时，停止索要权限，改为列出需要人去收集的条目。
 3. 人把材料放进记录后，再判断根因和修法。
 4. 修复代码时遵守 `dev-run` 的测试与合入规则。

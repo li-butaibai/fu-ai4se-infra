@@ -16,12 +16,12 @@ description: 先对照现有代码，再编写本迭代业务方案。界面另�
 写任何方案之前，先看现有代码。
 
 1. 在 `repo/` 里读本 feature 这块已经实现的行为，用来判断代码基线。文档里不列看过哪些文件。
-2. 再读 `docs/intake/` 里与本迭代有关的材料，以及 `docs/business/` 的相关切片。有 `decisions/drill-notes.md` 时读它。需求背景里「本次要补上」只收客户确认的部分。文档和代码不一致时，以代码为准。
+2. 再读 `docs/intake/` 里与本迭代有关的材料，以及 `docs/business/` 的相关切片。有 `decisions/ba-drill-notes.md`（兼容旧名 `drill-notes.md`）时读它。需求背景里「本次要补上」只收客户确认的部分。文档和代码不一致时，以代码为准。
 3. 不改代码。
 
 ## 产出
 
-在 `features/<milestone>/feature_<name>/business/` 写方案，复制 `.workspace/standards/templates/business-module.md`。
+在 `features/<milestone>/feature_<name>/business/` 写方案（文件名用 `ba-<module>.md`），复制 `.workspace/standards/templates/ba-solution.md`。
 
 「业务背景」整个 feature 写一份：平台是什么、谁用、为什么做、业务价值。讲 why，不写本次差距。
 
@@ -59,7 +59,7 @@ description: 先对照现有代码，再编写本迭代业务方案。界面另�
 
 - 业务背景写了平台是什么、谁用、为什么做、业务价值
 - 需求背景写了这次要解决谁的什么问题
-- 差距表每一行都有现有能力和本次要补上。`drill-notes.md` 里确认要补的都有一行，确认不做的不出现在右列
+- 差距表每一行都有现有能力和本次要补上。`ba-drill-notes.md` 里确认要补的都有一行，确认不做的不出现在右列
 - 功能列表的每一行都有同名「功能：」节，每个功能节都在列表里
 - 核心业务对象都有业务含义、属性清单、生命周期（生成 / 使用 / 消亡）和状态转移。没有状态的写了生命周期，并在状态处写了「无状态转移」。没有对象的写了「无」
 - 每个对象的生成、使用、消亡三阶段都有明确落点（本方案同名「功能：」节、现有能力、外部提供，或本次不做），没有悬空阶段，也没有无处生成的孤立对象；消亡或永久保留的口径已写死

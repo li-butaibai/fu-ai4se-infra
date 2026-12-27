@@ -2,6 +2,13 @@
 
 仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/fu-ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
 
+## [0.1.32] - 2026-12-27
+
+- 新增通用外部与竞品调研 Skill `fu-research` 与报告模板 `research-report.md`（可选，不改变后续门禁）：服务业务方案、信息架构/交互与外部技术方案启发。
+- `fu-research` 采用两段式（默认先确认分档参考对象与对比维度再开搜，`--no-pause` 不中断）；迭代内落在 `decisions/research-<topic>.md`，跨迭代落在 `docs/intake/research-<topic>.md`；强制来源链接与日期、不可信源防注入、事实/厂商自称/推断/建议分离、每对象必填「不建议照搬的点」，并收口产出备选思路与可供 `ba-drill-me` 追问客户的盲区清单。
+- 升级 `technical-design` 并将技术方案统一拆为四份独立文档（`tech-overview.md`、`tech-domain.md`、`tech-database.md`、`tech-api.md`，无改动项不建并在 `tech-overview.md` 标无）：要求先读 `repo/` 现有代码与 `architecture.md`/`layers.md`；明确模块边界与禁循环依赖；拆分写路径务实 DDD 领域层（聚合根、领域不变量、命令与事务、出站端口，明确领域对象与数据库表/PO 分离、不机械 1:1 对应、转换留在出站适配器，支持边缘能力显式减层）、读路径 CQRS 查询模型与持久化表结构（接住业务消亡口径）；增加按需 Mermaid UML 图（`flowchart`、`classDiagram`、`stateDiagram-v2`、`sequenceDiagram`、`erDiagram`）与跨文件一致性「写完自检」。
+- 全量统一 Workspace 产出文档与 `.workspace/standards/templates/` 模板文件名前缀规范（写入 `standards/naming.md`）：`ba-`、`tech-`、`dev-`、`qa-`、`ops-`、`research-`；同步各 Skill、脚手架说明、`verify-workspace.sh`、`check-prototypes.sh`（兼容旧名 `prototypes/index.md`）与 `upgrade.sh`（自动清理改名前的旧托管模板）。
+
 ## [0.1.31] - 2026-12-27
 
 - `ba-ux-design` 升级为两段式并补齐页面完整性校验：新增 `ui-prototype-index.md` 模板，第一段先产出 `prototypes/index.md`（信息架构：导航与入口、页面层级与跳转、功能合并与信息承载；以及每个 `## 功能：` 对应的页面清单），默认停下等人确认后再逐页画原型（带 `--no-pause` 时不中断一次画完），并补齐「写完自检」。

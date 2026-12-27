@@ -15,6 +15,19 @@
 
 代码能表达的名称和结构不写注释。注释只保留读者无法从代码看出的原因、约束或坑。不写复述代码的注释。
 
+## 文档文件名前缀
+
+Workspace 里的设计与过程文档统一按角色/环加前缀（`.workspace/standards/templates/` 下的模板文件同步遵循）：
+
+| 前缀 | 归属 | 产出文件名示例 |
+|---|---|---|
+| `ba-` | 业务方案、追问与界面原型 | `business/ba-<module>.md`、`decisions/ba-drill-notes.md`、`prototypes/ba-ux-index.md`、`prototypes/ba-ux-<page>.md` / `.html` |
+| `tech-` | 技术方案与 ADR | `technical/tech-overview.md`、`tech-domain.md`、`tech-database.md`、`tech-api.md`、`decisions/tech-adr-<nnn>-<slug>.md` |
+| `dev-` | 研发 Story、Spec 与 Loop 进度 | `stories/dev-story-<nnn>-<slug>.md`、`dev-story-<nnn>-<slug>-spec.md`、`decisions/dev-loop-run.md` |
+| `qa-` | 质量计划、用例与报告 | `docs/test-cases/.../qa-plan-*.md`、`qa-cases-*.md`、`qa-report-*.md` |
+| `ops-` | 线上问题记录 | `docs/ops/ops-<date>-<slug>.md` |
+| `research-` | 外部与竞品调研 | `decisions/research-<topic>.md`、`docs/intake/research-<topic>.md` |
+
 ## 文档状态
 
 设计与 Story 在文首标明 `status`：`draft`、`ready-for-review`、`approved`。

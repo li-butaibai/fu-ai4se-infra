@@ -68,7 +68,11 @@ feature_label = sys.argv[2]
 ia_only = sys.argv[3] == "1"
 business_dir = feature / "business"
 proto_dir = feature / "prototypes"
-index_file = proto_dir / "index.md"
+index_file = proto_dir / "ba-ux-index.md"
+legacy_index = proto_dir / "index.md"
+if not index_file.is_file() and legacy_index.is_file():
+    index_file = legacy_index
+index_name = index_file.name
 
 errors = []
 warnings = []
@@ -196,7 +200,7 @@ def find_col(row: dict, *keywords):
 funcs = parse_business_functions(business_dir)
 
 if not index_file.is_file():
-    errors.append(f"缺少信息架构与页面清单：{feature_label}/prototypes/index.md")
+    errors.append(f"缺少信息架构与页面清单：{feature_label}/prototypes/ba-ux-index.md")
     for e in errors:
         print(f"FAIL  {e}", file=sys.stderr)
     sys.exit(1)
@@ -204,7 +208,7 @@ if not index_file.is_file():
 index_text = index_file.read_text(encoding="utf-8")
 ia_found, ia_body = extract_ia_section(index_text)
 if not ia_found:
-    errors.append("prototypes/index.md 缺少「## 信息架构」节")
+    errors.append(f"prototypes/{index_name} 缺少「## 信息架构」节")
 else:
     substantive = [
         l.strip()
@@ -212,18 +216,18 @@ else:
         if l.strip() and not l.strip().startswith("#") and not l.strip().startswith("```")
     ]
     if not substantive:
-        errors.append("prototypes/index.md 的「## 信息架构」节内容为空")
+        errors.append(f"prototypes/{index_name} 的「## 信息架构」节内容为空")
 
 index_meta, headers, rows = parse_index_table(index_text)
 if index_meta.get("status") in {"ready-for-review", "approved"} and ia_found:
     ia_joined = "\n".join(ia_body)
     if re.search(r"(待定|TBD|TODO)", ia_joined):
-        errors.append(f"index.md 已标 {index_meta['status']}，但「## 信息架构」仍含待定项")
+        errors.append(f"{index_name} 已标 {index_meta['status']}，但「## 信息架构」仍含待定项")
 
 if not headers:
-    errors.append("prototypes/index.md 缺少页面清单表（需要包含「对应功能」列）")
+    errors.append(f"prototypes/{index_name} 缺少页面清单表（需要包含「对应功能」列）")
 elif not rows:
-    errors.append("prototypes/index.md 页面清单表为空")
+    errors.append(f"prototypes/{index_name} 页面清单表为空")
 
 mapped_funcs = {}
 registered_htmls = set()
@@ -310,16 +314,16 @@ for idx, row in enumerate(rows, start=1):
                 f"index.md 已标 {index_meta['status']}，但第 {idx} 行（{fn} / {page}）覆盖状态未完成：{states or '空'}"
             )
 
-# 1. 每个业务功能都必须在 index.md 里有对应行
+# 1. 每个业务功能都必须在清单里有对应行
 for fn in funcs:
     if fn not in mapped_funcs:
-        errors.append(f"业务方案功能「{fn}」在 prototypes/index.md 中没有对应行")
+        errors.append(f"业务方案功能「{fn}」在 prototypes/{index_name} 中没有对应行")
 
-# 2. index.md 里写了业务方案中不存在的功能名
+# 2. 清单里写了业务方案中不存在的功能名
 if funcs:
     for fn in mapped_funcs:
         if fn not in funcs:
-            errors.append(f"prototypes/index.md 中的功能「{fn}」在 business/*.md 中找不到同名「## 功能：」节")
+            errors.append(f"prototypes/{index_name} 中的功能「{fn}」在 business/*.md 中找不到同名「## 功能：」节")
 
 if not ia_only:
     # 3. 检查本地 HTML 页间跳转是否有死链

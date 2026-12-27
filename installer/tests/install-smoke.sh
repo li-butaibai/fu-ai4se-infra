@@ -23,14 +23,25 @@ grep -q '未定义' "$WORK/docs/project-standards/vi.md"
 test -f "$WORK/features/README.md"
 test -f "$WORK/.workspace/skills/sync-feature/SKILL.md"
 test -f "$WORK/.workspace/skills/start-feature/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-research/SKILL.md"
 test -f "$WORK/.workspace/skills/ba-drill-me/SKILL.md"
 test ! -e "$WORK/.workspace/skills/ba-grill"
 test -f "$WORK/.workspace/skills/ba-solution-design/SKILL.md"
 test -f "$WORK/.workspace/skills/ba-ux-design/SKILL.md"
-test -f "$WORK/.workspace/standards/templates/ui-prototype.md"
-test -f "$WORK/.workspace/standards/templates/ui-prototype-index.md"
-test -f "$WORK/.workspace/standards/templates/story-spec.md"
-test -f "$WORK/.workspace/standards/templates/loop-run.md"
+test -f "$WORK/.workspace/standards/templates/research-report.md"
+test -f "$WORK/.workspace/standards/templates/ba-solution.md"
+test -f "$WORK/.workspace/standards/templates/ba-ux-page.md"
+test -f "$WORK/.workspace/standards/templates/ba-ux-index.md"
+test -f "$WORK/.workspace/standards/templates/tech-overview.md"
+test -f "$WORK/.workspace/standards/templates/tech-domain.md"
+test -f "$WORK/.workspace/standards/templates/tech-database.md"
+test -f "$WORK/.workspace/standards/templates/tech-api.md"
+test -f "$WORK/.workspace/standards/templates/tech-adr.md"
+test -f "$WORK/.workspace/standards/templates/dev-story.md"
+test -f "$WORK/.workspace/standards/templates/dev-story-spec.md"
+test -f "$WORK/.workspace/standards/templates/dev-loop-run.md"
+test -f "$WORK/.workspace/standards/templates/qa-test-report.md"
+test -f "$WORK/.workspace/standards/templates/ops-incident.md"
 test -f "$WORK/.workspace/skills/technical-design/SKILL.md"
 test -f "$WORK/.workspace/skills/git-submit/SKILL.md"
 test -f "$WORK/.workspace/skills/git-worktree/SKILL.md"
@@ -60,6 +71,7 @@ test -x "$WORK/.workspace/scripts/check-handoff.sh"
 test -x "$WORK/.workspace/scripts/check-prototypes.sh"
 
 mkdir -p "$WORK/features/20270130/feature_plain" "$WORK/features/20270130/feature_activity/business" "$WORK/features/20270130/feature_activity/technical" "$WORK/features/20270130/feature_activity/stories"
+"$WORK/.workspace/scripts/check-handoff.sh" 20270130 plain fu-research >/dev/null
 if "$WORK/.workspace/scripts/check-handoff.sh" 20270130 plain ba-ux-design; then
   echo "没有业务方案时不应开始界面设计" >&2
   exit 1
@@ -104,10 +116,10 @@ status: approved
 EOF
 mkdir -p "$WORK/features/20270130/feature_activity/prototypes"
 if "$WORK/.workspace/scripts/check-prototypes.sh" 20270130 activity >/dev/null 2>&1; then
-  echo "缺少 prototypes/index.md 时不应通过校验" >&2
+  echo "缺少 prototypes/ba-ux-index.md 时不应通过校验" >&2
   exit 1
 fi
-cat > "$WORK/features/20270130/feature_activity/prototypes/index.md" <<'EOF'
+cat > "$WORK/features/20270130/feature_activity/prototypes/ba-ux-index.md" <<'EOF'
 ---
 status: draft
 ---
@@ -117,14 +129,14 @@ status: draft
 
 | 对应功能 | 角色 | 页面 / 弹窗 | 说明文件 | 原型落点 | 覆盖状态 |
 |---|---|---|---|---|---|
-| 活动管理 | 管理员 | 活动列表页 | `activity-list.md` | `activity-list.html` | 主流程、校验失败 |
+| 活动管理 | 管理员 | 活动列表页 | `ba-ux-activity-list.md` | `ba-ux-activity-list.html` | 主流程、校验失败 |
 | 定时过期 | 系统 | 无界面 | — | — | — |
 EOF
 if "$WORK/.workspace/scripts/check-prototypes.sh" 20270130 activity --ia-only >/dev/null 2>&1; then
   echo "缺少信息架构节时不应通过 --ia-only 校验" >&2
   exit 1
 fi
-cat > "$WORK/features/20270130/feature_activity/prototypes/index.md" <<'EOF'
+cat > "$WORK/features/20270130/feature_activity/prototypes/ba-ux-index.md" <<'EOF'
 ---
 status: draft
 ---
@@ -145,7 +157,7 @@ if "$WORK/.workspace/scripts/check-prototypes.sh" 20270130 activity --ia-only >/
   echo "漏功能且有界面标无界面时不应通过校验" >&2
   exit 1
 fi
-cat > "$WORK/features/20270130/feature_activity/prototypes/index.md" <<'EOF'
+cat > "$WORK/features/20270130/feature_activity/prototypes/ba-ux-index.md" <<'EOF'
 ---
 status: draft
 ---
@@ -166,7 +178,7 @@ status: draft
 
 | 对应功能 | 角色 | 页面 / 弹窗 | 说明文件 | 原型落点 | 覆盖状态 |
 |---|---|---|---|---|---|
-| 活动管理 | 管理员 | 活动列表页 | `activity-list.md` | `activity-list.html` | 主流程、校验失败 |
+| 活动管理 | 管理员 | 活动列表页 | `ba-ux-activity-list.md` | `ba-ux-activity-list.html` | 主流程、校验失败 |
 | 定时过期 | 系统 | 无界面 | — | — | — |
 EOF
 "$WORK/.workspace/scripts/check-prototypes.sh" 20270130 activity --ia-only >/dev/null
@@ -174,23 +186,23 @@ if "$WORK/.workspace/scripts/check-prototypes.sh" 20270130 activity >/dev/null 2
   echo "尚未生成页面文件时全量校验不应通过" >&2
   exit 1
 fi
-cat > "$WORK/features/20270130/feature_activity/prototypes/activity-list.md" <<'EOF'
+cat > "$WORK/features/20270130/feature_activity/prototypes/ba-ux-activity-list.md" <<'EOF'
 ---
 status: ready-for-review
 mode: html
 ---
 # 活动列表页
 EOF
-cat > "$WORK/features/20270130/feature_activity/prototypes/activity-list.html" <<'EOF'
-<!doctype html><html><body><a href="missing-detail.html">详情</a></body></html>
+cat > "$WORK/features/20270130/feature_activity/prototypes/ba-ux-activity-list.html" <<'EOF'
+<!doctype html><html><body><a href="ba-ux-missing-detail.html">详情</a></body></html>
 EOF
-sed -i.bak 's/^status: draft$/status: ready-for-review/' "$WORK/features/20270130/feature_activity/prototypes/index.md"
-rm -f "$WORK/features/20270130/feature_activity/prototypes/index.md.bak"
+sed -i.bak 's/^status: draft$/status: ready-for-review/' "$WORK/features/20270130/feature_activity/prototypes/ba-ux-index.md"
+rm -f "$WORK/features/20270130/feature_activity/prototypes/ba-ux-index.md.bak"
 if "$WORK/.workspace/scripts/check-prototypes.sh" 20270130 activity >/dev/null 2>&1; then
   echo "HTML 存在死链时不应通过校验" >&2
   exit 1
 fi
-cat > "$WORK/features/20270130/feature_activity/prototypes/activity-list.html" <<'EOF'
+cat > "$WORK/features/20270130/feature_activity/prototypes/ba-ux-activity-list.html" <<'EOF'
 <!doctype html><html><body><main>活动列表</main></body></html>
 EOF
 "$WORK/.workspace/scripts/check-prototypes.sh" 20270130 activity >/dev/null

@@ -1,6 +1,6 @@
 ---
 name: loop-run
-description: 按依赖顺序自动实现一个 feature 里全部已批准的 Story，或指定的 Story 清单。每一条 dev-run 交给一个 subagent。进度写在 decisions/loop-run.md，中断后可接着做。
+description: 按依赖顺序自动实现一个 feature 里全部已批准的 Story，或指定的 Story 清单。每一条 dev-run 交给一个 subagent。进度写在 decisions/dev-loop-run.md，中断后可接着做。
 ---
 
 # 自动实现多条 Story
@@ -15,13 +15,13 @@ description: 按依赖顺序自动实现一个 feature 里全部已批准的 Sto
 
 ## 进度
 
-进度文件是 `features/<milestone>/feature_<name>/decisions/loop-run.md`，从 `.workspace/standards/templates/loop-run.md` 复制。父流程在启动 subagent 之前就把文件写好。人看这份文件就知道当前做到哪一条。进程停了，文件还在。
+进度文件是 `features/<milestone>/feature_<name>/decisions/dev-loop-run.md`（若已有旧名 `decisions/loop-run.md` 则接着用），从 `.workspace/standards/templates/dev-loop-run.md` 复制。父流程在启动 subagent 之前就把文件写好。人看这份文件就知道当前做到哪一条。进程停了，文件还在。
 
 开始时：
 
 - 没有这份文件：按顺序写全队列。待做的标「待做」，本轮不做的标「跳过」并写明原因。状态写「进行中」，当前先空着。
 - 已有文件且状态是「进行中」或「已停止」：接着做。人这次给的范围和文件里的范围不一致时停止，请人决定接着原进度，还是明确要求重开。
-- 状态已是「已完成」：停止并告诉人。人明确要求重开时，先把现有文件改名为 `loop-run-<更新时间>.md`，再写一份新的 `loop-run.md`。
+- 状态已是「已完成」：停止并告诉人。人明确要求重开时，先把现有文件改名为 `dev-loop-run-<更新时间>.md`，再写一份新的 `dev-loop-run.md`。
 
 恢复时从第一条「进行中」或「已停止」的 Story 做。没有这两种时，做第一条「待做」。标成「已实现」或「跳过」的不重做。
 

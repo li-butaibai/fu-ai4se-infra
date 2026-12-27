@@ -27,7 +27,7 @@ description: 先把含糊诉求问清楚，再基于现有能力向客户提问�
 
 ## 产出
 
-写入 `features/<milestone>/feature_<name>/decisions/drill-notes.md`：
+写入 `features/<milestone>/feature_<name>/decisions/ba-drill-notes.md`：
 
 - 问清的口径
 - 现有能力：代码里已经有的行为，不写文件路径
@@ -39,4 +39,4 @@ description: 先把含糊诉求问清楚，再基于现有能力向客户提问�
 
 笔记交给 `ba-solution-design`。需求背景里的「本次要补上」只收客户确认的部分。本步不写业务方案，不画界面，不拆 Story。
 
-机器衔接：这一步可选。写不写 `drill-notes.md` 都不改变后面的门禁。
+机器衔接：这一步可选。写不写 `ba-drill-notes.md` 都不改变后面的门禁。

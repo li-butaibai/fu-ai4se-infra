@@ -140,5 +140,15 @@ rm -rf "$PROJECT_ROOT/docs/standards" \
   "$PROJECT_ROOT/.agents/overlay" \
   "$PROJECT_ROOT/.agents/harness"
 rm -f "$PROJECT_ROOT/scripts/verify-workspace.sh" "$PROJECT_ROOT/scripts/check-handoff.sh"
+rm -f \
+  "$PROJECT_ROOT/.workspace/standards/templates/business-module.md" \
+  "$PROJECT_ROOT/.workspace/standards/templates/ui-prototype.md" \
+  "$PROJECT_ROOT/.workspace/standards/templates/ui-prototype-index.md" \
+  "$PROJECT_ROOT/.workspace/standards/templates/technical-design.md" \
+  "$PROJECT_ROOT/.workspace/standards/templates/story.md" \
+  "$PROJECT_ROOT/.workspace/standards/templates/story-spec.md" \
+  "$PROJECT_ROOT/.workspace/standards/templates/loop-run.md" \
+  "$PROJECT_ROOT/.workspace/standards/templates/test-report.md" \
+  "$PROJECT_ROOT/.workspace/standards/templates/adr.md"
 
 echo "已升到 ${INFRA_VERSION}。自管区未改。.workspace 不进入 Git。"
