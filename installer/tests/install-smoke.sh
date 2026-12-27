@@ -28,6 +28,7 @@ test ! -e "$WORK/.workspace/skills/ba-grill"
 test -f "$WORK/.workspace/skills/ba-solution-design/SKILL.md"
 test -f "$WORK/.workspace/skills/ba-ux-design/SKILL.md"
 test -f "$WORK/.workspace/standards/templates/ui-prototype.md"
+test -f "$WORK/.workspace/standards/templates/ui-prototype-index.md"
 test -f "$WORK/.workspace/standards/templates/story-spec.md"
 test -f "$WORK/.workspace/standards/templates/loop-run.md"
 test -f "$WORK/.workspace/skills/technical-design/SKILL.md"
@@ -56,6 +57,7 @@ test -x "$WORK/.workspace/scripts/verify-workspace.sh"
 grep -q "示例项目" "$WORK/AGENTS.md"
 "$WORK/.workspace/scripts/verify-workspace.sh"
 test -x "$WORK/.workspace/scripts/check-handoff.sh"
+test -x "$WORK/.workspace/scripts/check-prototypes.sh"
 
 mkdir -p "$WORK/features/20270130/feature_plain" "$WORK/features/20270130/feature_activity/business" "$WORK/features/20270130/feature_activity/technical" "$WORK/features/20270130/feature_activity/stories"
 if "$WORK/.workspace/scripts/check-handoff.sh" 20270130 plain ba-ux-design; then
@@ -82,6 +84,116 @@ if "$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity sync-feature; t
 fi
 printf '%s\n' '---' 'status: done' 'type: user-story' '---' '# s' > "$WORK/features/20270130/feature_activity/stories/s1.md"
 "$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity sync-feature >/dev/null
+
+# 原型完整性校验冒烟
+cat > "$WORK/features/20270130/feature_activity/business/module.md" <<'EOF'
+---
+status: approved
+---
+# 活动模块
+
+## 功能：活动管理
+
+### 界面操作
+管理员在列表页查看活动，点击新建弹窗填写表单。
+
+## 功能：定时过期
+
+### 界面操作
+无
+EOF
+mkdir -p "$WORK/features/20270130/feature_activity/prototypes"
+if "$WORK/.workspace/scripts/check-prototypes.sh" 20270130 activity >/dev/null 2>&1; then
+  echo "缺少 prototypes/index.md 时不应通过校验" >&2
+  exit 1
+fi
+cat > "$WORK/features/20270130/feature_activity/prototypes/index.md" <<'EOF'
+---
+status: draft
+---
+# 信息架构与页面清单
+
+## 页面清单
+
+| 对应功能 | 角色 | 页面 / 弹窗 | 说明文件 | 原型落点 | 覆盖状态 |
+|---|---|---|---|---|---|
+| 活动管理 | 管理员 | 活动列表页 | `activity-list.md` | `activity-list.html` | 主流程、校验失败 |
+| 定时过期 | 系统 | 无界面 | — | — | — |
+EOF
+if "$WORK/.workspace/scripts/check-prototypes.sh" 20270130 activity --ia-only >/dev/null 2>&1; then
+  echo "缺少信息架构节时不应通过 --ia-only 校验" >&2
+  exit 1
+fi
+cat > "$WORK/features/20270130/feature_activity/prototypes/index.md" <<'EOF'
+---
+status: draft
+---
+# 信息架构与页面清单
+
+## 信息架构
+
+### 导航与入口
+挂在运营后台「营销管理 -> 活动管理」下，管理员可见。
+
+## 页面清单
+
+| 对应功能 | 角色 | 页面 / 弹窗 | 说明文件 | 原型落点 | 覆盖状态 |
+|---|---|---|---|---|---|
+| 活动管理 | 管理员 | 无界面 | — | — | — |
+EOF
+if "$WORK/.workspace/scripts/check-prototypes.sh" 20270130 activity --ia-only >/dev/null 2>&1; then
+  echo "漏功能且有界面标无界面时不应通过校验" >&2
+  exit 1
+fi
+cat > "$WORK/features/20270130/feature_activity/prototypes/index.md" <<'EOF'
+---
+status: draft
+---
+# 信息架构与页面清单
+
+## 信息架构
+
+### 导航与入口
+挂在运营后台「营销管理 -> 活动管理」下，管理员可见。
+
+### 页面层级与跳转
+活动列表页 -> 新建活动弹窗。
+
+### 功能合并与信息承载
+活动管理的查看与新建合在列表页及弹窗中完成。
+
+## 页面清单
+
+| 对应功能 | 角色 | 页面 / 弹窗 | 说明文件 | 原型落点 | 覆盖状态 |
+|---|---|---|---|---|---|
+| 活动管理 | 管理员 | 活动列表页 | `activity-list.md` | `activity-list.html` | 主流程、校验失败 |
+| 定时过期 | 系统 | 无界面 | — | — | — |
+EOF
+"$WORK/.workspace/scripts/check-prototypes.sh" 20270130 activity --ia-only >/dev/null
+if "$WORK/.workspace/scripts/check-prototypes.sh" 20270130 activity >/dev/null 2>&1; then
+  echo "尚未生成页面文件时全量校验不应通过" >&2
+  exit 1
+fi
+cat > "$WORK/features/20270130/feature_activity/prototypes/activity-list.md" <<'EOF'
+---
+status: ready-for-review
+mode: html
+---
+# 活动列表页
+EOF
+cat > "$WORK/features/20270130/feature_activity/prototypes/activity-list.html" <<'EOF'
+<!doctype html><html><body><a href="missing-detail.html">详情</a></body></html>
+EOF
+sed -i.bak 's/^status: draft$/status: ready-for-review/' "$WORK/features/20270130/feature_activity/prototypes/index.md"
+rm -f "$WORK/features/20270130/feature_activity/prototypes/index.md.bak"
+if "$WORK/.workspace/scripts/check-prototypes.sh" 20270130 activity >/dev/null 2>&1; then
+  echo "HTML 存在死链时不应通过校验" >&2
+  exit 1
+fi
+cat > "$WORK/features/20270130/feature_activity/prototypes/activity-list.html" <<'EOF'
+<!doctype html><html><body><main>活动列表</main></body></html>
+EOF
+"$WORK/.workspace/scripts/check-prototypes.sh" 20270130 activity >/dev/null
 
 printf '\nPROJECT_MARKER\n' >> "$WORK/docs/project-standards/README.md"
 printf '\nMANAGED_MARKER\n' >> "$WORK/.workspace/standards/layers.md"

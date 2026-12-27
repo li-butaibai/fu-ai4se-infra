@@ -50,7 +50,7 @@ fu-ai4se-infra：与业务无关的可安装工程基础设施（Skill、Rules�
     harness/                # 安装清单与版本
     overlay/
     standards/              # 默认工程规矩
-    scripts/                # verify、check-handoff
+    scripts/                # verify、check-handoff、check-prototypes
     local/                  # 个人
   docs/                     # 进 Git：用户沉淀的上下文
     intake/
@@ -200,9 +200,11 @@ standards/
 
 业务方案写出之后，用 `ba-ux-design` 单独做，不必和方案同一轮完成。落在 `features/<milestone>/feature_<name>/prototypes/`。
 
+- 分两段执行：第一段先写 `prototypes/index.md`（信息架构：导航与入口、页面层级与跳转、功能合并与信息承载；以及页面清单，把 `business/*.md` 每个 `## 功能：` 映射到具体页面/弹窗或 `无界面`），跑 `check-prototypes.sh <milestone> <name> --ia-only` 后**默认停下来等人确认**；第二段再按确认后的结构逐页生成原型。带 `--no-pause` 时不中断，按同样顺序一次画完。
 - 默认画成可在浏览器打开的 HTML，覆盖主流程和主要校验失败状态。
-- 部分场景改用 Figma 或其他工具。链接、画板和供开发对照的版本写在 `prototypes/`，不只留在对话里。
+- 部分场景改用 Figma 或其他工具。链接、画板和供开发对照的版本写在 `prototypes/`，并在 `index.md` 里登记，不只留在对话里。
 - 视觉规范由项目写在 `docs/project-standards/vi.md`。已定义则新界面遵循它，并对照 `repo/` 里已有界面，能复用的组件就复用。未定义时先问人：先写 VI，或本轮只按现有实现来画。不自己编一套视觉。
+- 完成后运行 `.workspace/scripts/check-prototypes.sh <milestone> <name>` 做机械校验（信息架构非空、功能全覆盖、不把有界面标为无界面、说明与 HTML 落盘、HTML 页间无死链）；不通过则保持 `draft`。
 
 这一步不改业务方案的 `status`，也不作为技术方案和拆 Story 的放行条件。
 
@@ -510,5 +512,6 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 - **v1.2.40**：`dev-run` 在写业务代码之前先生成本 Story 的自动化测试用例（层级统一为「单元」「集成」「功能」，其中 API 测试落在集成；按验收和失败分支覆盖，无行覆盖率门槛）。开发完成后用各仓 README 的测试命令验证，已生成且能在本机执行的用例未通过时，本步不结束，不推远端。`--dry-run` 仍不写用例、不改代码。
 - **v1.2.41**：`ba-solution-design` 模板与自检增加核心业务对象生命周期（生成 / 使用 / 消亡）核对：每阶段必须落到本方案「功能：」节、「现有能力」、「外部提供」或「本次不做」，并与对应功能正文闭环；无状态对象也要写生命周期。缺阶段或落点悬空时保持 `draft`。
 - **v1.2.42**：收紧 `ba-solution-design` 的业务/技术边界：核心业务对象只写中文业务属性名与业务口径，不写数据库列名、英文键名和数据类型；生命周期的「消亡」只写业务口径（归档、过期、禁用、删除及能否恢复/历史展示/同名重建，或永久保留），不写软删/物理删等存储实现。
+- **v1.2.43**：`ba-ux-design` 升级为两段式并补齐页面完整性校验：第一段先按模板 `ui-prototype-index.md` 写出 `prototypes/index.md`（含信息架构：导航与入口、页面层级与跳转、功能合并与信息承载，以及把 `business/*.md` 每个 `## 功能：` 映射到页面或 `无界面` 的页面清单），默认停下等人确认后再画页（带 `--no-pause` 可不中断一次画完）；新增托管脚本 `.workspace/scripts/check-prototypes.sh`（支持 `--ia-only` 与全量模式）校验信息架构、功能全覆盖、无界面核对、文件落盘及 HTML 页间无死链，不通过则保持 `draft`。
 
 下一步：实现随安装器演进。本文件不写业务代码。

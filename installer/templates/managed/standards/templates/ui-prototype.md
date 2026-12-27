@@ -8,8 +8,11 @@ mode: html
 # 界面名称
 
 - 对应业务方案：
+- 对应功能：
 - 画法：
 - 视觉依据：`docs/project-standards/vi.md`，或「现有实现」
+
+本说明与对应原型文件须在同目录 `index.md`（页面清单）里登记，并用 `.workspace/scripts/check-prototypes.sh <milestone> <name>` 校验完整性。
 
 ## 原型
 

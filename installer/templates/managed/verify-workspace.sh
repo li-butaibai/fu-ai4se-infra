@@ -53,6 +53,7 @@ need_file .workspace/skills/ba-drill-me/SKILL.md
 need_file .workspace/skills/ba-solution-design/SKILL.md
 need_file .workspace/skills/ba-ux-design/SKILL.md
 need_file .workspace/standards/templates/ui-prototype.md
+need_file .workspace/standards/templates/ui-prototype-index.md
 need_file .workspace/standards/templates/story-spec.md
 need_file .workspace/standards/templates/loop-run.md
 need_file .workspace/skills/technical-design/SKILL.md
@@ -60,6 +61,7 @@ need_file .workspace/skills/git-submit/SKILL.md
 need_file .workspace/skills/git-worktree/SKILL.md
 need_file .workspace/skills/add-repo/SKILL.md
 need_file .workspace/scripts/check-handoff.sh
+need_file .workspace/scripts/check-prototypes.sh
 need_file .workspace/harness/catalog.json
 need_file features/README.md
 need_dir docs/test-cases/e2e-cases

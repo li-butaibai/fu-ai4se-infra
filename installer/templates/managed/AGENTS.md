@@ -33,7 +33,7 @@ Infra {{INFRA_VERSION}}。已投影工具：{{TOOLS}}。
 | 环 | 何时能开始 | 依据 |
 |---|---|---|
 | 需求环 · 技术方案 | 业务方案文首都是 `approved` | 人审，AI 不自批 |
-| 需求环 · 界面 `ba-ux-design` | `business/` 里已有方案文件 | 可后做；不挡住技术方案和拆 Story |
+| 需求环 · 界面 `ba-ux-design` | `business/` 里已有方案文件 | 先出信息架构与清单（默认等确认，`--no-pause` 不中断）；不挡住技术方案和拆 Story |
 | 需求环 · 拆 Story | 业务设计与技术方案都是 `approved` | 同上 |
 | 开发环 `dev-run` | 有 Story 为 `approved` | 一次一条。`--dry-run` 只列未定的业务和设计决策 |
 | 开发环 `loop-run` | 有 Story 为 `approved` | 每条 `dev-run` 一个 subagent。进度在 `decisions/loop-run.md`，可接着做 |
@@ -55,6 +55,7 @@ Skill 在 `.workspace/skills/`，清单见 `.workspace/harness/catalog.json`。�
 
 - 形状：`.workspace/scripts/verify-workspace.sh`
 - 五环衔接：`.workspace/scripts/check-handoff.sh <milestone> <name>`
+- 原型完整性：`.workspace/scripts/check-prototypes.sh <milestone> <name>`
 - 推远端前：被改服务仓 README 所写自动化测试全部通过
 - 禁止自动合并主分支
 - 不要手改 `.workspace/standards/`；本项目规范写 `docs/project-standards/`

@@ -1,5 +1,5 @@
 {
-  "version": "0.1.30",
+  "version": "0.1.31",
   "naming": "单步 Skill 由人点名一次做一步。业务侧单步用 ba- 前缀。loop- 前缀表示整环批量、自动端到端，当前提供 loop-run。迭代目录是 features/<milestone>/feature_<name>/。环与环之间用文首 status 衔接，由 .workspace/scripts/check-handoff.sh 判定能不能开始。原始材料由人放入 docs/intake/ 并自己提交，没有对应 Skill。",
   "groups": {
     "requirements": [
@@ -29,9 +29,9 @@
       },
       {
         "name": "ba-ux-design",
-        "description": "业务方案之后画界面。遵循项目 VI，并对照现有界面。默认 HTML",
+        "description": "业务方案之后分两段画界面：先出 prototypes/index.md（信息架构与页面清单，默认停下等确认，--no-pause 不中断），再逐页生成原型并用 check-prototypes.sh 校验完整性",
         "when": "business/ 已有方案文件。可后做，不挡住技术方案和拆 Story",
-        "produces": ["features/<milestone>/feature_<name>/prototypes/**"],
+        "produces": ["features/<milestone>/feature_<name>/prototypes/index.md", "features/<milestone>/feature_<name>/prototypes/**"],
         "dependsOn": ["ba-solution-design"],
         "next": []
       },
