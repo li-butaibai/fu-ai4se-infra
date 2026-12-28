@@ -19,6 +19,25 @@ need_file() {
   fi
 }
 
+read_field() {
+  sed -n "s/.*\"$2\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p" "$1" | head -1
+}
+
+PROJECT_JSON="$ROOT/.workspace/harness/project.json"
+HOST_MODE="standalone"
+REPOS_DIR="repo"
+if [ -f "$PROJECT_JSON" ]; then
+  h="$(read_field "$PROJECT_JSON" host)"
+  r="$(read_field "$PROJECT_JSON" reposDir)"
+  [ -n "$h" ] && HOST_MODE="$h"
+  [ -n "$r" ] && REPOS_DIR="$r"
+fi
+if [ "$HOST_MODE" = "qabirc" ]; then
+  NAV_FILE="AGENTS.local.md"
+else
+  NAV_FILE="AGENTS.md"
+fi
+
 need_dir .workspace/skills
 need_dir .workspace/harness
 need_dir .workspace/overlay
@@ -34,9 +53,9 @@ need_dir features
 need_dir features/_template/business
 need_dir features/_template/technical
 need_dir features/_template/stories
-need_dir repo
+need_dir "$REPOS_DIR"
 
-need_file AGENTS.md
+need_file "$NAV_FILE"
 need_file .workspace/harness/fu-ai4se-infra.json
 need_file .workspace/harness/project.json
 need_file .workspace/standards/architecture.md
@@ -81,10 +100,10 @@ need_file features/README.md
 need_dir docs/test-cases/e2e-cases
 need_dir docs/test-cases/reports
 
-if [ -f "$ROOT/AGENTS.md" ]; then
-  lines="$(wc -l < "$ROOT/AGENTS.md" | tr -d ' ')"
+if [ -f "$ROOT/$NAV_FILE" ]; then
+  lines="$(wc -l < "$ROOT/$NAV_FILE" | tr -d ' ')"
   if [ "$lines" -gt 200 ]; then
-    echo "AGENTS.md 有 ${lines} 行，导航应保持在 200 行以内。" >&2
+    echo "${NAV_FILE} 有 ${lines} 行，导航应保持在 200 行以内。" >&2
     fail=1
   fi
 fi

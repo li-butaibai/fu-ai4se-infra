@@ -245,4 +245,78 @@ if grep -q "MANAGED_MARKER" "$WORK/.workspace/standards/layers.md"; then
 fi
 "$WORK/.workspace/scripts/verify-workspace.sh"
 
+# Qabirc 宿主共存冒烟
+QWORK="$ROOT/.tmp-install-test-qabirc"
+rm -rf "$QWORK"
+mkdir -p "$QWORK/.qabirc" "$QWORK/.agents/skills/brainstorming" "$QWORK/.claude/skills" "$QWORK/repos/demo-svc"
+cat > "$QWORK/.qabirc/workspace.yaml" <<'EOF'
+version: 0.3
+workspace:
+  name: qabirc-smoke
+EOF
+cat > "$QWORK/AGENTS.md" <<'EOF'
+<!-- qabirc:generated workspace.agents format=6 -->
+# QABIRC_ORIGINAL_AGENTS
+EOF
+printf '%s\n' '---' 'name: brainstorming' '---' '# Qabirc Skill' > "$QWORK/.agents/skills/brainstorming/SKILL.md"
+ln -s ../../.agents/skills/brainstorming "$QWORK/.claude/skills/brainstorming"
+cat > "$QWORK/.gitignore" <<'EOF'
+# >>> Qabirc workspace managed ignore rules >>>
+.qabirc/runtime/
+repos/
+# <<< Qabirc workspace managed ignore rules <<<
+EOF
+
+qdry="$("$ROOT/install.sh" "$QWORK" --name "Qabirc演示" --tools claude,cursor --dry-run)"
+printf '%s\n' "$qdry" | grep -q '宿主模式：qabirc'
+printf '%s\n' "$qdry" | grep -q 'AGENTS.local.md'
+test ! -e "$QWORK/.workspace"
+
+"$ROOT/install.sh" "$QWORK" --name "Qabirc演示" --tools claude,cursor
+
+# 校验 Qabirc 原文件无损
+grep -q 'QABIRC_ORIGINAL_AGENTS' "$QWORK/AGENTS.md"
+test -f "$QWORK/AGENTS.local.md"
+grep -q 'repos/<repo>/' "$QWORK/AGENTS.local.md"
+grep -q 'AGENTS.local.md' "$QWORK/CLAUDE.md"
+grep -q 'AGENTS.local.md' "$QWORK/.cursor/rules/ai4se.mdc"
+test ! -d "$QWORK/repo"
+test -f "$QWORK/.agents/skills/brainstorming/SKILL.md"
+test -L "$QWORK/.claude/skills/brainstorming"
+test ! -L "$QWORK/.claude/skills"
+test ! -e "$QWORK/.claude/skills/skills"
+test -L "$QWORK/.claude/skills/fu-start-feature"
+test -f "$QWORK/.claude/skills/fu-start-feature/SKILL.md"
+test -L "$QWORK/.cursor/skills/fu-ops"
+test -f "$QWORK/.cursor/skills/fu-ops/SKILL.md"
+test -L "$QWORK/.agents/skills/fu-dev-run"
+test -f "$QWORK/.agents/skills/fu-dev-run/SKILL.md"
+
+# 校验 .gitignore 幂等追加且不忽略 /AGENTS.md
+grep -q 'Qabirc workspace managed ignore rules' "$QWORK/.gitignore"
+grep -q 'fu-ai4se-infra managed ignore rules' "$QWORK/.gitignore"
+grep -q '^/AGENTS.local.md$' "$QWORK/.gitignore"
+if grep -q '^/AGENTS.md$' "$QWORK/.gitignore"; then
+  echo "Qabirc 模式不应忽略 /AGENTS.md" >&2
+  exit 1
+fi
+"$QWORK/.workspace/scripts/verify-workspace.sh"
+
+# 校验 Qabirc 模式下 upgrade.sh 不删 .agents/skills/ 且保持幂等
+python3 - <<PY
+import json
+p = "$QWORK/.workspace/harness/fu-ai4se-infra.json"
+data = json.load(open(p))
+data["version"] = "0.0.0"
+json.dump(data, open(p, "w"))
+PY
+"$ROOT/upgrade.sh" "$QWORK" --offline --yes
+grep -q 'QABIRC_ORIGINAL_AGENTS' "$QWORK/AGENTS.md"
+test -f "$QWORK/.agents/skills/brainstorming/SKILL.md"
+test -L "$QWORK/.claude/skills/brainstorming"
+test -f "$QWORK/.agents/skills/fu-start-feature/SKILL.md"
+test "$(grep -c '>>> fu-ai4se-infra managed ignore rules >>>' "$QWORK/.gitignore")" -eq 1
+"$QWORK/.workspace/scripts/verify-workspace.sh"
+rm -rf "$QWORK"
+
 echo "install smoke passed"

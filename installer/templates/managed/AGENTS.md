@@ -24,7 +24,7 @@ Infra {{INFRA_VERSION}}。已投影工具：{{TOOLS}}。
 | 本项目额外规矩 | `docs/project-standards/`（冲突时以这里为准） |
 | 测试报告 | `docs/test-cases/` |
 | 线上问题 | `docs/ops/` |
-| 服务代码 | `repo/<repo>/` 与该仓 README |
+| 服务代码 | `{{REPOS_DIR}}/<repo>/` 与该仓 README |
 
 ## 五环
 
@@ -47,13 +47,13 @@ Skill 在 `.workspace/skills/`，清单见 `.workspace/harness/catalog.json`，�
 
 提交 Workspace 用 `fu-git-submit`：add、commit、`pull --rebase`、处理冲突、push。它不合并主分支。
 
-改 `repo/<repo>/` 用 `fu-git-worktree`：建 `feature/<milestone>/<name>` 分支和本 feature 下的 `worktrees/<repo>/`，在其中开发和测试，推送分支后清理本地 worktree。MR 由人提交。
+改 `{{REPOS_DIR}}/<repo>/` 用 `fu-git-worktree`：建 `feature/<milestone>/<name>` 分支和本 feature 下的 `worktrees/<repo>/`，在其中开发和测试，推送分支后清理本地 worktree。MR 由人提交。
 
-用户要添加代码库时用 `fu-add-repo`，以 submodule 挂到 `repo/<name>/`。
+用户要添加代码库时用 `fu-add-repo`，以 submodule 挂到 `{{REPOS_DIR}}/<name>/`。
 
 ## 门禁
 
-- 执行前同步代码：`fu-loop-run` 启动前直接拉取 Workspace 最新代码（`git pull --ff-only`），且每条 Story 执行前按 `fu-git-worktree` 拉取服务仓最新代码；**其他单步 Skill** 开始前先 `git fetch` 判断 Workspace（及本次涉及的 `repo/<repo>/`）是否需要更新、检查本地是否有未提交改动，告知现状并**询问人是否同步最新代码**，经人同意后再快进拉取（不 `reset --hard`、不 `--force`、不丢未提交改动）
+- 执行前同步代码：`fu-loop-run` 启动前直接拉取 Workspace 最新代码（`git pull --ff-only`），且每条 Story 执行前按 `fu-git-worktree` 拉取服务仓最新代码；**其他单步 Skill** 开始前先 `git fetch` 判断 Workspace（及本次涉及的 `{{REPOS_DIR}}/<repo>/`）是否需要更新、检查本地是否有未提交改动，告知现状并**询问人是否同步最新代码**，经人同意后再快进拉取（不 `reset --hard`、不 `--force`、不丢未提交改动）
 - 形状：`.workspace/scripts/verify-workspace.sh`
 - 五环衔接：`.workspace/scripts/check-handoff.sh <milestone> <name>`
 - 原型完整性：`.workspace/scripts/check-prototypes.sh <milestone> <name>`

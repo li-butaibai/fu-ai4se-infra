@@ -85,7 +85,7 @@ printf '\n5. 托管模板仅允许已知占位符\n'
 if command -v python3 >/dev/null 2>&1; then
   python3 - <<'PY'
 import pathlib, re, sys
-allowed = {'PROJECT_NAME', 'INFRA_VERSION', 'TOOLS'}
+allowed = {'PROJECT_NAME', 'INFRA_VERSION', 'TOOLS', 'NAV_FILE', 'REPOS_DIR'}
 bad = []
 root = pathlib.Path('installer/templates/managed')
 for p in sorted(root.rglob('*')):
@@ -99,7 +99,7 @@ if bad:
     for b in bad:
         print('  FAIL ', b)
     sys.exit(1)
-print('  OK  仅 PROJECT_NAME / INFRA_VERSION / TOOLS')
+print('  OK  仅 PROJECT_NAME / INFRA_VERSION / TOOLS / NAV_FILE / REPOS_DIR')
 sys.exit(0)
 PY
   if [ $? -eq 0 ]; then PASSED=$((PASSED + 1)); else FAILED=$((FAILED + 1)); fi

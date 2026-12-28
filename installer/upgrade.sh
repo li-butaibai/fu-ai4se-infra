@@ -84,6 +84,11 @@ fi
 INSTALLED="$(read_project_field "$MANIFEST" version)"
 PROJECT_NAME="$(read_project_field "$PROJECT_JSON" name)"
 TOOLS_LABEL="$(read_project_field "$PROJECT_JSON" tools)"
+HOST_MODE="$(read_project_field "$PROJECT_JSON" host)"
+REPOS_DIR="$(read_project_field "$PROJECT_JSON" reposDir)"
+[ -z "$HOST_MODE" ] && HOST_MODE="$(detect_host "$PROJECT_ROOT")"
+[ -z "$REPOS_DIR" ] && REPOS_DIR="$(detect_repos_dir "$PROJECT_ROOT")"
+NAV_FILE="$(nav_file_for_host "$HOST_MODE")"
 
 if [ -z "$PROJECT_NAME" ] || [ -z "$TOOLS_LABEL" ]; then
   echo "错误：.workspace/harness/project.json 缺少 name 或 tools。" >&2
@@ -92,6 +97,7 @@ fi
 
 echo "已安装：${INSTALLED}"
 echo "当前包：${INFRA_VERSION}"
+echo "宿主模式：${HOST_MODE}（导航：${NAV_FILE}，代码仓目录：${REPOS_DIR}/）"
 
 if [ "$INSTALLED" = "$INFRA_VERSION" ]; then
   echo "已是当前版本，未改文件。"
@@ -106,12 +112,15 @@ echo "  .workspace/standards/"
 echo "  .workspace/scripts/verify-workspace.sh"
 echo "  .workspace/scripts/check-handoff.sh"
 echo "  .workspace/scripts/check-prototypes.sh"
-echo "  AGENTS.md，以及已选工具的投影（${TOOLS_LABEL}）"
+echo "  ${NAV_FILE}，以及已选工具的投影（${TOOLS_LABEL}）"
 echo
 echo "不会覆盖："
 echo "  docs/business docs/technical docs/project-standards"
 echo "  docs/intake docs/test-cases docs/ops"
-echo "  features/ repo/"
+echo "  features/ ${REPOS_DIR}/"
+if [ "$HOST_MODE" = "qabirc" ]; then
+  echo "  AGENTS.md docs/agents.md .qabirc/ .agents/skills/（Qabirc 宿主文件保持原样）"
+fi
 echo
 echo "变更记录："
 sed -n '1,80p' "$INFRA_ROOT/CHANGELOG.md"
@@ -130,15 +139,20 @@ copy_file "$MANAGED/check-handoff.sh" "$PROJECT_ROOT/.workspace/scripts/check-ha
 copy_file "$MANAGED/check-prototypes.sh" "$PROJECT_ROOT/.workspace/scripts/check-prototypes.sh"
 chmod +x "$PROJECT_ROOT/.workspace/scripts/verify-workspace.sh" "$PROJECT_ROOT/.workspace/scripts/check-handoff.sh" "$PROJECT_ROOT/.workspace/scripts/check-prototypes.sh"
 copy_file "$INSTALLER_DIR/catalog.json" "$PROJECT_ROOT/.workspace/harness/catalog.json"
-render_navigation "$PROJECT_ROOT" "$MANAGED" "$TOOLS_LABEL"
-link_skills_for_tools "$PROJECT_ROOT" "$TOOLS_LABEL"
+render_navigation "$PROJECT_ROOT" "$MANAGED" "$TOOLS_LABEL" "$HOST_MODE"
+link_skills_for_tools "$PROJECT_ROOT" "$TOOLS_LABEL" "$HOST_MODE"
+if [ "$HOST_MODE" = "qabirc" ]; then
+  ensure_gitignore_block "$PROJECT_ROOT" "$HOST_MODE"
+fi
 write_manifest "$PROJECT_ROOT/.workspace/harness/fu-ai4se-infra.json"
 rm -f "$PROJECT_ROOT/.workspace/harness/ai4se-infra.json"
 
-rm -rf "$PROJECT_ROOT/docs/standards" \
-  "$PROJECT_ROOT/.agents/skills" \
-  "$PROJECT_ROOT/.agents/overlay" \
-  "$PROJECT_ROOT/.agents/harness"
+rm -rf "$PROJECT_ROOT/docs/standards"
+if [ "$HOST_MODE" != "qabirc" ] && [ -f "$PROJECT_ROOT/.agents/harness/ai4se-infra.json" ]; then
+  rm -rf "$PROJECT_ROOT/.agents/skills" \
+    "$PROJECT_ROOT/.agents/overlay" \
+    "$PROJECT_ROOT/.agents/harness"
+fi
 rm -f "$PROJECT_ROOT/scripts/verify-workspace.sh" "$PROJECT_ROOT/scripts/check-handoff.sh"
 rm -f \
   "$PROJECT_ROOT/.workspace/standards/templates/business-module.md" \

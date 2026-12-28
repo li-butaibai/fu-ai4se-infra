@@ -19,17 +19,45 @@ sed_escape() {
   printf '%s' "$1" | sed -e 's/[\/&]/\\&/g'
 }
 
+detect_host() {
+  if [ -f "$1/.qabirc/workspace.yaml" ]; then
+    printf '%s' "qabirc"
+  else
+    printf '%s' "standalone"
+  fi
+}
+
+detect_repos_dir() {
+  if [ -d "$1/repos" ] && [ ! -d "$1/repo" ]; then
+    printf '%s' "repos"
+  else
+    printf '%s' "repo"
+  fi
+}
+
+nav_file_for_host() {
+  if [ "${1:-standalone}" = "qabirc" ]; then
+    printf '%s' "AGENTS.local.md"
+  else
+    printf '%s' "AGENTS.md"
+  fi
+}
+
 render_to() {
   src="$1"
   dest="$2"
   name_esc="$(sed_escape "$PROJECT_NAME")"
   ver_esc="$(sed_escape "$INFRA_VERSION")"
   tools_esc="$(sed_escape "$TOOLS_LABEL")"
+  nav_esc="$(sed_escape "${NAV_FILE:-AGENTS.md}")"
+  repos_esc="$(sed_escape "${REPOS_DIR:-repo}")"
   mkdir -p "$(dirname "$dest")"
   sed \
     -e "s/{{PROJECT_NAME}}/${name_esc}/g" \
     -e "s/{{INFRA_VERSION}}/${ver_esc}/g" \
     -e "s/{{TOOLS}}/${tools_esc}/g" \
+    -e "s/{{NAV_FILE}}/${nav_esc}/g" \
+    -e "s/{{REPOS_DIR}}/${repos_esc}/g" \
     "$src" > "$dest"
 }
 
@@ -52,8 +80,14 @@ copy_tree_overwrite() {
 copy_tree_if_missing() {
   src_root="$1"
   dest_root="$2"
+  skip_prefix="${3:-}"
   find "$src_root" -type f | while IFS= read -r src; do
     rel="${src#"$src_root"/}"
+    if [ -n "$skip_prefix" ]; then
+      case "$rel" in
+        "${skip_prefix}"/*) continue ;;
+      esac
+    fi
     dest="$dest_root/$rel"
     if [ -e "$dest" ]; then
       printf '保留自管文件 %s\n' "$rel"
@@ -106,7 +140,9 @@ write_project_json() {
   cat > "$dest" <<EOF
 {
   "name": "$(json_escape "$PROJECT_NAME")",
-  "tools": "$(json_escape "$TOOLS_LABEL")"
+  "tools": "$(json_escape "$TOOLS_LABEL")",
+  "host": "$(json_escape "${HOST_MODE:-standalone}")",
+  "reposDir": "$(json_escape "${REPOS_DIR:-repo}")"
 }
 EOF
 }
@@ -132,30 +168,60 @@ write_manifest() {
 EOF
 }
 
+link_skills_dir() {
+  root="$1"
+  target_dir="$2"
+  rel_prefix="$3"
+  host="${4:-standalone}"
+  if [ "$host" = "qabirc" ] || { [ -d "$target_dir" ] && [ ! -L "$target_dir" ]; }; then
+    mkdir -p "$target_dir"
+    for existing in "$target_dir"/fu-*; do
+      [ -L "$existing" ] || continue
+      name="$(basename "$existing")"
+      if [ ! -d "$root/.workspace/skills/$name" ]; then
+        rm -f "$existing"
+      fi
+    done
+    for skill_dir in "$root/.workspace/skills"/*; do
+      [ -d "$skill_dir" ] || continue
+      name="$(basename "$skill_dir")"
+      ln -sfn "${rel_prefix}/${name}" "$target_dir/${name}"
+    done
+  else
+    mkdir -p "$(dirname "$target_dir")"
+    ln -sfn ../.workspace/skills "$target_dir"
+  fi
+}
+
 link_skills_for_tools() {
   root="$1"
   tools="$2"
+  host="${3:-standalone}"
   case ",$tools," in
     *,claude,*)
-      mkdir -p "$root/.claude"
-      ln -sfn ../.workspace/skills "$root/.claude/skills"
+      link_skills_dir "$root" "$root/.claude/skills" "../../.workspace/skills" "$host"
       printf '投影 Claude Code：.claude/skills\n'
       ;;
   esac
   case ",$tools," in
     *,cursor,*)
-      mkdir -p "$root/.cursor"
-      ln -sfn ../.workspace/skills "$root/.cursor/skills"
+      link_skills_dir "$root" "$root/.cursor/skills" "../../.workspace/skills" "$host"
       printf '投影 Cursor：.cursor/skills\n'
       ;;
   esac
+  if [ "$host" = "qabirc" ]; then
+    link_skills_dir "$root" "$root/.agents/skills" "../../.workspace/skills" "$host"
+    printf '投影 Qabirc / Agent Skills：.agents/skills/fu-*\n'
+  fi
 }
 
 render_navigation() {
   root="$1"
   managed="$2"
   tools="$3"
-  render_to "$managed/AGENTS.md" "$root/AGENTS.md"
+  host="${4:-standalone}"
+  NAV_FILE="$(nav_file_for_host "$host")"
+  render_to "$managed/AGENTS.md" "$root/$NAV_FILE"
   case ",$tools," in
     *,claude,*)
       render_to "$managed/CLAUDE.md" "$root/CLAUDE.md"
@@ -166,4 +232,53 @@ render_navigation() {
       render_to "$managed/cursor-ai4se.mdc" "$root/.cursor/rules/ai4se.mdc"
       ;;
   esac
+}
+
+ensure_gitignore_block() {
+  root="$1"
+  host="${2:-standalone}"
+  gi="$root/.gitignore"
+  start_mark="# >>> fu-ai4se-infra managed ignore rules >>>"
+  end_mark="# <<< fu-ai4se-infra managed ignore rules <<<"
+  tmp="$(mktemp)"
+
+  if [ -f "$gi" ]; then
+    awk -v s="$start_mark" -v e="$end_mark" '
+      $0 == s { skip = 1; next }
+      $0 == e { skip = 0; next }
+      !skip { print }
+    ' "$gi" > "$tmp"
+  fi
+
+  if [ -s "$tmp" ]; then
+    printf '\n' >> "$tmp"
+  fi
+
+  if [ "$host" = "qabirc" ]; then
+    cat >> "$tmp" <<EOF
+${start_mark}
+.workspace/
+.cursor/
+/CLAUDE.md
+/AGENTS.local.md
+features/**/worktrees/
+${end_mark}
+EOF
+  else
+    cat >> "$tmp" <<EOF
+${start_mark}
+.workspace/
+.claude/
+.cursor/
+/AGENTS.md
+/CLAUDE.md
+*.local.md
+.DS_Store
+features/**/worktrees/
+${end_mark}
+EOF
+  fi
+
+  mv "$tmp" "$gi"
+  printf '更新 .gitignore 托管忽略块（%s）\n' "$host"
 }

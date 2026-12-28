@@ -5,7 +5,7 @@ description: 先把服务仓基线（默认分支或指定的 release/* 分支 /
 
 # 服务仓独立 worktree
 
-在 `repo/<repo>/` 里开发或热修时用本 Skill。Workspace 自己的提交用 `fu-git-submit`。
+在 `repo/<repo>/` 里开发或热修时用本 Skill（若 `.workspace/harness/project.json` 的 `reposDir` 指定了其他目录如 Qabirc 工作区的 `repos`，以 `<reposDir>/<repo>/` 为准）。Workspace 自己的提交用 `fu-git-submit`。
 
 ## 何时用
 

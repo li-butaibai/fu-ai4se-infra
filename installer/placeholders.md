@@ -1,7 +1,7 @@
 # 路径与占位符约定
 
 安装进 Workspace 的 Skill 使用相对路径（相对 Workspace 根）。`.workspace/` 由 install 生成，不进 Git。  
-渲染时仅替换导航类文件中的 `{{PROJECT_NAME}}`、`{{INFRA_VERSION}}`、`{{TOOLS}}`。
+渲染时仅替换导航类文件中的 `{{PROJECT_NAME}}`、`{{INFRA_VERSION}}`、`{{TOOLS}}`、`{{NAV_FILE}}`（独立模式为 `AGENTS.md`，Qabirc 宿主模式为 `AGENTS.local.md`）、`{{REPOS_DIR}}`（默认 `repo`，Qabirc 宿主已有 `repos/` 时为 `repos`）。
 
 | 约定路径 | 含义 |
 |---|---|

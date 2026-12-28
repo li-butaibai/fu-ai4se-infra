@@ -137,13 +137,26 @@ for tool in $TOOLS_LABEL; do
 done
 IFS="$old_ifs"
 
+if [ -d "$TARGET" ]; then
+  HOST_MODE="$(detect_host "$TARGET")"
+  REPOS_DIR="$(detect_repos_dir "$TARGET")"
+else
+  HOST_MODE="standalone"
+  REPOS_DIR="repo"
+fi
+NAV_FILE="$(nav_file_for_host "$HOST_MODE")"
+
 if [ "$DRY_RUN" -eq 1 ]; then
   echo "安装 fu-ai4se-infra ${INFRA_VERSION} → ${TARGET}"
   echo "项目：${PROJECT_NAME}"
   echo "工具：${TOOLS_LABEL}"
+  echo "宿主模式：${HOST_MODE}（导航：${NAV_FILE}，代码仓目录：${REPOS_DIR}/）"
   echo "（dry-run：不写文件）"
-  echo "将写入托管区：.workspace/（skills、standards、scripts、harness）与导航、工具投影。该目录不进入 Git。"
-  echo "将初始化自管区（若缺失）：docs/ features/ repo/ 等 scaffold"
+  echo "将写入托管区：.workspace/（skills、standards、scripts、harness）与 ${NAV_FILE}、工具投影。该目录不进入 Git。"
+  if [ "$HOST_MODE" = "qabirc" ]; then
+    echo "Qabirc 共存保护：不覆写根 AGENTS.md / docs/agents.md；Skills 按 fu-* 逐项软链并保留已有 Skills；.gitignore 幂等追加托管忽略块（不忽略 /AGENTS.md）。"
+  fi
+  echo "将初始化自管区（若缺失）：docs/ features/ ${REPOS_DIR}/ 等 scaffold"
   echo "将写入清单：.workspace/harness/fu-ai4se-infra.json 与 project.json（若缺失）"
   exit 0
 fi
@@ -152,15 +165,22 @@ mkdir -p "$TARGET"
 PROJECT_ROOT="$(cd "$TARGET" && pwd)"
 MANIFEST="$PROJECT_ROOT/.workspace/harness/fu-ai4se-infra.json"
 PROJECT_JSON="$PROJECT_ROOT/.workspace/harness/project.json"
+HOST_MODE="$(detect_host "$PROJECT_ROOT")"
+REPOS_DIR="$(detect_repos_dir "$PROJECT_ROOT")"
 
 if [ -f "$PROJECT_JSON" ]; then
   PROJECT_NAME="$(read_project_field "$PROJECT_JSON" name)"
   TOOLS_LABEL="$(read_project_field "$PROJECT_JSON" tools)"
+  SAVED_HOST="$(read_project_field "$PROJECT_JSON" host)"
+  SAVED_REPOS="$(read_project_field "$PROJECT_JSON" reposDir)"
+  [ -n "$SAVED_HOST" ] && HOST_MODE="$SAVED_HOST"
+  [ -n "$SAVED_REPOS" ] && REPOS_DIR="$SAVED_REPOS"
   if [ -z "$PROJECT_NAME" ] || [ -z "$TOOLS_LABEL" ]; then
     echo "错误：已有 project.json 缺少 name 或 tools。" >&2
     exit 1
   fi
 fi
+NAV_FILE="$(nav_file_for_host "$HOST_MODE")"
 
 if [ -f "$MANIFEST" ]; then
   installed="$(read_project_field "$MANIFEST" version)"
@@ -173,6 +193,10 @@ fi
 echo "安装 fu-ai4se-infra ${INFRA_VERSION} → ${PROJECT_ROOT}"
 echo "项目：${PROJECT_NAME}"
 echo "工具：${TOOLS_LABEL}"
+echo "宿主模式：${HOST_MODE}（导航：${NAV_FILE}，代码仓目录：${REPOS_DIR}/）"
+
+HAD_GITIGNORE=0
+[ -f "$PROJECT_ROOT/.gitignore" ] && HAD_GITIGNORE=1
 
 mkdir -p \
   "$PROJECT_ROOT/.workspace/skills" \
@@ -188,7 +212,7 @@ mkdir -p \
   "$PROJECT_ROOT/docs/test-cases" \
   "$PROJECT_ROOT/docs/ops" \
   "$PROJECT_ROOT/features" \
-  "$PROJECT_ROOT/repo"
+  "$PROJECT_ROOT/$REPOS_DIR"
 
 if [ "$FORCE" -eq 1 ] || [ ! -f "$MANIFEST" ]; then
   copy_tree_overwrite "$MANAGED/skills" "$PROJECT_ROOT/.workspace/skills"
@@ -199,13 +223,24 @@ if [ "$FORCE" -eq 1 ] || [ ! -f "$MANIFEST" ]; then
   copy_file "$MANAGED/check-prototypes.sh" "$PROJECT_ROOT/.workspace/scripts/check-prototypes.sh"
   chmod +x "$PROJECT_ROOT/.workspace/scripts/verify-workspace.sh" "$PROJECT_ROOT/.workspace/scripts/check-handoff.sh" "$PROJECT_ROOT/.workspace/scripts/check-prototypes.sh"
   copy_file "$CATALOG" "$PROJECT_ROOT/.workspace/harness/catalog.json"
-  render_navigation "$PROJECT_ROOT" "$MANAGED" "$TOOLS_LABEL"
-  link_skills_for_tools "$PROJECT_ROOT" "$TOOLS_LABEL"
+  render_navigation "$PROJECT_ROOT" "$MANAGED" "$TOOLS_LABEL" "$HOST_MODE"
+  link_skills_for_tools "$PROJECT_ROOT" "$TOOLS_LABEL" "$HOST_MODE"
 else
   echo "托管区已存在且版本相同，未覆盖。需要重写托管文件时加 --force，或使用 upgrade.sh。"
 fi
 
-copy_tree_if_missing "$SCAFFOLD" "$PROJECT_ROOT"
+if [ "$REPOS_DIR" != "repo" ]; then
+  copy_tree_if_missing "$SCAFFOLD" "$PROJECT_ROOT" "repo"
+else
+  copy_tree_if_missing "$SCAFFOLD" "$PROJECT_ROOT"
+fi
+
+if [ "$HOST_MODE" = "qabirc" ]; then
+  ensure_gitignore_block "$PROJECT_ROOT" "$HOST_MODE"
+elif [ "$HAD_GITIGNORE" -eq 1 ] && ! grep -q '^\.workspace/' "$PROJECT_ROOT/.gitignore"; then
+  ensure_gitignore_block "$PROJECT_ROOT" "$HOST_MODE"
+fi
+
 write_project_json "$PROJECT_ROOT/.workspace/harness/project.json"
 write_manifest "$MANIFEST"
 

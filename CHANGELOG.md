@@ -2,6 +2,16 @@
 
 仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/fu-ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
 
+## [0.1.35] - 2026-12-28
+
+- 新增 Qabirc 宿主工作区无损共存支持（检测到 `.qabirc/workspace.yaml` 自动进入 `qabirc` 宿主模式，原有 `standalone` 模式保持 100% 兼容）：
+  - **保护宿主 `AGENTS.md`**：`qabirc` 模式下不覆写根 `AGENTS.md` / `docs/agents.md`，改将导航写入 Qabirc 官方扩展文件 `AGENTS.local.md`，`CLAUDE.md` 与 `.cursor/rules/ai4se.mdc` 通过 `{{NAV_FILE}}` 占位符自动指向对应导航。
+  - **Skills 逐项软链投影**：当 `.claude/skills` 或 `.cursor/skills` 已是真实目录或处于 `qabirc` 模式时，按 `fu-*` 逐项创建软链（并同步投影至 `.agents/skills/fu-*`），彻底修复 `ln -sfn` 在已有真实目录内生成损坏嵌套软链的问题，完整保留宿主原有 Skill。
+  - **`upgrade.sh` 保护 `.agents/skills/`**：仅在非 `qabirc` 宿主且存在旧版 `.agents/harness/ai4se-infra.json` 迁移残留时才清理旧 `.agents/` 目录，绝不误删 Qabirc 原生 Skills。
+  - **`.gitignore` 幂等追加托管忽略块**：自动追加 `.workspace/`、`.cursor/`、`/CLAUDE.md`、`/AGENTS.local.md`、`features/**/worktrees/`（不忽略 `/AGENTS.md`），防止 Qabirc `git.auto_commit` 误提交托管文件。
+  - **兼容 `repos/` 服务仓目录**：在 `.workspace/harness/project.json` 记录 `host` 与 `reposDir`（已有 `repos/` 时不强建重复 `repo/`），同步适配 `verify-workspace.sh`、`AGENTS.md`（`{{REPOS_DIR}}`）与 `fu-git-worktree`。
+- 在 `installer/tests/install-smoke.sh` 补齐 Qabirc 宿主共存安装与升级冒烟验证。
+
 ## [0.1.34] - 2026-12-28
 
 - `fu-ops` 启动排查时先向人询问并确认线上对应的发布分支或 Tag（如 `release/*`、生产分支或线上 Tag），**问题调研与根因分析一律基于该指定发布版本源码进行**（而非最新开发主干）；确认需要改代码修复时再确认修复基线及是否回流其他分支，不自行猜测；同步更新 `ops-incident.md` 模板记录调研与修复基线。
