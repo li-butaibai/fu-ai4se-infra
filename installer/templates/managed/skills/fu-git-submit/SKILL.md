@@ -1,11 +1,11 @@
 ---
-name: git-submit
+name: fu-git-submit
 description: 提交并推送 Workspace 当前分支。包含 add、commit、pull --rebase、处理冲突和 push。不合并主分支。
 ---
 
 # 提交 Workspace
 
-其他 Skill 要提交 Workspace 仓库时调用本 Skill。服务仓的开发、推送和清理用 `git-worktree`，不在这里做。
+其他 Skill 要提交 Workspace 仓库时调用本 Skill。服务仓的开发、推送和清理用 `fu-git-worktree`，不在这里做。
 
 ## 何时用
 

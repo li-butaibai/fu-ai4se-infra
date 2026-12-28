@@ -1,11 +1,11 @@
 ---
-name: git-worktree
+name: fu-git-worktree
 description: 先把服务仓默认分支更新到远端最新，再创建 feature 分支和独立 worktree。完成后推送分支并清理本地 worktree。不创建 MR。
 ---
 
 # 服务仓 feature worktree
 
-在 `repo/<repo>/` 里开发时用本 Skill。Workspace 自己的提交用 `git-submit`。
+在 `repo/<repo>/` 里开发时用本 Skill。Workspace 自己的提交用 `fu-git-submit`。
 
 ## 何时用
 
@@ -27,7 +27,12 @@ git worktree add -b "feature/<milestone>/<name>" \
   "origin/<默认分支>"
 ```
 
-远端已有该分支时，改为 `git worktree add <目录> feature/<milestone>/<name>`。目录或分支已在别的 worktree 检出时停止，不要覆盖。
+远端已有该分支时：
+
+- 本地尚无该分支：`git worktree add -b "feature/<milestone>/<name>" "<目录>" "origin/feature/<milestone>/<name>"`
+- 本地已有该分支：`git worktree add "<目录>" "feature/<milestone>/<name>"`，随后进入该 worktree 执行 `git merge --ff-only "origin/feature/<milestone>/<name>"` 对齐远端最新提交；不能快进或出现分叉时停止并告知人，不要 `reset --hard`，不要 `--force`。
+
+目录或分支已在别的 worktree 检出时停止，不要覆盖。
 
 同一条分支不能同时出现在两个目录。所以分支只在这个新目录里检出。
 
@@ -35,7 +40,7 @@ git worktree add -b "feature/<milestone>/<name>" \
 
 代码、自动化测试和评审都在 `features/<milestone>/feature_<name>/worktrees/<repo>/`。测试命令以该仓 README 为准，失败就不推。
 
-提交、`pull --rebase` 和冲突处理按 `git-submit` 的规则，但仓库是这个 worktree，不是 Workspace 根。
+提交、`pull --rebase` 和冲突处理按 `fu-git-submit` 的规则，但仓库是这个 worktree，不是 Workspace 根。
 
 ## 完成
 

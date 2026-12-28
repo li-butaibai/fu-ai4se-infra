@@ -151,4 +151,21 @@ rm -f \
   "$PROJECT_ROOT/.workspace/standards/templates/test-report.md" \
   "$PROJECT_ROOT/.workspace/standards/templates/adr.md"
 
+rm -rf \
+  "$PROJECT_ROOT/.workspace/skills/start-feature" \
+  "$PROJECT_ROOT/.workspace/skills/ba-drill-me" \
+  "$PROJECT_ROOT/.workspace/skills/ba-solution-design" \
+  "$PROJECT_ROOT/.workspace/skills/ba-ux-design" \
+  "$PROJECT_ROOT/.workspace/skills/technical-design" \
+  "$PROJECT_ROOT/.workspace/skills/split-stories" \
+  "$PROJECT_ROOT/.workspace/skills/dev-run" \
+  "$PROJECT_ROOT/.workspace/skills/loop-run" \
+  "$PROJECT_ROOT/.workspace/skills/quality" \
+  "$PROJECT_ROOT/.workspace/skills/ops" \
+  "$PROJECT_ROOT/.workspace/skills/sync-feature" \
+  "$PROJECT_ROOT/.workspace/skills/context" \
+  "$PROJECT_ROOT/.workspace/skills/git-submit" \
+  "$PROJECT_ROOT/.workspace/skills/git-worktree" \
+  "$PROJECT_ROOT/.workspace/skills/add-repo"
+
 echo "已升到 ${INFRA_VERSION}。自管区未改。.workspace 不进入 Git。"

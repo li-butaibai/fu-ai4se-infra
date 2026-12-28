@@ -4,7 +4,7 @@ status: draft
 date: YYYY-MM-DD
 ---
 
-本文件是外部/竞品调研参考，**不是已批准需求**，也不代替 `repo/` 代码现状基线。采纳的思路须经人确认后再进入 `ba-drill-me`、`ba-solution-design`、`ba-ux-design` 或 `technical-design`。AI 不要把 `status` 改成 `approved`。
+本文件是外部/竞品调研参考，**不是已批准需求**，也不代替 `repo/` 代码现状基线。采纳的思路须经人确认后再进入 `fu-ba-drill-me`、`fu-ba-solution-design`、`fu-ba-ux-design` 或 `fu-technical-design`。AI 不要把 `status` 改成 `approved`。
 
 # 调研：主题名称
 
@@ -43,7 +43,7 @@ date: YYYY-MM-DD
 
 ## 发现的盲区与待确认问题
 
-竞品或外部方案普遍处理了、但我们当前资料尚未明确的问题，可直接交给 `ba-drill-me` 问客户：
+竞品或外部方案普遍处理了、但我们当前资料尚未明确的问题，可直接交给 `fu-ba-drill-me` 问客户：
 
 - 问题 1：（来源启发：…）
 

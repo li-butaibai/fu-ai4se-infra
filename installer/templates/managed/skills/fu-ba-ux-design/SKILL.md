@@ -1,5 +1,5 @@
 ---
-name: ba-ux-design
+name: fu-ba-ux-design
 description: 业务方案之后分两段画界面：先产出信息架构与页面清单（默认停下等确认），确认后再逐页生成原型并校验完整性。带 --no-pause 时不中断一次画完。
 ---
 
@@ -7,9 +7,11 @@ description: 业务方案之后分两段画界面：先产出信息架构与页�
 
 ## 何时用
 
-`features/<milestone>/feature_<name>/business/` 里已经有业务方案。可以等方案写完再画，不必和 `ba-solution-design` 同一轮做完。没有业务方案文件时停止。
+`features/<milestone>/feature_<name>/business/` 里已经有业务方案。可以等方案写完再画，不必和 `fu-ba-solution-design` 同一轮做完。没有业务方案文件时停止。
 
 ## 读什么
+
+开始前先对 Workspace 与涉及的 `repo/<repo>/` 执行 `git fetch` 并检查 `git status`：判断远端是否有更新、本地是否有未提交改动；需要更新或存在未提交改动时先告知并询问人是否同步最新代码，经人同意后再快进拉取，不丢本地改动。
 
 1. 本迭代业务方案里的功能列表、核心业务对象定义与生命周期、功能流程和界面操作。已有原型时先读 `prototypes/`，在其上改。
 2. `docs/project-standards/vi.md`。文件不存在，或仍写着「未定义」，视为没有 VI。
@@ -21,7 +23,7 @@ description: 业务方案之后分两段画界面：先产出信息架构与页�
 
 - **默认（不带参数）**：
   - 首次进入或人还在调整结构时，完成第一段后**停下来请人确认** `prototypes/ba-ux-index.md`，不要直接画 HTML。
-  - 人确认 `prototypes/ba-ux-index.md` 后（回复确认或再次点名 `ba-ux-design`），进入第二段逐页生成说明与原型。
+  - 人确认 `prototypes/ba-ux-index.md` 后（回复确认或再次点名 `fu-ba-ux-design`），进入第二段逐页生成说明与原型。
 - **`--no-pause`**：仍按两段顺序执行，写完 `prototypes/ba-ux-index.md` 并通过第一段校验后不中断，直接接着执行第二段画完所有页面。
 
 无论哪种模式，AI 都不要把 `status` 改成 `approved`。
@@ -79,4 +81,4 @@ description: 业务方案之后分两段画界面：先产出信息架构与页�
 
 状态最多到 `ready-for-review`。人要改成 `approved` 时自己改。本步不改业务方案的 `status`，也不打开或关闭技术方案、拆 Story。
 
-机器衔接：`.workspace/scripts/check-handoff.sh <milestone> <name> ba-ux-design` 在已有业务方案文件时通过；页面完整性用 `.workspace/scripts/check-prototypes.sh <milestone> <name>` 校验。方案还是 `draft` 也可以画。AI 不要自己把状态改成 `approved`。
+机器衔接：`.workspace/scripts/check-handoff.sh <milestone> <name> fu-ba-ux-design` 在已有业务方案文件时通过；页面完整性用 `.workspace/scripts/check-prototypes.sh <milestone> <name>` 校验。方案还是 `draft` 也可以画。AI 不要自己把状态改成 `approved`。

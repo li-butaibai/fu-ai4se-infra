@@ -2,7 +2,7 @@
 status: draft
 ---
 
-人审通过后把上面的 `status` 改为 `approved`。本目录下全部技术方案文件均为 `approved` 后才开启 `split-stories`。AI 不要自己改成 `approved`。
+人审通过后把上面的 `status` 改为 `approved`。本目录下全部技术方案文件均为 `approved` 后才开启 `fu-split-stories`。AI 不要自己改成 `approved`。
 
 # 技术总览
 

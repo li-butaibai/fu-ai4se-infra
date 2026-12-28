@@ -2,6 +2,14 @@
 
 仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/fu-ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
 
+## [0.1.33] - 2026-12-28
+
+- 本项目托管的全部 16 个 Skill 统一增加 `fu-` 前缀（取中国传统文化中的「福」）：`fu-start-feature`、`fu-research`、`fu-ba-drill-me`、`fu-ba-solution-design`、`fu-ba-ux-design`、`fu-technical-design`、`fu-split-stories`、`fu-dev-run`、`fu-loop-run`、`fu-quality`、`fu-ops`、`fu-sync-feature`、`fu-context`、`fu-git-submit`、`fu-git-worktree`、`fu-add-repo`。
+- 同步更新 `installer/catalog.json`、导航 `AGENTS.md` / `CLAUDE.md`、全部 Skill 交叉引用、模板与脚手架说明、`check-handoff.sh`、`check-prototypes.sh` 与 `verify-workspace.sh`（覆盖全部 16 个 `fu-` Skill）。
+- `upgrade.sh` 升级时自动清理改名前的 15 个旧托管 Skill 目录，避免已安装 Workspace 在 Claude Code / Cursor 中出现新旧重复 Skill。
+- `fu-loop-run` 增加「先拉最新代码」要求：启动前先在 Workspace 根 `git pull --ff-only` 确保读到最新 Story 与设计；每条 Story 的 subagent 执行前按 `fu-git-worktree` 拉取服务仓最新代码；同时补齐 `fu-git-worktree` 在本地与远端均已有 `feature/<milestone>/<name>` 分支时，检出 worktree 后必须快进对齐 `origin/feature/<milestone>/<name>` 最新提交的规则。
+- 其余单步 Skill（及 `AGENTS.md` 门禁）统一增加执行前同步检查：开始前先 `git fetch` 与 `git status` 判断 Workspace（及涉及的 `repo/<repo>/`）是否有远端更新或本地未提交改动，先告知现状并询问人是否同步最新代码，经人同意后再快进拉取，不丢本地改动（`fu-dev-run` 在 `fu-loop-run` 派发时仍不提问直接拉取）。
+
 ## [0.1.32] - 2026-12-27
 
 - 新增通用外部与竞品调研 Skill `fu-research` 与报告模板 `research-report.md`（可选，不改变后续门禁）：服务业务方案、信息架构/交互与外部技术方案启发。

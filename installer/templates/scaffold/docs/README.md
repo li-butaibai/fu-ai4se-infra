@@ -1,6 +1,6 @@
 # 项目整体上下文（docs）
 
-这里放**已沉淀、跨迭代仍有效**的内容。进行中的迭代写在仓库根的 `features/<milestone>/feature_<name>/`，结束后用 `sync-feature` 同步进来。
+这里放**已沉淀、跨迭代仍有效**的内容。进行中的迭代写在仓库根的 `features/<milestone>/feature_<name>/`，结束后用 `fu-sync-feature` 同步进来。
 
 | 目录 | 内容 |
 |---|---|

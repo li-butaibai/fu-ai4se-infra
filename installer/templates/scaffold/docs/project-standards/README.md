@@ -2,7 +2,7 @@
 
 只在本项目偏离 `.workspace/standards/` 时往这里写。升级不会覆盖本目录。
 
-视觉识别写在 `vi.md`。没写之前，`ba-ux-design` 不会自己编一套视觉。
+视觉识别写在 `vi.md`。没写之前，`fu-ba-ux-design` 不会自己编一套视觉。
 
 与 `.workspace/standards/` 冲突时，以本目录为准，并在相关条目里点名冲突的默认文件。
 

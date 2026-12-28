@@ -21,13 +21,14 @@ test -f "$WORK/docs/project-standards/README.md"
 test -f "$WORK/docs/project-standards/vi.md"
 grep -q '未定义' "$WORK/docs/project-standards/vi.md"
 test -f "$WORK/features/README.md"
-test -f "$WORK/.workspace/skills/sync-feature/SKILL.md"
-test -f "$WORK/.workspace/skills/start-feature/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-sync-feature/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-start-feature/SKILL.md"
 test -f "$WORK/.workspace/skills/fu-research/SKILL.md"
-test -f "$WORK/.workspace/skills/ba-drill-me/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-ba-drill-me/SKILL.md"
 test ! -e "$WORK/.workspace/skills/ba-grill"
-test -f "$WORK/.workspace/skills/ba-solution-design/SKILL.md"
-test -f "$WORK/.workspace/skills/ba-ux-design/SKILL.md"
+test ! -e "$WORK/.workspace/skills/ba-drill-me"
+test -f "$WORK/.workspace/skills/fu-ba-solution-design/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-ba-ux-design/SKILL.md"
 test -f "$WORK/.workspace/standards/templates/research-report.md"
 test -f "$WORK/.workspace/standards/templates/ba-solution.md"
 test -f "$WORK/.workspace/standards/templates/ba-ux-page.md"
@@ -42,10 +43,16 @@ test -f "$WORK/.workspace/standards/templates/dev-story-spec.md"
 test -f "$WORK/.workspace/standards/templates/dev-loop-run.md"
 test -f "$WORK/.workspace/standards/templates/qa-test-report.md"
 test -f "$WORK/.workspace/standards/templates/ops-incident.md"
-test -f "$WORK/.workspace/skills/technical-design/SKILL.md"
-test -f "$WORK/.workspace/skills/git-submit/SKILL.md"
-test -f "$WORK/.workspace/skills/git-worktree/SKILL.md"
-test -f "$WORK/.workspace/skills/add-repo/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-technical-design/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-split-stories/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-dev-run/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-loop-run/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-quality/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-ops/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-context/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-git-submit/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-git-worktree/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-add-repo/SKILL.md"
 test -f "$WORK/repo/README.md"
 test ! -e "$WORK/src"
 grep -q 'features/\*\*/worktrees/' "$WORK/.gitignore"
@@ -56,7 +63,7 @@ test -f "$WORK/.workspace/harness/catalog.json"
 test -d "$WORK/features/_template/stories"
 test -d "$WORK/docs/test-cases/e2e-cases"
 list_out="$("$ROOT/install.sh" --list)"
-printf '%s\n' "$list_out" | grep -q sync-feature
+printf '%s\n' "$list_out" | grep -q fu-sync-feature
 if printf '%s\n' "$list_out" | grep -q ba-intake; then
   echo "清单里不应再有 ba-intake" >&2
   exit 1
@@ -72,30 +79,29 @@ test -x "$WORK/.workspace/scripts/check-prototypes.sh"
 
 mkdir -p "$WORK/features/20270130/feature_plain" "$WORK/features/20270130/feature_activity/business" "$WORK/features/20270130/feature_activity/technical" "$WORK/features/20270130/feature_activity/stories"
 "$WORK/.workspace/scripts/check-handoff.sh" 20270130 plain fu-research >/dev/null
-if "$WORK/.workspace/scripts/check-handoff.sh" 20270130 plain ba-ux-design; then
+if "$WORK/.workspace/scripts/check-handoff.sh" 20270130 plain fu-ba-ux-design; then
   echo "没有业务方案时不应开始界面设计" >&2
   exit 1
 fi
 printf '%s\n' '---' 'status: draft' '---' '# b' > "$WORK/features/20270130/feature_activity/business/module.md"
-if "$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity technical-design; then
+if "$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity fu-technical-design; then
   echo "draft 业务设计不应放行技术方案" >&2
   exit 1
 fi
-"$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity ba-ux-design >/dev/null
+"$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity fu-ba-ux-design >/dev/null
 printf '%s\n' '---' 'status: approved' '---' '# b' > "$WORK/features/20270130/feature_activity/business/module.md"
 printf '%s\n' '---' 'status: approved' '---' '# t' > "$WORK/features/20270130/feature_activity/technical/design.md"
-"$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity split-stories >/dev/null
+"$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity fu-split-stories >/dev/null
 printf '%s\n' '---' 'status: approved' 'type: user-story' '---' '# s' > "$WORK/features/20270130/feature_activity/stories/s1.md"
 test ! -e "$WORK/.workspace/skills/dev-story"
-"$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity dev-run >/dev/null
-test -f "$WORK/.workspace/skills/loop-run/SKILL.md"
-"$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity loop-run >/dev/null
-if "$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity sync-feature; then
+"$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity fu-dev-run >/dev/null
+"$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity fu-loop-run >/dev/null
+if "$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity fu-sync-feature; then
   echo "未收尾不应放行同步" >&2
   exit 1
 fi
 printf '%s\n' '---' 'status: done' 'type: user-story' '---' '# s' > "$WORK/features/20270130/feature_activity/stories/s1.md"
-"$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity sync-feature >/dev/null
+"$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity fu-sync-feature >/dev/null
 
 # 原型完整性校验冒烟
 cat > "$WORK/features/20270130/feature_activity/business/module.md" <<'EOF'
@@ -226,8 +232,13 @@ PY
 "$ROOT/upgrade.sh" "$WORK" --offline | grep -q "未写入"
 grep -q "MANAGED_MARKER" "$WORK/.workspace/standards/layers.md"
 
+mkdir -p "$WORK/.workspace/skills/dev-run" "$WORK/.workspace/skills/ba-solution-design"
+touch "$WORK/.workspace/skills/dev-run/SKILL.md" "$WORK/.workspace/skills/ba-solution-design/SKILL.md"
+
 "$ROOT/upgrade.sh" "$WORK" --offline --yes
 grep -q "PROJECT_MARKER" "$WORK/docs/project-standards/README.md"
+test ! -e "$WORK/.workspace/skills/dev-run"
+test ! -e "$WORK/.workspace/skills/ba-solution-design"
 if grep -q "MANAGED_MARKER" "$WORK/.workspace/standards/layers.md"; then
   echo "托管文件在升级后仍保留手改内容" >&2
   exit 1

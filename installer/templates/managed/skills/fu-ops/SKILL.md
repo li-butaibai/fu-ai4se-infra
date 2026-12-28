@@ -1,5 +1,5 @@
 ---
-name: ops
+name: fu-ops
 description: 引导收集线上问题信息并记录根因与修复。没有生产权限时先让人收集，再继续判断。
 ---
 
@@ -11,14 +11,15 @@ description: 引导收集线上问题信息并记录根因与修复。没有生�
 
 ## 步骤
 
+0. **先检查是否需要同步代码**：对 Workspace 与涉及的 `repo/<repo>/` 执行 `git fetch` 并检查 `git status`，判断远端是否有更新、本地是否有未提交改动；需要更新或存在未提交改动时先告知并询问人是否同步最新代码，经人同意后再快进拉取，不丢本地改动。
 1. 按 `.workspace/standards/templates/ops-incident.md` 列出还缺的信息（产出文件名用 `ops-<date>-<slug>.md`）。
 2. 能读到日志就摘出与本次现象相关的片段。不能访问生产时，停止索要权限，改为列出需要人去收集的条目。
 3. 人把材料放进记录后，再判断根因和修法。
-4. 修复代码时遵守 `dev-run` 的测试与合入规则。
+4. 修复代码时遵守 `fu-dev-run` 的测试与合入规则。
 5. 写清根因、修法、是否需要新的架构决策。若判断不是缺陷，也写明依据。
 
 ## 结束
 
 记录在 `docs/ops/`，并与对应代码变更一起进入评审。不要在修复做到一半时把记录合进主分支。
 
-机器衔接：运维环由线上事件触发。`.workspace/scripts/check-handoff.sh <milestone> <name> ops` 不看本迭代走到哪。要改代码时，仍按 `dev-run` 的测试与合入规则做。
+机器衔接：运维环由线上事件触发。`.workspace/scripts/check-handoff.sh <milestone> <name> fu-ops` 不看本迭代走到哪。要改代码时，仍按 `fu-dev-run` 的测试与合入规则做。

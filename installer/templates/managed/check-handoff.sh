@@ -42,7 +42,7 @@ esac
 FEATURE_PATH="features/${MILESTONE}/feature_${NAME}"
 FEATURE="$ROOT/$FEATURE_PATH"
 if [ ! -d "$FEATURE" ]; then
-  echo "错误：没有 ${FEATURE_PATH}/ 。先运行 start-feature。" >&2
+  echo "错误：没有 ${FEATURE_PATH}/ 。先运行 fu-start-feature。" >&2
   exit 2
 fi
 
@@ -131,31 +131,31 @@ fi
 gate() {
   local skill="$1"
   case "$skill" in
-    ops|context)
+    fu-ops|fu-context)
       echo open
       ;;
-    start-feature)
+    fu-start-feature)
       echo closed
       ;;
-    fu-research|ba-drill-me|ba-solution-design)
+    fu-research|fu-ba-drill-me|fu-ba-solution-design)
       echo open
       ;;
-    ba-ux-design)
+    fu-ba-ux-design)
       if [ "$BUSINESS" != "missing" ]; then echo open; else echo closed; fi
       ;;
-    technical-design)
+    fu-technical-design)
       if [ "$BUSINESS" = "approved" ]; then echo open; else echo closed; fi
       ;;
-    split-stories)
+    fu-split-stories)
       if [ "$BUSINESS" = "approved" ] && [ "$TECHNICAL" = "approved" ]; then echo open; else echo closed; fi
       ;;
-    dev-run|loop-run)
+    fu-dev-run|fu-loop-run)
       if [ "$dev_open" -eq 1 ]; then echo open; else echo closed; fi
       ;;
-    quality)
+    fu-quality)
       if [ "$requirements_closed" -eq 1 ]; then echo open; else echo closed; fi
       ;;
-    sync-feature)
+    fu-sync-feature)
       if [ "$sync_open" -eq 1 ]; then echo open; else echo closed; fi
       ;;
     *)
@@ -167,61 +167,61 @@ gate() {
 reason() {
   local skill="$1"
   case "$skill" in
-    start-feature) echo "${FEATURE_PATH}/ 已存在，不要覆盖" ;;
+    fu-start-feature) echo "${FEATURE_PATH}/ 已存在，不要覆盖" ;;
     fu-research) echo "可选；调研外部资料、竞品或技术方案提供思路（仅参考输入，不等于需求）。不改变后续门禁" ;;
-    ba-drill-me) echo "可选；先问清含糊，再基于现有能力向客户补全需求。不改变后续门禁" ;;
-    ba-solution-design) echo "工作区已在；人把业务方案 status 改为 approved 后才放行技术方案" ;;
-    ba-ux-design)
+    fu-ba-drill-me) echo "可选；先问清含糊，再基于现有能力向客户补全需求。不改变后续门禁" ;;
+    fu-ba-solution-design) echo "工作区已在；人把业务方案 status 改为 approved 后才放行技术方案" ;;
+    fu-ba-ux-design)
       if [ "$BUSINESS" != "missing" ]; then
         echo "已有业务方案，可以后做界面；不挡住技术方案"
       else
         echo "还没有业务方案文件"
       fi
       ;;
-    technical-design)
+    fu-technical-design)
       if [ "$BUSINESS" = "approved" ]; then
         echo "业务设计已 approved"
       else
         echo "业务设计尚未全部 approved（当前 ${BUSINESS}）"
       fi
       ;;
-    split-stories)
+    fu-split-stories)
       if [ "$BUSINESS" = "approved" ] && [ "$TECHNICAL" = "approved" ]; then
         echo "双设计都已 approved"
       else
         echo "业务设计 ${BUSINESS}，技术方案 ${TECHNICAL}"
       fi
       ;;
-    dev-run)
+    fu-dev-run)
       if [ "$dev_open" -eq 1 ]; then
         echo "有 ${STORY_APPROVED} 条 Story 为 approved；一次只做一个"
       else
         echo "没有 status 为 approved 的 Story"
       fi
       ;;
-    loop-run)
+    fu-loop-run)
       if [ "$dev_open" -eq 1 ]; then
         echo "有 ${STORY_APPROVED} 条 Story 为 approved；按依赖自动做完指定范围"
       else
         echo "没有 status 为 approved 的 Story"
       fi
       ;;
-    quality)
+    fu-quality)
       if [ "$requirements_closed" -eq 1 ]; then
         echo "Story 已拆出，可以写计划；执行报告等构建进入测试环境，由人判断"
       else
         echo "还没有可测的 Story"
       fi
       ;;
-    ops) echo "上线后的事件，不看本迭代是否走完；改代码仍走 dev-run" ;;
-    sync-feature)
+    fu-ops) echo "上线后的事件，不看本迭代是否走完；改代码仍走 fu-dev-run" ;;
+    fu-sync-feature)
       if [ "$sync_open" -eq 1 ]; then
         echo "每条 Story 都是 done 或 dropped"
       else
         echo "还有 Story 未收尾（共 ${STORY_TOTAL}，done ${STORY_DONE}，dropped ${STORY_DROPPED}）"
       fi
       ;;
-    context) echo "只处理零散写回，不代替 sync-feature" ;;
+    fu-context) echo "只处理零散写回，不代替 fu-sync-feature" ;;
     *) echo "未知 Skill" ;;
   esac
 }
@@ -246,17 +246,17 @@ echo "${FEATURE_PATH}"
 echo "业务设计 ${BUSINESS}；技术方案 ${TECHNICAL}；Story ${STORY_TOTAL}（draft ${STORY_DRAFT}，ready-for-review ${STORY_REVIEW}，approved ${STORY_APPROVED}，done ${STORY_DONE}，dropped ${STORY_DROPPED}）"
 echo
 echo "需求环"
-for skill in fu-research ba-drill-me ba-solution-design ba-ux-design technical-design split-stories; do
-  printf '  %-22s %s  %s\n' "$skill" "$(label "$(gate "$skill")")" "$(reason "$skill")"
+for skill in fu-research fu-ba-drill-me fu-ba-solution-design fu-ba-ux-design fu-technical-design fu-split-stories; do
+  printf '  %-24s %s  %s\n' "$skill" "$(label "$(gate "$skill")")" "$(reason "$skill")"
 done
 echo "开发环"
-printf '  %-22s %s  %s\n' dev-run "$(label "$(gate dev-run)")" "$(reason dev-run)"
-printf '  %-22s %s  %s\n' loop-run "$(label "$(gate loop-run)")" "$(reason loop-run)"
+printf '  %-24s %s  %s\n' fu-dev-run "$(label "$(gate fu-dev-run)")" "$(reason fu-dev-run)"
+printf '  %-24s %s  %s\n' fu-loop-run "$(label "$(gate fu-loop-run)")" "$(reason fu-loop-run)"
 echo "质量环"
-printf '  %-22s %s  %s\n' quality "$(label "$(gate quality)")" "$(reason quality)"
+printf '  %-24s %s  %s\n' fu-quality "$(label "$(gate fu-quality)")" "$(reason fu-quality)"
 echo "运维环"
-printf '  %-22s %s  %s\n' ops "$(label "$(gate ops)")" "$(reason ops)"
+printf '  %-24s %s  %s\n' fu-ops "$(label "$(gate fu-ops)")" "$(reason fu-ops)"
 echo "知识环"
-for skill in sync-feature context; do
-  printf '  %-22s %s  %s\n' "$skill" "$(label "$(gate "$skill")")" "$(reason "$skill")"
+for skill in fu-sync-feature fu-context; do
+  printf '  %-24s %s  %s\n' "$skill" "$(label "$(gate "$skill")")" "$(reason "$skill")"
 done

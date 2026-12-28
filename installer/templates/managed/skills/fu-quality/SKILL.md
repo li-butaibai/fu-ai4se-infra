@@ -1,5 +1,5 @@
 ---
-name: quality
+name: fu-quality
 description: 依据已批准的业务设计和 Story 编写测试计划与测试报告，标出问题所属的 feature 或 story。
 ---
 
@@ -8,6 +8,8 @@ description: 依据已批准的业务设计和 Story 编写测试计划与测试
 ## 何时用
 
 本迭代 `features/<milestone>/feature_<name>/` 中业务设计与 Story 已可供测试。执行结果要等对应构建进入测试环境后再写。报告进 `docs/test-cases/`；设计正文仍在 `features/<milestone>/feature_<name>/`，迭代结束再同步。
+
+开始前先在 Workspace 根 `git fetch` 并检查 `git status`：判断远端是否有更新、本地是否有未提交改动；需要更新或存在未提交改动时先告知并询问人是否同步最新代码，经人同意后再快进拉取（`git pull --ff-only`），不丢本地改动。
 
 ## 产出
 
@@ -26,4 +28,4 @@ description: 依据已批准的业务设计和 Story 编写测试计划与测试
 
 计划或报告已落盘。是否放行由人决定。
 
-机器衔接：`.workspace/scripts/check-handoff.sh <milestone> <name> quality` 在 Story 已拆出（不再是 `draft`）时开启，用来写计划和用例。执行报告要等构建进入测试环境，这一步脚本不检查。质量环不挡住 `dev-run`。
+机器衔接：`.workspace/scripts/check-handoff.sh <milestone> <name> fu-quality` 在 Story 已拆出（不再是 `draft`）时开启，用来写计划和用例。执行报告要等构建进入测试环境，这一步脚本不检查。质量环不挡住 `fu-dev-run`。

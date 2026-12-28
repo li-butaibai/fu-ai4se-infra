@@ -1,5 +1,5 @@
 ---
-name: technical-design
+name: fu-technical-design
 description: 需求环内的高阶技术方案（模块化边界、务实 DDD 领域层、CQRS、表结构、API/错误码与按需 UML 图）。业务设计 approved 之后、拆 Story 之前，由架构/TL 写完。
 ---
 
@@ -10,6 +10,8 @@ description: 需求环内的高阶技术方案（模块化边界、务实 DDD �
 本迭代业务设计在 `features/<milestone>/feature_<name>/business/` 且状态为 `approved`。
 
 ## 读什么
+
+开始前先对 Workspace 与涉及的 `repo/<repo>/` 执行 `git fetch` 并检查 `git status`：判断远端是否有更新、本地是否有未提交改动；需要更新或存在未提交改动时先告知并询问人是否同步最新代码，经人同意后再快进拉取，不丢本地改动。
 
 写方案之前先看规范与现有代码，不凭空设计：
 
@@ -34,7 +36,7 @@ description: 需求环内的高阶技术方案（模块化边界、务实 DDD �
 ### 模块化组织
 
 - 必须在 `tech-overview.md` 明确每个模块的职责边界、对外接口/事件与依赖方向；**禁止循环依赖，禁止跨模块直连对方库表**。
-- 拆分后的独立切片供后续 `split-stories` 和 `dev-run` 按需精准引用（如前端 Story 只指向 `tech-api.md`，迁移 Story 只指向 `tech-database.md`）。
+- 拆分后的独立切片供后续 `fu-split-stories` 和 `fu-dev-run` 按需精准引用（如前端 Story 只指向 `tech-api.md`，迁移 Story 只指向 `tech-database.md`）。
 
 ### 务实 DDD 领域层与 CQRS
 
@@ -86,6 +88,6 @@ description: 需求环内的高阶技术方案（模块化边界、务实 DDD �
 
 ## 结束
 
-状态最多到 `ready-for-review`。人审通过后把文首 `status` 改为 `approved`。本步在需求环内结束，下一步仍是需求环的 `split-stories`。开发环不从这里开始。
+状态最多到 `ready-for-review`。人审通过后把文首 `status` 改为 `approved`。本步在需求环内结束，下一步仍是需求环的 `fu-split-stories`。开发环不从这里开始。
 
-机器衔接：开始前跑 `.workspace/scripts/check-handoff.sh <milestone> <name> technical-design`。业务设计未全部 `approved` 时停止。人把技术方案改为 `approved` 之后，`split-stories` 才开启。AI 不要自己改成 `approved`。
+机器衔接：开始前跑 `.workspace/scripts/check-handoff.sh <milestone> <name> fu-technical-design`。业务设计未全部 `approved` 时停止。人把技术方案改为 `approved` 之后，`fu-split-stories` 才开启。AI 不要自己改成 `approved`。

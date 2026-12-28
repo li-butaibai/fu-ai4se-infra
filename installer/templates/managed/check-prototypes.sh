@@ -49,7 +49,7 @@ esac
 FEATURE_PATH="features/${MILESTONE}/feature_${NAME}"
 FEATURE="$ROOT/$FEATURE_PATH"
 if [ ! -d "$FEATURE" ]; then
-  echo "错误：没有 ${FEATURE_PATH}/ 。先运行 start-feature。" >&2
+  echo "错误：没有 ${FEATURE_PATH}/ 。先运行 fu-start-feature。" >&2
   exit 2
 fi
 
