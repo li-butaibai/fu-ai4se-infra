@@ -2,6 +2,13 @@
 
 仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/fu-ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
 
+## [0.1.36] - 2026-12-28
+
+- 加固开发环推送前质量关口：新增默认工程规范 `.workspace/standards/code-review.md`（同步登记到 `standards/README.md` 与 `verify-workspace.sh`），包含：
+  - **7 维度推送前结构化 Code Review 自审清单**：契约与错误码对齐（对照 `tech-api.md`）、架构与分层边界、安全与权限边界、事务/并发/幂等、边界与异常处理、自动化测试有效性、Diff 整洁度；
+  - **数据库迁移（DDL / 数据变更）护栏**：强制向后兼容「先扩后缩」、大表与锁表风险评估、禁止改历史迁移脚本与写明回滚策略；凡破坏性或不可逆 DDL 一律走断点（`fu-loop-run` 禁止静默放行破坏性迁移）。
+- 更新 `fu-dev-run`（在测试全绿与 `git push` 之间新增步骤 7 自审关口，有阻塞项修复后重跑全部测试）、`fu-loop-run`、`dev-story-spec.md`（增加「推送前自审与 DB 迁移检查」记录区）与导航 `AGENTS.md` 门禁。
+
 ## [0.1.35] - 2026-12-28
 
 - 新增 Qabirc 宿主工作区无损共存支持（检测到 `.qabirc/workspace.yaml` 自动进入 `qabirc` 宿主模式，原有 `standalone` 模式保持 100% 兼容）：

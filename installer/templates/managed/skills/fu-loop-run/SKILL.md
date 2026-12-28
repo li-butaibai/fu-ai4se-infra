@@ -43,7 +43,7 @@ description: 按依赖顺序自动实现一个 feature 里全部已批准的 Sto
 
 父流程只排顺序、收结果、决定下一条或停止。每一条 Story 的 `fu-dev-run` 交给一个新的 subagent，一条一个。当前工具没有 subagent 时停止，不要在父流程里把多条 Story 做完。
 
-交给 subagent 的只有：feature 路径、这一条 Story 的路径、相关仓的 `feature/<milestone>/<name>` 是否已经推送过，以及来源 `fu-loop-run`。来源必须写在任务里。subagent 只做这一条，走 `fu-dev-run` 的默认步骤：先拉最新代码并准备基础环境、先生成自动化测试用例（单元/集成/功能）、再实现业务代码、开发完成后验证这些用例，通过后才推远端。断点按来源 `fu-loop-run` 记成决策后继续。不要走 `--dry-run`，不要做其他 Story。
+交给 subagent 的只有：feature 路径、这一条 Story 的路径、相关仓的 `feature/<milestone>/<name>` 是否已经推送过，以及来源 `fu-loop-run`。来源必须写在任务里。subagent 只做这一条，走 `fu-dev-run` 的默认步骤：先拉最新代码并准备基础环境、先生成自动化测试用例（单元/集成/功能）、再实现业务代码、开发完成后验证这些用例、按 `.workspace/standards/code-review.md` 完成推送前结构化自审与 DB 迁移护栏，无阻塞且测试全绿后才推远端。断点按来源 `fu-loop-run` 记成决策后继续。不要走 `--dry-run`，不要做其他 Story。
 
 同一条分支上一条接一条。本轮该仓已经推过 `feature/<milestone>/<name>` 时，告诉 subagent 接着这条分支做，按 `fu-git-worktree` 里「远端已有该分支」处理并先快进拉取 `origin/feature/<milestone>/<name>` 最新提交。不要从默认分支重新建一条。
 
@@ -59,6 +59,7 @@ subagent 结束后，父流程只保留它的结果：已实现并推送，或�
 
 - 说不出要桩住什么
 - 代码库工作区不干净、不能快进，或本地有远端没有的提交
+- 涉及删表/删列、不可逆数据清洗或高锁表风险的破坏性 DB 迁移，且无法改为向后兼容的「先扩」方案
 
 停止前先把进度文件写成：该行「已停止」，状态「已停止」，「当前」仍是这条 Story，原因写在说明和「记录」里。不要 `reset --hard`，不要 `--force`。后面还没做的 Story 保持「待做」。再次点名 `fu-loop-run` 就从这条接着做。
 

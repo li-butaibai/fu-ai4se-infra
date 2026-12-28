@@ -62,6 +62,7 @@ need_file .workspace/standards/architecture.md
 need_file .workspace/standards/layers.md
 need_file .workspace/standards/naming.md
 need_file .workspace/standards/test.md
+need_file .workspace/standards/code-review.md
 need_file .workspace/standards/adr.md
 need_file .workspace/standards/templates/ba-solution.md
 need_file .workspace/standards/templates/ba-ux-index.md

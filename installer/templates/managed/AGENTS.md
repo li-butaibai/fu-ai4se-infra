@@ -57,7 +57,7 @@ Skill 在 `.workspace/skills/`，清单见 `.workspace/harness/catalog.json`，�
 - 形状：`.workspace/scripts/verify-workspace.sh`
 - 五环衔接：`.workspace/scripts/check-handoff.sh <milestone> <name>`
 - 原型完整性：`.workspace/scripts/check-prototypes.sh <milestone> <name>`
-- 推远端前：被改服务仓 README 所写自动化测试全部通过
+- 推远端前：被改服务仓 README 所写自动化测试全部通过，并按 `.workspace/standards/code-review.md` 完成推送前结构化自审与 DB 迁移护栏（记录落入 `*-spec.md`）
 - 禁止自动合并主分支
 - 不要手改 `.workspace/standards/`；本项目规范写 `docs/project-standards/`
 - 不要把未同步的 `features/` 半成品当成 `docs/` 整体真理

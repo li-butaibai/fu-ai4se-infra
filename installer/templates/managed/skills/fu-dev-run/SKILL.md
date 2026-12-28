@@ -15,7 +15,7 @@ description: 按依赖顺序一次实现一个 Story。默认先准备环境，�
 
 单独点名时（含 `--dry-run`），开始前先对 Workspace 与涉及的 `repo/<repo>/` 执行 `git fetch` 并检查 `git status`：判断远端是否有更新、本地是否有未提交改动；需要更新或存在未提交改动时先告知并询问人是否同步最新代码，经人同意后再快进拉取，不丢本地改动。来源是 `fu-loop-run` 时不向人提问，直接按 `fu-git-worktree` 拉取最新代码，工作区脏或不能快进则停止。
 
-该 Story、它指向的本迭代技术方案、相关服务仓 README、`.workspace/standards/`（至少 `architecture.md`、`layers.md`、`test.md`）与 `docs/project-standards/`。需要整体背景时再读 `docs/` 已沉淀部分。
+该 Story、它指向的本迭代技术方案、相关服务仓 README、`.workspace/standards/`（至少 `architecture.md`、`layers.md`、`test.md`、`code-review.md`）与 `docs/project-standards/`。需要整体背景时再读 `docs/` 已沉淀部分。
 
 ## 调用
 
@@ -49,10 +49,11 @@ description: 按依赖顺序一次实现一个 Story。默认先准备环境，�
 4. 用例生成后先看断点。任务里没有来源时，有断点就停下来问人，不写业务代码。来源是 `fu-loop-run` 时，把断点写成决策后继续。没有断点就在已经建好的 worktree 里继续。
 5. 在 worktree 里实现业务代码，使第 3 步的自动化用例能够通过。不把用例改弱来迁就实现。用例和已批准验收冲突时，按断点处理。遵守 `architecture.md`、`layers.md` 和 `docs/project-standards/`：Java 领域不依赖 Web、ORM 和适配器实现，并带上架构测试；Vue 不把服务端业务规则写成另一套权威。项目规范与默认规矩冲突时，以项目规范为准。
 6. 开发完成后，用各仓 README 里列出的测试命令验证第 3 步生成的自动化用例并跑全仓约定测试。本 Story 改到的前端和后端都能在本地启动、且不依赖拉不起来的外部系统时，按 README 启动这些服务再跑 spec 里的功能测试。数据库、缓存、消息队列按 README 能在本地拉起的，拉起来再测。依赖拉不起来的外部系统时，只跑不依赖它的单元和集成测试；跑不了的功能测试写入决策记录，不算通过。做到一半发现文档和代码不一致、而本 Story 不改它时，在本 Story「决策记录」加一行：本次不处理，以及差在哪里。这不是架构决策，不要写成 ADR。
-7. 已生成且能在本机执行的自动化用例都通过后，本步才结束。然后按 `fu-git-worktree` 推送该分支并清理本地 worktree。未通过则改业务代码后重新验证，不结束，不推远端。不要创建 MR，不要合并主分支。Workspace 里的 spec 和决策记录用 `fu-git-submit`，推当前分支前要人同意。
+7. 推送前结构化自审与 DB 迁移护栏。在 worktree 中基于 `git diff` 逐项对照 `.workspace/standards/code-review.md` 与 `docs/project-standards/` 完成自审（契约与错误码、架构分层、安全权限、事务并发幂等、异常边界、测试有效性、Diff 整洁度）；若本次涉及库表 DDL 或数据迁移，强制走 DB 迁移护栏（向后兼容先扩后缩、防锁表评估、迁移脚本与回滚说明；破坏性或不可逆迁移一律按断点处理，来源是 `fu-loop-run` 时不得静默放行破坏性迁移）。发现阻塞项立即修复并重跑第 6 步全部测试直至通过；把自审结论与 DB 迁移评估写入本 Story 的 `*-spec.md`。
+8. 已生成且能在本机执行的自动化用例都通过、且第 7 步自审无阻塞项后，本步才结束。然后按 `fu-git-worktree` 推送该分支并清理本地 worktree。未通过则改业务代码后重新验证，不结束，不推远端。不要创建 MR，不要合并主分支。Workspace 里的 spec 和决策记录用 `fu-git-submit`，推当前分支前要人同意。
 
 ## 结束
 
-先生成的自动化用例已在开发完成后验证通过，本 Story 的服务仓分支已在远端，可评审。验证未通过时本步不结束。人合入主分支后，把该 Story 的 `status` 改为 `done`；明确不做则改为 `dropped`。整个迭代的文档同步留给 `fu-sync-feature`，不要在这里做。
+先生成的自动化用例已在开发完成后验证通过、推送前自审与 DB 迁移护栏已落盘，本 Story 的服务仓分支已在远端，可评审。验证或自审未通过时本步不结束。人合入主分支后，把该 Story 的 `status` 改为 `done`；明确不做则改为 `dropped`。整个迭代的文档同步留给 `fu-sync-feature`，不要在这里做。
 
 机器衔接：开始前跑 `.workspace/scripts/check-handoff.sh <milestone> <name> fu-dev-run`。只做 `status: approved` 的那一条。质量环可以同时写测试计划，不必等本步结束。
