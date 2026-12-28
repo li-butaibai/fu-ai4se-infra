@@ -130,15 +130,18 @@ copy_file "$MANAGED/check-handoff.sh" "$PROJECT_ROOT/.workspace/scripts/check-ha
 copy_file "$MANAGED/check-prototypes.sh" "$PROJECT_ROOT/.workspace/scripts/check-prototypes.sh"
 chmod +x "$PROJECT_ROOT/.workspace/scripts/verify-workspace.sh" "$PROJECT_ROOT/.workspace/scripts/check-handoff.sh" "$PROJECT_ROOT/.workspace/scripts/check-prototypes.sh"
 copy_file "$INSTALLER_DIR/catalog.json" "$PROJECT_ROOT/.workspace/harness/catalog.json"
+
+rm -rf "$PROJECT_ROOT/docs/standards"
+if [ -f "$PROJECT_ROOT/.agents/harness/ai4se-infra.json" ]; then
+  rm -rf "$PROJECT_ROOT/.agents/skills" \
+    "$PROJECT_ROOT/.agents/overlay" \
+    "$PROJECT_ROOT/.agents/harness"
+fi
+
 render_navigation "$PROJECT_ROOT" "$MANAGED" "$TOOLS_LABEL"
 link_skills_for_tools "$PROJECT_ROOT" "$TOOLS_LABEL"
 write_manifest "$PROJECT_ROOT/.workspace/harness/fu-ai4se-infra.json"
 rm -f "$PROJECT_ROOT/.workspace/harness/ai4se-infra.json"
-
-rm -rf "$PROJECT_ROOT/docs/standards" \
-  "$PROJECT_ROOT/.agents/skills" \
-  "$PROJECT_ROOT/.agents/overlay" \
-  "$PROJECT_ROOT/.agents/harness"
 rm -f "$PROJECT_ROOT/scripts/verify-workspace.sh" "$PROJECT_ROOT/scripts/check-handoff.sh"
 rm -f \
   "$PROJECT_ROOT/.workspace/standards/templates/business-module.md" \

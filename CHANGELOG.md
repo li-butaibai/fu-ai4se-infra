@@ -2,6 +2,17 @@
 
 仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/fu-ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
 
+## [0.1.35] - 2026-12-28
+
+- 新增 **OpenCode**（`opencode`）与 **Codex**（`codex`）工具安装与升级投影支持：
+  - `--tools` 现支持 `claude`（含 `claudecode`）、`cursor`、`opencode`、`codex`（含 `codex-cli`），可任意多选。
+  - `opencode` 投影 `.opencode/skills -> ../.workspace/skills`，`codex` 投影 `.agents/skills -> ../.workspace/skills`，两者均原生读取仓库根目录 `AGENTS.md`。
+  - 修复 `upgrade.sh` 升级时对旧版 `.agents/` 的清理顺序与条件（仅当存在旧版 `.agents/harness/ai4se-infra.json` 时于重建投影前清理），避免误删 Codex 的 `.agents/skills` 投影。
+  - 脚手架 `.gitignore` 增加 `.opencode/` 与 `.agents/`，并同步更新 `README.md`、`install-fu-ai4se-infra` Skill 与 `install-smoke.sh` 冒烟验证。
+- 新增开发环运行环境扫描与引导 Skill `fu-runtime-check` 与模板 `dev-runtime.md`（可选前置，不阻塞 `fu-dev-run`）：
+  - 静态扫描涉及代码库的 README、构建声明、容器与配置，只读探测本机工具链、中间件、端口与必填环境变量（绝不写密钥值）。
+  - 发现环境缺口时按依赖顺序一次一项引导用户完善并复测，最终落盘 `features/<milestone>/feature_<name>/decisions/dev-runtime.md`（含 `ready` / `partial` / `blocked` 状态、各仓构建/启动/测试命令与测试边界声明），供 `fu-dev-run` 与 `fu-loop-run` 直接消费；**当 `fu-dev-run`（默认模式）或 `fu-loop-run` 需要 `decisions/dev-runtime.md` 但文件不存在时，无需询问用户直接自动执行 `fu-runtime-check`**（无阻塞则静默落盘继续，有必选阻塞项再引导修复或停止）；同步更新 `catalog.json`、`check-handoff.sh`、`verify-workspace.sh`、`naming.md`、`AGENTS.md` 与冒烟测试。
+
 ## [0.1.34] - 2026-12-28
 
 - `fu-ops` 启动排查时先向人询问并确认线上对应的发布分支或 Tag（如 `release/*`、生产分支或线上 Tag），**问题调研与根因分析一律基于该指定发布版本源码进行**（而非最新开发主干）；确认需要改代码修复时再确认修复基线及是否回流其他分支，不自行猜测；同步更新 `ops-incident.md` 模板记录调研与修复基线。

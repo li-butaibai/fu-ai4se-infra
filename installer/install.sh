@@ -2,10 +2,10 @@
 # 把 fu-ai4se-infra 装进一个新的或已有的 Workspace 目录。
 #
 # 用法：
-#   ./install.sh <workspace 目录> --name "项目名" --tools claude,cursor
+#   ./install.sh <workspace 目录> --name "项目名" --tools claude,cursor,opencode,codex
 #
 #   --name     项目名称。终端里省略时会询问
-#   --tools    逗号分隔。接受 claude（或 claudecode）、cursor，可多选
+#   --tools    逗号分隔。接受 claude（或 claudecode）、cursor、opencode、codex，可多选
 #   省略 Workspace 目录时，在终端里询问
 #   --force    覆盖已存在的托管文件（自管区仍不覆盖）
 #   --dry-run  只打印将要发生的改动，不写文件
@@ -117,7 +117,7 @@ case "$PROJECT_NAME" in
 esac
 
 if [ -z "$TOOLS_RAW" ] && [ -t 0 ]; then
-  printf '工具（claude,cursor，可多选）[claude,cursor]: '
+  printf '工具（claude,cursor,opencode,codex，可多选）[claude,cursor]: '
   IFS= read -r TOOLS_RAW
   TOOLS_RAW="${TOOLS_RAW:-claude,cursor}"
 fi
@@ -131,7 +131,7 @@ for tool in $TOOLS_LABEL; do
     continue
   fi
   if ! valid_tool "$tool"; then
-    echo "错误：暂不支持工具「${tool}」。可以写 claude、claudecode 或 cursor。" >&2
+    echo "错误：暂不支持工具「${tool}」。可以写 claude（或 claudecode）、cursor、opencode 或 codex。" >&2
     exit 1
   fi
 done

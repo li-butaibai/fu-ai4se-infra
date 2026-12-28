@@ -62,6 +62,14 @@
     ],
     "build": [
       {
+        "name": "fu-runtime-check",
+        "description": "扫描涉及代码库运行所需的本地 runtime 环境（工具链、中间件、配置、端口与测试命令），发现问题时逐步引导用户完善并生成 decisions/dev-runtime.md 供 fu-dev-run 使用",
+        "when": "进入开发环前或本地启动/跑测试遇到环境问题时（可选前置，不阻塞 fu-dev-run）",
+        "produces": ["features/<milestone>/feature_<name>/decisions/dev-runtime.md"],
+        "dependsOn": ["fu-start-feature"],
+        "next": ["fu-dev-run", "fu-loop-run"]
+      },
+      {
         "name": "fu-dev-run",
         "description": "一次实现一个 Story。先生成自动化测试用例（单元/集成/功能），开发完成后再验证，通过才结束。--dry-run 只列出未定的业务决策和设计决策，不写 spec，不改代码",
         "when": "Story 已 approved，且它写下的前置 Story 已 done 或 dropped",

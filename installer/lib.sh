@@ -66,7 +66,7 @@ copy_tree_if_missing() {
 
 valid_tool() {
   case "$1" in
-    claude|cursor) return 0 ;;
+    claude|cursor|opencode|codex) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -80,6 +80,8 @@ normalize_tools() {
     [ -z "$tool" ] && continue
     case "$tool" in
       claude|claudecode|claude-code|claude_code) tool="claude" ;;
+      opencode|open-code|open_code) tool="opencode" ;;
+      codex|codex-cli|codex_cli|openai-codex) tool="codex" ;;
     esac
     case ",${out}," in
       *,"${tool}",*) ;;
@@ -147,6 +149,20 @@ link_skills_for_tools() {
       mkdir -p "$root/.cursor"
       ln -sfn ../.workspace/skills "$root/.cursor/skills"
       printf '投影 Cursor：.cursor/skills\n'
+      ;;
+  esac
+  case ",$tools," in
+    *,opencode,*)
+      mkdir -p "$root/.opencode"
+      ln -sfn ../.workspace/skills "$root/.opencode/skills"
+      printf '投影 OpenCode：.opencode/skills（导航使用根 AGENTS.md）\n'
+      ;;
+  esac
+  case ",$tools," in
+    *,codex,*)
+      mkdir -p "$root/.agents"
+      ln -sfn ../.workspace/skills "$root/.agents/skills"
+      printf '投影 Codex：.agents/skills（导航使用根 AGENTS.md）\n'
       ;;
   esac
 }

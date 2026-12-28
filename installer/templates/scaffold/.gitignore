@@ -1,6 +1,8 @@
 .workspace/
 .claude/
 .cursor/
+.opencode/
+.agents/
 /AGENTS.md
 /CLAUDE.md
 *.local.md

@@ -6,16 +6,21 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 source "$ROOT/installer/lib.sh"
 test "$(normalize_tools 'ClaudeCode')" = "claude"
 test "$(normalize_tools 'claudecode,cursor')" = "claude,cursor"
+test "$(normalize_tools 'OpenCode,codex-cli')" = "opencode,codex"
 WORK="$ROOT/.tmp-install-test"
 rm -rf "$WORK"
 
-"$ROOT/install.sh" "$WORK" --name "示例项目" --tools claude,cursor
+"$ROOT/install.sh" "$WORK" --name "示例项目" --tools claude,cursor,opencode,codex
 
 test -f "$WORK/AGENTS.md"
 test -f "$WORK/CLAUDE.md"
 test -f "$WORK/.cursor/rules/ai4se.mdc"
 test -L "$WORK/.claude/skills"
 test -L "$WORK/.cursor/skills"
+test -L "$WORK/.opencode/skills"
+test -L "$WORK/.agents/skills"
+test -f "$WORK/.opencode/skills/fu-start-feature/SKILL.md"
+test -f "$WORK/.agents/skills/fu-start-feature/SKILL.md"
 test -f "$WORK/.workspace/standards/layers.md"
 test -f "$WORK/docs/project-standards/README.md"
 test -f "$WORK/docs/project-standards/vi.md"
@@ -41,10 +46,12 @@ test -f "$WORK/.workspace/standards/templates/tech-adr.md"
 test -f "$WORK/.workspace/standards/templates/dev-story.md"
 test -f "$WORK/.workspace/standards/templates/dev-story-spec.md"
 test -f "$WORK/.workspace/standards/templates/dev-loop-run.md"
+test -f "$WORK/.workspace/standards/templates/dev-runtime.md"
 test -f "$WORK/.workspace/standards/templates/qa-test-report.md"
 test -f "$WORK/.workspace/standards/templates/ops-incident.md"
 test -f "$WORK/.workspace/skills/fu-technical-design/SKILL.md"
 test -f "$WORK/.workspace/skills/fu-split-stories/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-runtime-check/SKILL.md"
 test -f "$WORK/.workspace/skills/fu-dev-run/SKILL.md"
 test -f "$WORK/.workspace/skills/fu-loop-run/SKILL.md"
 test -f "$WORK/.workspace/skills/fu-quality/SKILL.md"
@@ -57,6 +64,8 @@ test -f "$WORK/repo/README.md"
 test ! -e "$WORK/src"
 grep -q 'features/\*\*/worktrees/' "$WORK/.gitignore"
 grep -q '.workspace/' "$WORK/.gitignore"
+grep -q '.opencode/' "$WORK/.gitignore"
+grep -q '.agents/' "$WORK/.gitignore"
 test ! -e "$WORK/docs/standards"
 test ! -e "$WORK/docs/pending-sync"
 test -f "$WORK/.workspace/harness/catalog.json"
@@ -79,6 +88,7 @@ test -x "$WORK/.workspace/scripts/check-prototypes.sh"
 
 mkdir -p "$WORK/features/20270130/feature_plain" "$WORK/features/20270130/feature_activity/business" "$WORK/features/20270130/feature_activity/technical" "$WORK/features/20270130/feature_activity/stories"
 "$WORK/.workspace/scripts/check-handoff.sh" 20270130 plain fu-research >/dev/null
+"$WORK/.workspace/scripts/check-handoff.sh" 20270130 plain fu-runtime-check >/dev/null
 if "$WORK/.workspace/scripts/check-handoff.sh" 20270130 plain fu-ba-ux-design; then
   echo "没有业务方案时不应开始界面设计" >&2
   exit 1
@@ -218,7 +228,7 @@ printf '\nMANAGED_MARKER\n' >> "$WORK/.workspace/standards/layers.md"
 
 "$ROOT/install.sh" "$WORK" --name "不应改名" --tools cursor
 grep -q "示例项目" "$WORK/.workspace/harness/project.json"
-grep -q "claude,cursor" "$WORK/.workspace/harness/project.json"
+grep -q "claude,cursor,opencode,codex" "$WORK/.workspace/harness/project.json"
 grep -q "PROJECT_MARKER" "$WORK/docs/project-standards/README.md"
 
 python3 - <<PY
@@ -237,6 +247,9 @@ touch "$WORK/.workspace/skills/dev-run/SKILL.md" "$WORK/.workspace/skills/ba-sol
 
 "$ROOT/upgrade.sh" "$WORK" --offline --yes
 grep -q "PROJECT_MARKER" "$WORK/docs/project-standards/README.md"
+test -L "$WORK/.opencode/skills"
+test -L "$WORK/.agents/skills"
+test -f "$WORK/.agents/skills/fu-dev-run/SKILL.md"
 test ! -e "$WORK/.workspace/skills/dev-run"
 test ! -e "$WORK/.workspace/skills/ba-solution-design"
 if grep -q "MANAGED_MARKER" "$WORK/.workspace/standards/layers.md"; then

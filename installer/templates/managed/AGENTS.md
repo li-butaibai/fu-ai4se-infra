@@ -35,6 +35,7 @@ Infra {{INFRA_VERSION}}。已投影工具：{{TOOLS}}。
 | 需求环 · 技术方案 | 业务方案文首都是 `approved` | 人审，AI 不自批 |
 | 需求环 · 界面 `fu-ba-ux-design` | `business/` 里已有方案文件 | 先出信息架构与清单（默认等确认，`--no-pause` 不中断）；不挡住技术方案和拆 Story |
 | 需求环 · 拆 Story | 业务设计与技术方案都是 `approved` | 同上 |
+| 开发环 · 环境检查 `fu-runtime-check` | feature 目录已建（缺失时自动触发） | 扫描涉及代码库本地 runtime 并落盘 `decisions/dev-runtime.md`；`fu-dev-run` / `fu-loop-run` 缺该文件时无需询问直接自动执行 |
 | 开发环 `fu-dev-run` | 有 Story 为 `approved` | 一次一条。`--dry-run` 只列未定的业务和设计决策 |
 | 开发环 `fu-loop-run` | 有 Story 为 `approved` | 每条 `fu-dev-run` 一个 subagent。进度在 `decisions/dev-loop-run.md`，可接着做 |
 | 质量环 `fu-quality` | Story 已拆出且不再是 `draft` | 与开发环并行写计划；执行报告等测试环境 |

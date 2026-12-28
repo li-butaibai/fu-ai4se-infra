@@ -10,11 +10,11 @@ description: 把 fu-ai4se-infra 安装或升级到指定 Workspace。用户说�
 确认 **Workspace 目录**（不要默认装到当前 Infra 仓库里）。
 
 ```bash
-./install.sh <workspace 目录> --name "项目名" --tools claude,cursor
-./install.sh <workspace 目录> --name "项目名" --tools claude,cursor --dry-run
+./install.sh <workspace 目录> --name "项目名" --tools claude,cursor,opencode,codex
+./install.sh <workspace 目录> --name "项目名" --tools claude,cursor,opencode,codex --dry-run
 ```
 
-工具可写 `claude`、`claudecode`、`cursor`，可多选。
+工具可写 `claude`、`claudecode`、`cursor`、`opencode`、`codex`，可多选。
 
 ## 升级
 

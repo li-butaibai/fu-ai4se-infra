@@ -17,6 +17,12 @@ description: 按依赖顺序自动实现一个 feature 里全部已批准的 Sto
 
 启动 `fu-loop-run` 之前，先在 Workspace 根拉取当前分支最新代码（`git pull --ff-only`；当前分支没有上游时先 `git fetch` 确认），确保读到的是最新的 Story、业务方案与技术方案。Workspace 工作区不干净、不能快进，或本地有未推送提交时停止，不要 `reset --hard`，不要 `--force`。
 
+在派发第一条 subagent 之前，检查本迭代的 `decisions/dev-runtime.md`：
+
+- 若文件**不存在**：**无需向人提问，父流程直接自动执行一次 `fu-runtime-check`** 扫描涉及代码库并落盘 `decisions/dev-runtime.md`（避免后续每条 subagent 重复扫描）。
+- 若文首 `status` 为 `ready` 或 `partial`：直接开始按依赖派发 subagent，各 subagent 的 `fu-dev-run` 直接复用其中的启动、测试命令与测试边界声明。
+- 若文首 `status` 为 `blocked`：停止并输出待修复清单，等环境就绪后再批量执行。
+
 之后每条 Story 在交给 subagent 执行 `fu-dev-run` 时，都要先按 `fu-git-worktree` 拉取相关服务仓的最新代码（`git fetch` 并快进默认分支；若远端已有 `feature/<milestone>/<name>`，检出 worktree 后也要先快进拉取 `origin/feature/<milestone>/<name>` 最新提交），再写 spec、用例和业务代码。
 
 ## 进度

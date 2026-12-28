@@ -9,7 +9,7 @@
 `0.1.1` 在安装骨架之上，对照 harness-suite 补了 catalog、自检、dry-run 与开迭代 / 拷问 Skill：
 
 - 铺出 Workspace：`docs/`（整体沉淀）+ `features/<milestone>/feature_<name>/`（迭代进行中）
-- 导航 `AGENTS.md` 与 Claude Code / Cursor 投影
+- 导航 `AGENTS.md` 与 Claude Code / Cursor / OpenCode / Codex 投影
 - 默认工程规矩、Loop Skill、`.workspace/scripts/verify-workspace.sh`、`.workspace/harness/catalog.json`
 - 自管区只在文件不存在时初始化
 
@@ -23,7 +23,14 @@ Skill 是 L3 步骤说明，供人在工具里点名执行，不是自动编排�
 ./install.sh /path/to/my-workspace --name "项目名" --tools claude,cursor
 ```
 
-`--tools` 可多选，接受 `claude`（也可写成 `claudecode`）与 `cursor`。省略目录、`--name` 或 `--tools` 且在终端里运行时，脚本会询问。
+`--tools` 可多选，接受 `claude`（也可写成 `claudecode`）、`cursor`、`opencode` 与 `codex`。省略目录、`--name` 或 `--tools` 且在终端里运行时，脚本会询问。
+
+各工具投影：
+
+- `claude`：`.claude/skills` + `CLAUDE.md`
+- `cursor`：`.cursor/skills` + `.cursor/rules/ai4se.mdc`
+- `opencode`：`.opencode/skills`（原生读取根 `AGENTS.md`）
+- `codex`：`.agents/skills`（原生读取根 `AGENTS.md`）
 
 装完后在 Workspace 里执行 `.workspace/scripts/verify-workspace.sh`。通过后由人提交并推到 Git。
 

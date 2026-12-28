@@ -137,7 +137,7 @@ gate() {
     fu-start-feature)
       echo closed
       ;;
-    fu-research|fu-ba-drill-me|fu-ba-solution-design)
+    fu-research|fu-ba-drill-me|fu-ba-solution-design|fu-runtime-check)
       echo open
       ;;
     fu-ba-ux-design)
@@ -192,6 +192,7 @@ reason() {
         echo "业务设计 ${BUSINESS}，技术方案 ${TECHNICAL}"
       fi
       ;;
+    fu-runtime-check) echo "可选；扫描代码库本地运行环境并逐步引导完善，落盘 decisions/dev-runtime.md 供 fu-dev-run 复用（不阻塞门禁）" ;;
     fu-dev-run)
       if [ "$dev_open" -eq 1 ]; then
         echo "有 ${STORY_APPROVED} 条 Story 为 approved；一次只做一个"
@@ -250,6 +251,7 @@ for skill in fu-research fu-ba-drill-me fu-ba-solution-design fu-ba-ux-design fu
   printf '  %-24s %s  %s\n' "$skill" "$(label "$(gate "$skill")")" "$(reason "$skill")"
 done
 echo "开发环"
+printf '  %-24s %s  %s\n' fu-runtime-check "$(label "$(gate fu-runtime-check)")" "$(reason fu-runtime-check)"
 printf '  %-24s %s  %s\n' fu-dev-run "$(label "$(gate fu-dev-run)")" "$(reason fu-dev-run)"
 printf '  %-24s %s  %s\n' fu-loop-run "$(label "$(gate fu-loop-run)")" "$(reason fu-loop-run)"
 echo "质量环"
