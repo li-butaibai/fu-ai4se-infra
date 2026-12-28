@@ -41,6 +41,10 @@ need_file .workspace/harness/fu-ai4se-infra.json
 need_file .workspace/harness/project.json
 need_file .workspace/standards/architecture.md
 need_file .workspace/standards/layers.md
+need_file .workspace/standards/ddd.md
+need_file .workspace/standards/api.md
+need_file .workspace/standards/database.md
+need_file .workspace/standards/security.md
 need_file .workspace/standards/naming.md
 need_file .workspace/standards/test.md
 need_file .workspace/standards/adr.md

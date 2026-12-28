@@ -2,6 +2,18 @@
 
 仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/fu-ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
 
+## [0.1.36] - 2026-12-28
+
+- 补齐托管工程规范（`.workspace/standards/`）与机械检查 Harness：
+  - 新增 `ddd.md`（聚合边界与事务、防贫血封装与不变量、时间/ID 等非确定性依赖端口化、CQRS 读路径、「可减层」门槛）。
+  - 新增 `api.md`（HTTP 状态码与业务错误码语义、幂等与并发控制、时间/金额/大整数与分页表示、破坏性变更界定）。
+  - 新增 `database.md`（避开 SQL 保留字与字段类型红线、消亡口径与删除后同名重建的唯一索引标准解法、索引底线、只追加迁移与 Expand-Contract 两阶段变更）。
+  - 新增 `security.md`（默认拒绝认证、服务端校验数据归属防水平/垂直越权、输入校验与注入/XSS/SSRF 防护、敏感信息不进日志与错误响应）。
+  - 补强 `test.md`：增加用例设计维度（边界值、非法状态转移、越权、幂等）、AAA 结构与命名，以及自动化测试反模式红线（禁 Mock 被测对象自身、禁只验调用次数、禁 `Thread.sleep`、禁 `@Disabled`/`.skip` 放水）。
+  - 扩充 `templates/ArchUnitHexagonal.java`：在领域隔离基础上新增「入站适配器不绕过应用层直连出站/持久化」与「查询服务不调用领域写仓储」机械检查。
+  - 更新 `scaffold/docs/project-standards/README.md` 补充项目级必选清单，明确 Infra 托管红线与项目自管选型的边界。
+  - 在 `fu-technical-design`、`fu-dev-run` 的「读什么 / 自检」、`standards/README.md`、`verify-workspace.sh` 与 `install-smoke.sh` 中显式接入新规范，并校准 `installer/catalog.json` 版本号至 `0.1.36`。
+
 ## [0.1.35] - 2026-12-28
 
 - 新增 **OpenCode**（`opencode`）与 **Codex**（`codex`）工具安装与升级投影支持：

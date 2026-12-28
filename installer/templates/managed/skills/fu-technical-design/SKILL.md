@@ -17,7 +17,7 @@ description: 需求环内的高阶技术方案（模块化边界、务实 DDD �
 
 1. 本迭代已批准的业务设计（`features/<milestone>/feature_<name>/business/`），以及如有相关调研 `decisions/research-*.md`。
 2. `repo/` 里相关服务仓的现有包结构、模块划分、已有库表、接口封装与组件风格（只读相关部分，不要全量加载）。
-3. `.workspace/standards/architecture.md`、`layers.md`、`naming.md`，以及 `docs/project-standards/`（冲突时以项目规范为准）和 `docs/technical/` 里真正依赖的已沉淀切片。
+3. `.workspace/standards/architecture.md`、`layers.md`、`ddd.md`、`api.md`、`database.md`、`security.md`、`naming.md`，以及 `docs/project-standards/`（冲突时以项目规范为准）和 `docs/technical/` 里真正依赖的已沉淀切片。
 4. 不改代码。
 
 ## 产出
@@ -77,12 +77,12 @@ description: 需求环内的高阶技术方案（模块化边界、务实 DDD �
 
 送到 `ready-for-review` 之前先自检。有一条不通过就保持 `draft`，列出缺的地方，补齐后再送审：
 
-- 已对照 `repo/` 现有代码与 `architecture.md`、`layers.md`、`docs/project-standards/`，领域层不依赖 Web、ORM 和适配器实现
+- 已对照 `repo/` 现有代码与 `architecture.md`、`layers.md`、`ddd.md`、`api.md`、`database.md`、`security.md` 及 `docs/project-standards/`，领域层不依赖 Web、ORM 和适配器实现
 - `tech-overview.md` 已写清切片索引（无改动项明写原因）、涉及的 `repo/<repo>/` 与模块边界；跨模块/多仓已画出模块依赖图，无循环依赖，无跨模块直连对方库表
-- `tech-domain.md` 写路径已明确聚合根、实体/值对象、领域不变量、命令与事务边界、出站端口；领域对象与数据库表/PO 明确分离（不把 `@Entity` / PO 当领域对象、不机械按表 1:1 建模，转换落在出站适配器）；读路径已写清查询模型（可减层的边缘能力已显式标注）
-- `tech-database.md` 已接住业务方案中核心对象的生命周期与消亡口径（包括删除后历史引用与同名重建的唯一约束处理）
+- `tech-domain.md` 写路径已明确聚合根、实体/值对象、领域不变量、命令与事务边界、出站端口（含时间/ID 等非确定性依赖端口）；领域对象与数据库表/PO 明确分离（不把 `@Entity` / PO 当领域对象、不机械按表 1:1 建模，转换落在出站适配器）；读路径已写清查询模型（可减层的边缘能力满足 `ddd.md` 门槛并已显式标注）
+- `tech-database.md` 已遵守 `database.md`（避开 SQL 保留字、金额不用浮点、迁移安全），并接住业务方案中核心对象的生命周期与消亡口径（包括删除后历史引用与同名重建的唯一约束处理）
 - 跨模块、聚合关系、多状态转移、复杂事务/异步链路与多表关联已按需配齐对应的 Mermaid UML 图，且图旁保留关键文字约束
-- `tech-api.md` 为业务方案的每个跨 API 失败分支写了稳定、不重复的错误码，无「待定」，没有用「系统错误」充当唯一错误
+- `tech-api.md` 已遵守 `api.md` 与 `security.md`（HTTP 状态码语义、幂等与并发控制、时间与金额/大整数表示、认证与服务端数据归属校验），并为业务方案的每个跨 API 失败分支写了稳定、不重复的错误码，无「待定」，没有用「系统错误」充当唯一错误
 - **跨文件一致**：`tech-domain.md` 的每条领域不变量都能在 `tech-api.md` 找到对应错误码；`tech-domain.md` 的每个聚合都在 `tech-database.md` 有持久化适配说明；`tech-overview.md` 的模块与时序调用与其他三份文件一致
 - 未擅自修改已批准业务方案的业务口径
 

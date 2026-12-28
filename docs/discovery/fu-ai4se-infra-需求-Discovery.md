@@ -525,5 +525,6 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 - **v1.2.48**：`fu-loop-run` 明确要求启动前先在 Workspace 根 `git pull --ff-only` 拉取最新代码，且每条 Story 执行前按 `fu-git-worktree` 拉取服务仓最新代码；`fu-git-worktree` 补齐本地与远端均已有 `feature/<milestone>/<name>` 分支时，检出 worktree 后立即 `git merge --ff-only origin/feature/<milestone>/<name>` 对齐远端最新提交的规则。
 - **v1.2.49**：其余单步 Skill 及 `AGENTS.md` 门禁统一增加执行前代码同步检查：开始前先 `git fetch` 与 `git status` 判断 Workspace（及本次涉及的 `repo/<repo>/`）是否需要更新、本地是否有未提交改动，告知现状并询问人是否同步最新代码，经人同意后再快进拉取，不丢本地改动。
 - **v1.2.50**：`fu-ops` 启动即向人询问并确认线上对应的发布分支或 Tag，问题调研与根因分析一律基于该指定发布版本源码（而非最新开发主干）进行，改代码修复前确认修复基线与是否回流其他分支；同步升级 `fu-git-worktree`（与 `fu-start-feature`），通用支持基于默认分支或指定的 `release/*` 分支 / Tag 直接创建 `feature/` 或 `hotfix/` 独立 worktree（无需切换 `repo/<repo>/` 原检出）。
+- **v1.2.51**：补齐 `.workspace/standards/` 工程规范与机械检查 Harness：新增 `ddd.md`、`api.md`、`database.md`、`security.md` 四份短清单规则（跨项目通用红线，不绑具体技术选型），补强 `test.md` 用例设计维度与自动化测试反模式红线，扩充 `ArchUnitHexagonal.java` 锁住入站不越层直连持久化与读路径不调用写仓储；在 `fu-technical-design`、`fu-dev-run` 按需加载与自检，在 `scaffold/docs/project-standards/README.md` 给出项目级选型必选清单，并纳入 `verify-workspace.sh` 与冒烟检查。
 
 下一步：实现随安装器演进。本文件不写业务代码。
