@@ -1,19 +1,17 @@
 # fu-ai4se-infra
 
-与具体业务无关的工程基础设施。装进业务项目的 Workspace 后，人和 AI 共用同一份项目上下文。
+面向 AI 辅助软件工程（AI4SE）的可安装工程基础设施，与具体业务解耦。装进业务项目的 Workspace 后，通过统一的目录约定、五环 Skill、工程规范与机器门禁，让人和 AI 在同一份可信上下文上协作交付。
 
-范围以 [`docs/discovery/fu-ai4se-infra-需求-Discovery.md`](docs/discovery/fu-ai4se-infra-需求-Discovery.md) 为准。当前版本见 [`VERSION`](VERSION)。
+当前版本见 [`VERSION`](VERSION)，变更记录见 [`CHANGELOG.md`](CHANGELOG.md)。
 
-## 现在能做什么
+## 安装后会得到什么
 
-`0.1.1` 在安装骨架之上，对照 harness-suite 补了 catalog、自检、dry-run 与开迭代 / 拷问 Skill：
+执行 `install.sh` 后，会在目标业务项目的 Workspace 中铺出：
 
-- 铺出 Workspace：`docs/`（整体沉淀）+ `features/<milestone>/feature_<name>/`（迭代进行中）
-- 导航 `AGENTS.md` 与 Claude Code / Cursor / OpenCode / Codex 投影
-- 默认工程规矩、Loop Skill、`.workspace/scripts/verify-workspace.sh`、`.workspace/harness/catalog.json`
-- 自管区只在文件不存在时初始化
-
-Skill 是 L3 步骤说明，供人在工具里点名执行，不是自动编排引擎。
+- **两层上下文目录**：`docs/`（项目整体沉淀）、`features/<milestone>/feature_<name>/`（当前迭代工作区）与 `repo/`（服务代码仓挂载点）
+- **多工具导航与投影**：根目录 `AGENTS.md`，以及按 `--tools` 生成的 Claude Code / Cursor / OpenCode / Codex 投影
+- **托管 Skill、规范与门禁**：`.workspace/` 下的五环 Skill、默认工程规矩与模板、清单（`.workspace/harness/catalog.json`）、自检（`.workspace/scripts/verify-workspace.sh`）和环间门禁（`.workspace/scripts/check-handoff.sh`）
+- **托管与自管隔离**：自管区只在文件不存在时初始化；后续用 `upgrade.sh` 升级时只更新 `.workspace/` 托管区，不覆盖业务正文与项目规范
 
 ## 设计理念：为什么是这 5 个环
 
