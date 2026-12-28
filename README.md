@@ -15,6 +15,33 @@
 
 Skill 是 L3 步骤说明，供人在工具里点名执行，不是自动编排引擎。
 
+## 五环流程与架构图
+
+![00 · 五环端到端总览](docs/assets/00-五环端到端总览.png)
+
+<details>
+<summary>展开查看各环详图与 Workspace 目录结构（01 ~ 06）</summary>
+
+### 01 · 需求环详图
+![01 · 需求环详图](docs/assets/01-需求环详图.png)
+
+### 02 · 开发环与 Git 隔离
+![02 · 开发环与 Git 隔离](docs/assets/02-开发环与Git隔离.png)
+
+### 03 · 质量环详图
+![03 · 质量环详图](docs/assets/03-质量环详图.png)
+
+### 04 · 运维环与线上热修流程
+![04 · 运维环与线上热修流程](docs/assets/04-运维环与线上热修流程.png)
+
+### 05 · 知识环详图
+![05 · 知识环详图](docs/assets/05-知识环详图.png)
+
+### 06 · Workspace 目录与权责边界
+![06 · Workspace 目录与权责边界](docs/assets/06-Workspace目录与权责边界.png)
+
+</details>
+
 ## 安装
 
 ```bash
