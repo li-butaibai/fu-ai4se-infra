@@ -2,6 +2,11 @@
 
 仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/fu-ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
 
+## [0.1.34] - 2026-12-28
+
+- `fu-ops` 启动排查时先向人询问并确认线上对应的发布分支或 Tag（如 `release/*`、生产分支或线上 Tag），**问题调研与根因分析一律基于该指定发布版本源码进行**（而非最新开发主干）；确认需要改代码修复时再确认修复基线及是否回流其他分支，不自行猜测；同步更新 `ops-incident.md` 模板记录调研与修复基线。
+- 升级 `fu-git-worktree` 通用支持指定基线：常规迭代默认用 `origin/HEAD`，若人或 feature `README.md` 指定了 `release/*` 分支或 Tag，无需切换 `repo/<repo>/` 原检出即可在 `git fetch --tags` 后直接基于 `origin/<指定基线>`（或 Tag）拉出 `feature/<milestone>/<name>`（或 `fu-ops` 的 `hotfix/<date>-<slug>`）独立 worktree；同步更新 `fu-start-feature` 与 `catalog.json`。
+
 ## [0.1.33] - 2026-12-28
 
 - 本项目托管的全部 16 个 Skill 统一增加 `fu-` 前缀（取中国传统文化中的「福」）：`fu-start-feature`、`fu-research`、`fu-ba-drill-me`、`fu-ba-solution-design`、`fu-ba-ux-design`、`fu-technical-design`、`fu-split-stories`、`fu-dev-run`、`fu-loop-run`、`fu-quality`、`fu-ops`、`fu-sync-feature`、`fu-context`、`fu-git-submit`、`fu-git-worktree`、`fu-add-repo`。

@@ -524,5 +524,6 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 - **v1.2.47**：本项目托管的全部 16 个 Skill 统一增加 `fu-` 前缀（取中国传统文化中的「福」），如 `fu-start-feature`、`fu-ba-solution-design`、`fu-dev-run`、`fu-loop-run` 等；同步 `catalog.json`、`AGENTS.md` / `CLAUDE.md`、`check-handoff.sh`、`verify-workspace.sh` 及全部交叉引用，`upgrade.sh` 升级时自动清理改名前的 15 个旧 Skill 目录。
 - **v1.2.48**：`fu-loop-run` 明确要求启动前先在 Workspace 根 `git pull --ff-only` 拉取最新代码，且每条 Story 执行前按 `fu-git-worktree` 拉取服务仓最新代码；`fu-git-worktree` 补齐本地与远端均已有 `feature/<milestone>/<name>` 分支时，检出 worktree 后立即 `git merge --ff-only origin/feature/<milestone>/<name>` 对齐远端最新提交的规则。
 - **v1.2.49**：其余单步 Skill 及 `AGENTS.md` 门禁统一增加执行前代码同步检查：开始前先 `git fetch` 与 `git status` 判断 Workspace（及本次涉及的 `repo/<repo>/`）是否需要更新、本地是否有未提交改动，告知现状并询问人是否同步最新代码，经人同意后再快进拉取，不丢本地改动。
+- **v1.2.50**：`fu-ops` 启动即向人询问并确认线上对应的发布分支或 Tag，问题调研与根因分析一律基于该指定发布版本源码（而非最新开发主干）进行，改代码修复前确认修复基线与是否回流其他分支；同步升级 `fu-git-worktree`（与 `fu-start-feature`），通用支持基于默认分支或指定的 `release/*` 分支 / Tag 直接创建 `feature/` 或 `hotfix/` 独立 worktree（无需切换 `repo/<repo>/` 原检出）。
 
 下一步：实现随安装器演进。本文件不写业务代码。

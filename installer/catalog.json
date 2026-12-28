@@ -1,5 +1,5 @@
 {
-  "version": "0.1.33",
+  "version": "0.1.34",
   "naming": "本项目托管的全部 Skill 统一使用 fu- 前缀（取中国传统文化中的「福」）。单步 Skill 由人点名一次做一步；业务侧单步用 fu-ba- 前缀；fu-loop- 前缀表示整环批量、自动端到端，当前提供 fu-loop-run。迭代目录是 features/<milestone>/feature_<name>/。环与环之间用文首 status 衔接，由 .workspace/scripts/check-handoff.sh 判定能不能开始。原始材料由人放入 docs/intake/ 并自己提交，没有对应 Skill。",
   "groups": {
     "requirements": [
@@ -127,7 +127,7 @@
       },
       {
         "name": "fu-git-worktree",
-        "description": "先把服务仓默认分支更新到远端最新，再创建 feature 分支和独立 worktree，推送后清理，不创建 MR",
+        "description": "先确认服务仓基线（默认分支或指定 release/* 分支 / Tag）最新，再创建 feature 或 hotfix 分支和独立 worktree，推送后清理，不创建 MR",
         "when": "准备改 repo/<repo>/ 的基础环境时",
         "produces": ["远端 feature 分支"],
         "dependsOn": [],

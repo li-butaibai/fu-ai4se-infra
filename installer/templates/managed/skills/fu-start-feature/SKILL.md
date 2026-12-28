@@ -15,7 +15,7 @@ description: 从 features/_template 复制出 features/<milestone>/feature_<name
 1. 与人确认里程碑或版本目录（如 `20270130`）和名称（短横线小写，如 `activity`）。
 2. 目标路径是 `features/<milestone>/feature_<name>/`。已存在则停止，不要覆盖。
 3. 复制 `features/_template/` 到该路径。里程碑目录没有时一并建出。
-4. 改写该目录的 `README.md`：目标、范围、里程碑、参与角色。
+4. 改写该目录的 `README.md`：目标、范围、里程碑、参与角色，以及服务仓基线分支（若不从默认分支开发，写明 `release/*` 等指定基线）。
 5. 后续 Skill 只读写这一条 `feature_<name>`。
 
 ## 结束
