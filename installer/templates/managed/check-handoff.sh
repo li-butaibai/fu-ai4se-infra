@@ -152,7 +152,7 @@ gate() {
     fu-dev-run|fu-loop-run)
       if [ "$dev_open" -eq 1 ]; then echo open; else echo closed; fi
       ;;
-    fu-quality)
+    fu-qa-design)
       if [ "$requirements_closed" -eq 1 ]; then echo open; else echo closed; fi
       ;;
     fu-sync-feature)
@@ -207,7 +207,7 @@ reason() {
         echo "没有 status 为 approved 的 Story"
       fi
       ;;
-    fu-quality)
+    fu-qa-design)
       if [ "$requirements_closed" -eq 1 ]; then
         echo "Story 已拆出，可以写计划；执行报告等构建进入测试环境，由人判断"
       else
@@ -255,7 +255,7 @@ printf '  %-24s %s  %s\n' fu-runtime-check "$(label "$(gate fu-runtime-check)")"
 printf '  %-24s %s  %s\n' fu-dev-run "$(label "$(gate fu-dev-run)")" "$(reason fu-dev-run)"
 printf '  %-24s %s  %s\n' fu-loop-run "$(label "$(gate fu-loop-run)")" "$(reason fu-loop-run)"
 echo "质量环"
-printf '  %-24s %s  %s\n' fu-quality "$(label "$(gate fu-quality)")" "$(reason fu-quality)"
+printf '  %-24s %s  %s\n' fu-qa-design "$(label "$(gate fu-qa-design)")" "$(reason fu-qa-design)"
 echo "运维环"
 printf '  %-24s %s  %s\n' fu-ops "$(label "$(gate fu-ops)")" "$(reason fu-ops)"
 echo "知识环"

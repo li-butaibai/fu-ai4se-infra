@@ -151,7 +151,7 @@ standards/
 | 需求环 · `technical-design` | `features/<milestone>/feature_<name>/business/` 里每份方案都是 `approved` |
 | 需求环 · `split-stories` | 业务设计与技术方案都是 `approved` |
 | 开发环 · `dev-run` | 至少一条 Story 为 `approved`；一次一个 |
-| 质量环 · `quality` | Story 已拆出且不再是 `draft`；与开发环并行。执行报告另等人确认测试环境 |
+| 质量环 · `fu-qa-design` | Story 已拆出且不再是 `draft`；与开发环并行。执行报告另等人确认测试环境 |
 | 运维环 · `ops` | 不看本迭代进度 |
 | 知识环 · `sync-feature` | 每条 Story 都是 `done` 或 `dropped` |
 
@@ -297,13 +297,14 @@ Workspace 应约定（模板/脚本，第一期能到什么程度写进实现）
 
 输入：已批准业务设计、Story/AC、技术方案；以及部署到测试环境的构建。
 
-AI 辅助（第一期）：
+AI 辅助（第一期，Skill `fu-qa-design` + `qa.md`）：
 
-1. 静态检查与质量方法论视角的**设计漏洞提示**（需求/技术方案）  
-2. 测试用例设计、测试计划起草  
-3. 环境就绪后：协助执行与**测试报告**生成  
+1. 设计可测性扫描（AC 可观察、失败有错误码、状态/权限写清）  
+2. 测试计划与**覆盖矩阵**（每条 AC + 每个跨 API 失败分支；API 与功能列全量再验，测业务可观察结果，不测实现；不因开发自动化已绿而跳过）  
+3. API / 功能用例拆分；功能用例强制标注 Playwright（或同等工具）可行性并分流 `e2e-cases` / `manual-cases`  
+4. 环境就绪后：执行与**测试报告**（矩阵结论、问题归属 feature/story）  
 
-人工：QA 自审、与相关角色沟通、是否正式评审 —— 线下，流程上保留门禁认知。
+人工：QA 自审、与相关角色沟通、是否正式评审与放行 —— 线下，流程上保留门禁认知。
 
 报告与缺陷：
 
@@ -312,7 +313,7 @@ AI 辅助（第一期）：
 - 每迭代最终报告：测出的问题、遗留、非问题、原因、改进建议  
 - **回流**：TL/BA/PM/QA/Dev 据此决定改哪些工程规矩、Skill、门禁。改默认规矩走 Infra 再 upgrade；只本项目偏离的写 `project-standards/`。不直接改托管 `standards/`。
 
-研发侧「测绿才推」与质量侧「环境执行 + 报告」分工保留；质量知识必须落盘供优化。
+研发侧「测绿才推」与质量侧「测试环境全量再验 + 报告」分工保留；质量知识必须落盘供优化。
 
 ---
 
@@ -526,5 +527,6 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 - **v1.2.49**：其余单步 Skill 及 `AGENTS.md` 门禁统一增加执行前代码同步检查：开始前先 `git fetch` 与 `git status` 判断 Workspace（及本次涉及的 `repo/<repo>/`）是否需要更新、本地是否有未提交改动，告知现状并询问人是否同步最新代码，经人同意后再快进拉取，不丢本地改动。
 - **v1.2.50**：`fu-ops` 启动即向人询问并确认线上对应的发布分支或 Tag，问题调研与根因分析一律基于该指定发布版本源码（而非最新开发主干）进行，改代码修复前确认修复基线与是否回流其他分支；同步升级 `fu-git-worktree`（与 `fu-start-feature`），通用支持基于默认分支或指定的 `release/*` 分支 / Tag 直接创建 `feature/` 或 `hotfix/` 独立 worktree（无需切换 `repo/<repo>/` 原检出）。
 - **v1.2.51**：补齐 `.workspace/standards/` 工程规范与机械检查 Harness：新增 `ddd.md`、`api.md`、`database.md`、`security.md` 四份短清单规则（跨项目通用红线，不绑具体技术选型），补强 `test.md` 用例设计维度与自动化测试反模式红线，扩充 `ArchUnitHexagonal.java` 锁住入站不越层直连持久化与读路径不调用写仓储；在 `fu-technical-design`、`fu-dev-run` 按需加载与自检，在 `scaffold/docs/project-standards/README.md` 给出项目级选型必选清单，并纳入 `verify-workspace.sh` 与冒烟检查。
+- **v1.2.52**：质量环对 API 与功能做业务场景**全量再验**（可观察结果，不测实现）：每条 AC 与每个跨 API 失败分支在质量侧均有对应用例，不因开发自动化已绿而跳过；功能用例强制评估 Playwright（或同等工具）可行性并分流到 `e2e-cases` / `manual-cases`；新增 `qa.md`、`qa-plan` / `qa-cases` 模板与覆盖矩阵自检；`qa-cases` 强制「从 AC/失败分支展开」检查表（主成功、等价类、边界、状态转移、权限归属、幂等、决策表高风险组合），适用无用例则保持 `draft`；报告含矩阵结论与环境；计划可与开发并行，执行与报告在构建进测试环境之后。
 
 下一步：实现随安装器演进。本文件不写业务代码。

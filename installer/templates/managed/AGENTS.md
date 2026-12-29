@@ -38,7 +38,7 @@ Infra {{INFRA_VERSION}}。已投影工具：{{TOOLS}}。
 | 开发环 · 环境检查 `fu-runtime-check` | feature 目录已建（缺失时自动触发） | 扫描涉及代码库本地 runtime 并落盘 `decisions/dev-runtime.md`；`fu-dev-run` / `fu-loop-run` 缺该文件时无需询问直接自动执行 |
 | 开发环 `fu-dev-run` | 有 Story 为 `approved` | 一次一条。`--dry-run` 只列未定的业务和设计决策 |
 | 开发环 `fu-loop-run` | 有 Story 为 `approved` | 每条 `fu-dev-run` 一个 subagent。进度在 `decisions/dev-loop-run.md`，可接着做 |
-| 质量环 `fu-quality` | Story 已拆出且不再是 `draft` | 与开发环并行写计划；执行报告等测试环境 |
+| 质量环 `fu-qa-design` | Story 已拆出且不再是 `draft` | 并行写计划与 API/功能全量再验用例；执行报告等测试环境 |
 | 运维环 `fu-ops` | 线上事件 | 不看本迭代进度；改代码仍走 `fu-dev-run` |
 | 知识环 `fu-sync-feature` | 每条 Story 都是 `done` 或 `dropped` | 零散写回用 `fu-context` |
 

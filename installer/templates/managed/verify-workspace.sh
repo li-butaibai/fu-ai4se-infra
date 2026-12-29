@@ -47,6 +47,7 @@ need_file .workspace/standards/database.md
 need_file .workspace/standards/security.md
 need_file .workspace/standards/naming.md
 need_file .workspace/standards/test.md
+need_file .workspace/standards/qa.md
 need_file .workspace/standards/adr.md
 need_file .workspace/standards/templates/ba-solution.md
 need_file .workspace/standards/templates/ba-ux-index.md
@@ -60,6 +61,8 @@ need_file .workspace/standards/templates/dev-story.md
 need_file .workspace/standards/templates/dev-story-spec.md
 need_file .workspace/standards/templates/dev-loop-run.md
 need_file .workspace/standards/templates/dev-runtime.md
+need_file .workspace/standards/templates/qa-plan.md
+need_file .workspace/standards/templates/qa-cases.md
 need_file .workspace/standards/templates/qa-test-report.md
 need_file .workspace/standards/templates/ops-incident.md
 need_file .workspace/standards/templates/research-report.md
@@ -73,7 +76,7 @@ need_file .workspace/skills/fu-split-stories/SKILL.md
 need_file .workspace/skills/fu-runtime-check/SKILL.md
 need_file .workspace/skills/fu-dev-run/SKILL.md
 need_file .workspace/skills/fu-loop-run/SKILL.md
-need_file .workspace/skills/fu-quality/SKILL.md
+need_file .workspace/skills/fu-qa-design/SKILL.md
 need_file .workspace/skills/fu-ops/SKILL.md
 need_file .workspace/skills/fu-sync-feature/SKILL.md
 need_file .workspace/skills/fu-context/SKILL.md

@@ -24,7 +24,7 @@ Workspace 里的设计与过程文档统一按角色/环加前缀（`.workspace/
 | `ba-` | 业务方案、追问与界面原型 | `business/ba-<module>.md`、`decisions/ba-drill-notes.md`、`prototypes/ba-ux-index.md`、`prototypes/ba-ux-<page>.md` / `.html` |
 | `tech-` | 技术方案与 ADR | `technical/tech-overview.md`、`tech-domain.md`、`tech-database.md`、`tech-api.md`、`decisions/tech-adr-<nnn>-<slug>.md` |
 | `dev-` | 研发 Story、Spec、Runtime 与 Loop 进度 | `stories/dev-story-<nnn>-<slug>.md`、`dev-story-<nnn>-<slug>-spec.md`、`decisions/dev-runtime.md`、`decisions/dev-loop-run.md` |
-| `qa-` | 质量计划、用例与报告 | `docs/test-cases/.../qa-plan-*.md`、`qa-cases-*.md`、`qa-report-*.md` |
+| `qa-` | 质量计划、用例与报告 | `docs/test-cases/qa-plan-*.md`、`qa-cases-*-api.md` / `qa-cases-*-func.md`、`reports/qa-report-*.md`；模板含 `qa-plan.md`、`qa-cases.md`、`qa-test-report.md` |
 | `ops-` | 线上问题记录 | `docs/ops/ops-<date>-<slug>.md` |
 | `research-` | 外部与竞品调研 | `decisions/research-<topic>.md`、`docs/intake/research-<topic>.md` |
 

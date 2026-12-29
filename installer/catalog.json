@@ -1,5 +1,5 @@
 {
-  "version": "0.1.36",
+  "version": "0.1.37",
   "naming": "本项目托管的全部 Skill 统一使用 fu- 前缀（取中国传统文化中的「福」）。单步 Skill 由人点名一次做一步；业务侧单步用 fu-ba- 前缀；fu-loop- 前缀表示整环批量、自动端到端，当前提供 fu-loop-run。迭代目录是 features/<milestone>/feature_<name>/。环与环之间用文首 status 衔接，由 .workspace/scripts/check-handoff.sh 判定能不能开始。原始材料由人放入 docs/intake/ 并自己提交，没有对应 Skill。",
   "groups": {
     "requirements": [
@@ -57,7 +57,7 @@
         "when": "业务设计与技术方案都已 approved",
         "produces": ["features/<milestone>/feature_<name>/stories/dev-story-*.md"],
         "dependsOn": ["fu-ba-solution-design", "fu-technical-design"],
-        "next": ["fu-dev-run", "fu-loop-run", "fu-quality"]
+        "next": ["fu-dev-run", "fu-loop-run", "fu-qa-design"]
       }
     ],
     "build": [
@@ -88,9 +88,9 @@
     ],
     "quality": [
       {
-        "name": "fu-quality",
-        "description": "测试计划、用例与迭代测试报告",
-        "when": "Story 已拆出即可写计划；执行报告等构建进入测试环境",
+        "name": "fu-qa-design",
+        "description": "API 与功能业务场景全量再验：计划与用例可并行；进测环境后执行并写报告",
+        "when": "Story 已拆出即可写计划与用例；执行报告等构建进入测试环境",
         "produces": ["docs/test-cases/**"],
         "dependsOn": ["fu-split-stories"],
         "next": []

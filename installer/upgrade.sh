@@ -164,6 +164,7 @@ rm -rf \
   "$PROJECT_ROOT/.workspace/skills/dev-run" \
   "$PROJECT_ROOT/.workspace/skills/loop-run" \
   "$PROJECT_ROOT/.workspace/skills/quality" \
+  "$PROJECT_ROOT/.workspace/skills/fu-quality" \
   "$PROJECT_ROOT/.workspace/skills/ops" \
   "$PROJECT_ROOT/.workspace/skills/sync-feature" \
   "$PROJECT_ROOT/.workspace/skills/context" \

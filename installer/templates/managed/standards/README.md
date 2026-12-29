@@ -12,6 +12,7 @@
 | `security.md` | 认证越权、服务端数据归属校验、注入防护与敏感信息红线 |
 | `naming.md` | 命名、注释、文档前缀与文档状态 |
 | `test.md` | 三层自动化测试、用例设计原则、反模式红线与推远端门禁 |
+| `qa.md` | 质量环 API/功能全量再验、覆盖矩阵、Playwright 可行性与和开发环边界 |
 | `adr.md` | 决策记录怎么写；长期正文在 `docs/technical/adr/` |
 | `templates/` | 复制后使用的模板（含 `ArchUnitHexagonal.java`） |
 

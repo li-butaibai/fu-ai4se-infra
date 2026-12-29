@@ -2,6 +2,12 @@
 
 仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/fu-ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
 
+## [0.1.37] - 2026-12-29
+
+- 质量环补齐 API / 功能**业务场景全量再验**（可观察结果，不测实现；不因开发自动化已绿而跳过）：
+  - 新增 `standards/qa.md`；Skill 命名为 `fu-qa-design`（两阶段：计划+用例 / 进测环境后执行+报告），含设计可测性扫描、覆盖矩阵自检、功能用例 Playwright（或同等工具）可行性标注；升级清理旧名 `fu-quality`。
+  - 新增模板 `qa-plan.md`、`qa-cases.md`（含「从 AC/失败分支展开」检查表：主成功、等价类、边界、状态转移、权限归属、幂等、决策表高风险组合），扩展 `qa-test-report.md`（矩阵结论与环境）；更新 `docs/test-cases` 脚手架说明与 `test.md` / `naming.md` / `verify-workspace.sh` / 冒烟检查。
+
 ## [0.1.36] - 2026-12-28
 
 - 补齐托管工程规范（`.workspace/standards/`）与机械检查 Harness：
