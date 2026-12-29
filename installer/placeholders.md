@@ -13,7 +13,7 @@
 | `docs/technical/` | 已同步的技术方案 / ADR |
 | `.workspace/standards/` | Infra 默认工程规矩（托管） |
 | `docs/project-standards/` | 本项目自定义规范 |
-| `docs/test-cases/` | 测试计划、用例、报告 |
+| `docs/test-cases/` | 已归档测试报告与长期回归用例（`reports/`、`cases/<module>/`）；本迭代计划与用例在 `features/<milestone>/feature_<name>/qa/` |
 | `docs/ops/` | 线上问题记录 |
 | `features/<milestone>/feature_<name>/` | 当前迭代工作区 |
 | `features/_template/` | 新迭代复制用模板 |

@@ -19,10 +19,11 @@ description: 迭代结束后，将 features/<milestone>/feature_<name>/ 中应�
 
 1. 列出本迭代应进入整体上下文的条目（业务沉淀、技术方案要点、已确认的界面原型路径或链接、已采纳 ADR、索引更新等）。
 2. 把内容写入 `docs/business/`、`docs/technical/`（及必要的 `docs/ops/` / 索引），避免无审阅的整目录覆盖。
-3. 与 `docs/` 旧文冲突时：以代码和本迭代已批准结论为准，在同步说明里写清取舍。
-4. 看各 Story 决策记录里标成「本次不处理」的差距。要改正文的写入 `docs/`，留给下一次 feature 的写进同步记录。
-5. 在 `features/<milestone>/feature_<name>/` 留下同步记录（同步了什么、刻意未同步什么）；可选移到 `features/_done/<milestone>/feature_<name>/`。
-6. **请人审阅**同步 diff。人同意后用 `fu-git-submit` 提交并推当前分支。合入主分支仍由人做。
+3. 质量沉淀：确认本迭代报告已在 `docs/test-cases/reports/qa-report-<milestone>-<feature>.md`；把 `qa/` 里要长期复用的回归用例按模块更新到 `docs/test-cases/cases/<module>/`（并入既有模块用例，不按迭代另存一份）。未执行或仍为草稿的用例不沉淀，只在本迭代 `qa/` 留作过程档案。
+4. 与 `docs/` 旧文冲突时：以代码和本迭代已批准结论为准，在同步说明里写清取舍。
+5. 看各 Story 决策记录里标成「本次不处理」的差距。要改正文的写入 `docs/`，留给下一次 feature 的写进同步记录。
+6. 在 `features/<milestone>/feature_<name>/` 留下同步记录（同步了什么、刻意未同步什么）；可选移到 `features/_done/<milestone>/feature_<name>/`。
+7. **请人审阅**同步 diff。人同意后用 `fu-git-submit` 提交并推当前分支。合入主分支仍由人做。
 
 ## 不要做
 

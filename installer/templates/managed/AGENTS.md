@@ -22,7 +22,8 @@ Infra {{INFRA_VERSION}}。已投影工具：{{TOOLS}}。
 | 已沉淀的整体背景 | `docs/business/`、`docs/technical/` |
 | 默认工程规矩 | `.workspace/standards/` |
 | 本项目额外规矩 | `docs/project-standards/`（冲突时以这里为准） |
-| 测试报告 | `docs/test-cases/` |
+| 本迭代测试计划 / 用例 | `features/<milestone>/feature_<name>/qa/` |
+| 测试报告 / 长期回归用例 | `docs/test-cases/reports/`、`docs/test-cases/cases/` |
 | 线上问题 | `docs/ops/` |
 | 服务代码 | `repo/<repo>/` 与该仓 README |
 
@@ -39,6 +40,7 @@ Infra {{INFRA_VERSION}}。已投影工具：{{TOOLS}}。
 | 开发环 `fu-dev-run` | 有 Story 为 `approved` | 一次一条。`--dry-run` 只列未定的业务和设计决策 |
 | 开发环 `fu-loop-run` | 有 Story 为 `approved` | 每条 `fu-dev-run` 一个 subagent。进度在 `decisions/dev-loop-run.md`，可接着做 |
 | 质量环 `fu-qa-design` | Story 已拆出且不再是 `draft` | 并行写计划与 API/功能全量再验用例；执行报告等测试环境 |
+| 质量环 · 静态扫描 `fu-qa-scan` | `qa/` 已有 `qa-cases-*.md` | 可选；基于测试用例对 feature 实现代码做只读静态扫描，识别潜在 Bug 落盘 `qa/qa-scan-report.md` |
 | 运维环 `fu-ops` | 线上事件 | 不看本迭代进度；改代码仍走 `fu-dev-run` |
 | 知识环 `fu-sync-feature` | 每条 Story 都是 `done` 或 `dropped` | 零散写回用 `fu-context` |
 

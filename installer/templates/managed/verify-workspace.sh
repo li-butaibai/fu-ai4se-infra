@@ -34,6 +34,7 @@ need_dir features
 need_dir features/_template/business
 need_dir features/_template/technical
 need_dir features/_template/stories
+need_dir features/_template/qa
 need_dir repo
 
 need_file AGENTS.md
@@ -63,6 +64,7 @@ need_file .workspace/standards/templates/dev-loop-run.md
 need_file .workspace/standards/templates/dev-runtime.md
 need_file .workspace/standards/templates/qa-plan.md
 need_file .workspace/standards/templates/qa-cases.md
+need_file .workspace/standards/templates/qa-scan-report.md
 need_file .workspace/standards/templates/qa-test-report.md
 need_file .workspace/standards/templates/ops-incident.md
 need_file .workspace/standards/templates/research-report.md
@@ -77,6 +79,7 @@ need_file .workspace/skills/fu-runtime-check/SKILL.md
 need_file .workspace/skills/fu-dev-run/SKILL.md
 need_file .workspace/skills/fu-loop-run/SKILL.md
 need_file .workspace/skills/fu-qa-design/SKILL.md
+need_file .workspace/skills/fu-qa-scan/SKILL.md
 need_file .workspace/skills/fu-ops/SKILL.md
 need_file .workspace/skills/fu-sync-feature/SKILL.md
 need_file .workspace/skills/fu-context/SKILL.md
@@ -87,7 +90,6 @@ need_file .workspace/scripts/check-handoff.sh
 need_file .workspace/scripts/check-prototypes.sh
 need_file .workspace/harness/catalog.json
 need_file features/README.md
-need_dir docs/test-cases/e2e-cases
 need_dir docs/test-cases/reports
 
 if [ -f "$ROOT/AGENTS.md" ]; then

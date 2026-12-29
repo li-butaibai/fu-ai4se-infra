@@ -67,6 +67,7 @@ fu-ai4se-infra：与业务无关的可安装工程基础设施（Skill、Rules�
         stories/
         prototypes/
         decisions/
+        qa/                 # 本迭代测试计划与用例；报告与长期回归用例沉淀 docs/test-cases/
         worktrees/          # 本 feature 的服务仓 worktree，不进 Git
   repo/                     # submodule 落点
 ```
@@ -152,6 +153,7 @@ standards/
 | 需求环 · `split-stories` | 业务设计与技术方案都是 `approved` |
 | 开发环 · `dev-run` | 至少一条 Story 为 `approved`；一次一个 |
 | 质量环 · `fu-qa-design` | Story 已拆出且不再是 `draft`；与开发环并行。执行报告另等人确认测试环境 |
+| 质量环 · `fu-qa-scan` | `qa/` 已存在 `qa-cases-*.md`（可选）；基于测试用例对实现代码只读静态扫描潜在 Bug |
 | 运维环 · `ops` | 不看本迭代进度 |
 | 知识环 · `sync-feature` | 每条 Story 都是 `done` 或 `dropped` |
 
@@ -301,8 +303,8 @@ AI 辅助（第一期，Skill `fu-qa-design` + `qa.md`）：
 
 1. 设计可测性扫描（AC 可观察、失败有错误码、状态/权限写清）  
 2. 测试计划与**覆盖矩阵**（每条 AC + 每个跨 API 失败分支；API 与功能列全量再验，测业务可观察结果，不测实现；不因开发自动化已绿而跳过）  
-3. API / 功能用例拆分；功能用例强制标注 Playwright（或同等工具）可行性并分流 `e2e-cases` / `manual-cases`  
-4. 环境就绪后：执行与**测试报告**（矩阵结论、问题归属 feature/story）  
+3. API / 功能用例拆分，落本迭代 `features/<milestone>/feature_<name>/qa/` 只维护一份；功能用例强制标注 Playwright（或同等工具）可行性，不另拆目录；冒烟只在覆盖矩阵勾选  
+4. 环境就绪后：执行与**测试报告**（矩阵结论、问题归属 feature/story），报告归档 `docs/test-cases/reports/`；长期回归用例迭代结束按模块沉淀 `docs/test-cases/cases/<module>/`  
 
 人工：QA 自审、与相关角色沟通、是否正式评审与放行 —— 线下，流程上保留门禁认知。
 
@@ -528,5 +530,6 @@ BA / 架构 / 开发 / QA / 运维可处于不同 Loop，靠门禁与汇合点�
 - **v1.2.50**：`fu-ops` 启动即向人询问并确认线上对应的发布分支或 Tag，问题调研与根因分析一律基于该指定发布版本源码（而非最新开发主干）进行，改代码修复前确认修复基线与是否回流其他分支；同步升级 `fu-git-worktree`（与 `fu-start-feature`），通用支持基于默认分支或指定的 `release/*` 分支 / Tag 直接创建 `feature/` 或 `hotfix/` 独立 worktree（无需切换 `repo/<repo>/` 原检出）。
 - **v1.2.51**：补齐 `.workspace/standards/` 工程规范与机械检查 Harness：新增 `ddd.md`、`api.md`、`database.md`、`security.md` 四份短清单规则（跨项目通用红线，不绑具体技术选型），补强 `test.md` 用例设计维度与自动化测试反模式红线，扩充 `ArchUnitHexagonal.java` 锁住入站不越层直连持久化与读路径不调用写仓储；在 `fu-technical-design`、`fu-dev-run` 按需加载与自检，在 `scaffold/docs/project-standards/README.md` 给出项目级选型必选清单，并纳入 `verify-workspace.sh` 与冒烟检查。
 - **v1.2.52**：质量环对 API 与功能做业务场景**全量再验**（可观察结果，不测实现）：每条 AC 与每个跨 API 失败分支在质量侧均有对应用例，不因开发自动化已绿而跳过；功能用例强制评估 Playwright（或同等工具）可行性并分流到 `e2e-cases` / `manual-cases`；新增 `qa.md`、`qa-plan` / `qa-cases` 模板与覆盖矩阵自检；`qa-cases` 强制「从 AC/失败分支展开」检查表（主成功、等价类、边界、状态转移、权限归属、幂等、决策表高风险组合），适用无用例则保持 `draft`；报告含矩阵结论与环境；计划可与开发并行，执行与报告在构建进测试环境之后。
+- **v1.2.53**：质量环产物目录对齐两层上下文：计划与用例改落本迭代 `features/<milestone>/feature_<name>/qa/` 只维护一份，功能用例自动化可行性只在用例内标注、冒烟只在矩阵勾选，不再分流抄写到 `e2e-cases` / `manual-cases` / `smoking-cases`；报告归档 `docs/test-cases/reports/qa-report-<milestone>-<feature>.md`，长期回归用例迭代结束由 `fu-sync-feature` 按模块沉淀到 `docs/test-cases/cases/<module>/`。新增质量环静态扫描 Skill `fu-qa-scan` 与模板 `qa-scan-report.md`（只读追踪代码、带源码行号证据，并反向回填用例缺口）。同时收紧 `fu-qa-design` / `qa.md` / `qa-cases.md` 覆盖硬约束：先逐字段定口径再写用例、边界值须显式枚举临界点（禁只写「超限」）、格式校验必含改名欺骗与直调绕过（区分扩展名与魔数）、权限/归属拆细 5 项（含跨关联资源归属与直调伪造参数）、状态机绕过与幂等并发（TOCTOU）固定入表；功能用例确立真实使用者视角（从业务角色与任务出发而非代码分支反推，写清角色/目标/操作路径，真实误操作如填错、漏填、退出重进、重复提交为必查维度）；同时补齐业务语义防漏三步：可测性扫描加「字段语义不变量清单」（含跨入口关联实体前提）、展开表「边界值」升格为「语义边界（语义约束+临界点）」、写完用例后必做一轮「常识反向扫描」。
 
 下一步：实现随安装器演进。本文件不写业务代码。

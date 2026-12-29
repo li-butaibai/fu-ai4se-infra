@@ -2,6 +2,23 @@
 
 仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/fu-ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
 
+## [0.1.38] - 2026-12-29
+
+- 质量环产物目录对齐两层上下文：测试计划与 API/功能用例改落本迭代 `features/<milestone>/feature_<name>/qa/`（新增 `features/_template/qa/`），跟 Story 同生命周期；功能用例的自动化可行性只在用例内标注，不再分流抄写到 `e2e-cases/` / `manual-cases/`，冒烟只在覆盖矩阵勾选。
+  - 报告仍归档 `docs/test-cases/reports/qa-report-<milestone>-<feature>.md`；迭代结束由 `fu-sync-feature` 把长期回归用例按模块沉淀到 `docs/test-cases/cases/<module>/`。同步更新 `qa.md`、`naming.md`、`test.md`、`catalog.json`、`AGENTS.md` 与脚手架说明，移除新装时的 `e2e-cases` / `manual-cases` / `smoking-cases` / `dev-self-cases` 脚手架目录（已装 Workspace 的自管目录不删）。
+- 新增质量环静态扫描 Skill `fu-qa-scan` 与模板 `qa-scan-report.md`（可选，不改业务代码）：
+  - 在本迭代 `qa/qa-cases-*.md` 生成后，逐条基于测试用例对 feature 实现代码（优先本迭代 worktree，否则只读对照 `feature/<milestone>/<name>` 分支，不切换 `repo/<repo>/` 原检出）沿真实调用链核对主路径契约、稳定错误码、边界与格式欺骗、状态机绕过、权限/关联资源归属、幂等与并发、口径落地，输出带源码行号证据的 `qa/qa-scan-report.md`；并在报告中单列「待回填到 QA 用例的缺口」反向回补 `qa-cases-*.md`；同步接入 `catalog.json`、`check-handoff.sh`（存在 `qa/qa-cases-*.md` 即开启）、`AGENTS.md`、`verify-workspace.sh` 与安装冒烟。
+- 收紧 `fu-qa-design` / `qa.md` / `qa-cases.md` 覆盖硬约束（堵住笼统口径导致的用例缺口）：
+  - 可测性扫描逐字段核对长度/范围/集合数量/单位/精度/时区与格式判型口径，口径缺失或无上限时记入 `qa-plan.md`「设计风险/待确认」，先找人定口径再写用例；
+  - 展开表「边界值」强制显式枚举具体临界点（如长度空/空白/1/上限-1/上限/上限+1、集合 0/1/上限±1、时间过去/临界±1/未来），只写「超限」视为自检不通过；
+  - 涉及格式/类型校验的等价类必含「改名/伪造 Content-Type 欺骗」与「绕过前端直调 API / 传非法 URL」，并区分扩展名与真实内容（魔数）两层；
+  - 权限/归属维度拆细为 5 子项：未登录 / 无功能权限 / 跨用户或租户 / 跨关联资源归属 / 绕过前端直调传非法或伪造参数；非法状态转移（含绕过）与幂等/并发（TOCTOU）固定入表。
+- 质量用例确立「真实使用者视角」：`qa.md`、`fu-qa-design`、`qa-plan.md`、`qa-cases.md` 要求功能用例从业务角色与真实任务出发（不照代码分支反推），先列使用者与典型旅程，功能用例写清角色/目标/使用者语言的操作路径，并将「真实用户误操作」（填错、漏填、选错、粘贴带空白、返回修改、退出重进、刷新、重复提交）列为展开表必查维度，预期写可观察提示、数据保留与可恢复路径。
+- 质量设计补齐「业务语义推敲」防漏机制（不只照抄 AC 字面）：
+  - `fu-qa-design` 与 `qa-plan.md` 可测性扫描增加「字段语义不变量清单」（日期过去/未来/先后/时区、长度上限、种类/枚举及关联实体跨入口一致的业务前提、数量/金额正负精度上限、组合互斥），发现有语义约束但方案无口径/关联入口漏写时先定口径再写用例；
+  - `qa-cases.md` 展开表将「边界值」升格为「语义边界（先显式写业务语义约束，再枚举临界点）」；
+  - 写完用例后新增一轮「常识反向扫描」（逐字段与逐关联操作排查业务常识上绝不该出现却可能传入的值或组合），并同步到 `fu-qa-scan` 服务端语义约束落地核对。
+
 ## [0.1.37] - 2026-12-29
 
 - 质量环补齐 API / 功能**业务场景全量再验**（可观察结果，不测实现；不因开发自动化已绿而跳过）：

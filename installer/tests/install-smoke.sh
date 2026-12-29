@@ -54,6 +54,7 @@ test -f "$WORK/.workspace/standards/templates/dev-runtime.md"
 test -f "$WORK/.workspace/standards/qa.md"
 test -f "$WORK/.workspace/standards/templates/qa-plan.md"
 test -f "$WORK/.workspace/standards/templates/qa-cases.md"
+test -f "$WORK/.workspace/standards/templates/qa-scan-report.md"
 test -f "$WORK/.workspace/standards/templates/qa-test-report.md"
 test -f "$WORK/.workspace/standards/templates/ops-incident.md"
 test -f "$WORK/.workspace/skills/fu-technical-design/SKILL.md"
@@ -62,6 +63,7 @@ test -f "$WORK/.workspace/skills/fu-runtime-check/SKILL.md"
 test -f "$WORK/.workspace/skills/fu-dev-run/SKILL.md"
 test -f "$WORK/.workspace/skills/fu-loop-run/SKILL.md"
 test -f "$WORK/.workspace/skills/fu-qa-design/SKILL.md"
+test -f "$WORK/.workspace/skills/fu-qa-scan/SKILL.md"
 test -f "$WORK/.workspace/skills/fu-ops/SKILL.md"
 test -f "$WORK/.workspace/skills/fu-context/SKILL.md"
 test -f "$WORK/.workspace/skills/fu-git-submit/SKILL.md"
@@ -77,7 +79,10 @@ test ! -e "$WORK/docs/standards"
 test ! -e "$WORK/docs/pending-sync"
 test -f "$WORK/.workspace/harness/catalog.json"
 test -d "$WORK/features/_template/stories"
-test -d "$WORK/docs/test-cases/e2e-cases"
+test -d "$WORK/features/_template/qa"
+test -f "$WORK/features/_template/qa/README.md"
+test -d "$WORK/docs/test-cases/reports"
+test ! -e "$WORK/docs/test-cases/e2e-cases"
 list_out="$("$ROOT/install.sh" --list)"
 printf '%s\n' "$list_out" | grep -q fu-sync-feature
 if printf '%s\n' "$list_out" | grep -q ba-intake; then
@@ -113,6 +118,13 @@ printf '%s\n' '---' 'status: approved' 'type: user-story' '---' '# s' > "$WORK/f
 test ! -e "$WORK/.workspace/skills/dev-story"
 "$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity fu-dev-run >/dev/null
 "$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity fu-loop-run >/dev/null
+if "$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity fu-qa-scan; then
+  echo "尚无 qa-cases-*.md 时不应放行 fu-qa-scan" >&2
+  exit 1
+fi
+mkdir -p "$WORK/features/20270130/feature_activity/qa"
+printf '%s\n' '---' 'status: draft' '---' '# cases' > "$WORK/features/20270130/feature_activity/qa/qa-cases-activity-api.md"
+"$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity fu-qa-scan >/dev/null
 if "$WORK/.workspace/scripts/check-handoff.sh" 20270130 activity fu-sync-feature; then
   echo "未收尾不应放行同步" >&2
   exit 1

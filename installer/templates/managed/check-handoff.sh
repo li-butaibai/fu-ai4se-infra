@@ -128,6 +128,15 @@ if [ "$STORY_TOTAL" -gt 0 ] && [ $((STORY_DONE + STORY_DROPPED)) -eq "$STORY_TOT
   sync_open=1
 fi
 
+qa_cases_exist=0
+if [ -d "$FEATURE/qa" ]; then
+  for file in "$FEATURE/qa"/qa-cases-*.md; do
+    [ -f "$file" ] || continue
+    qa_cases_exist=1
+    break
+  done
+fi
+
 gate() {
   local skill="$1"
   case "$skill" in
@@ -154,6 +163,9 @@ gate() {
       ;;
     fu-qa-design)
       if [ "$requirements_closed" -eq 1 ]; then echo open; else echo closed; fi
+      ;;
+    fu-qa-scan)
+      if [ "$qa_cases_exist" -eq 1 ]; then echo open; else echo closed; fi
       ;;
     fu-sync-feature)
       if [ "$sync_open" -eq 1 ]; then echo open; else echo closed; fi
@@ -214,6 +226,13 @@ reason() {
         echo "还没有可测的 Story"
       fi
       ;;
+    fu-qa-scan)
+      if [ "$qa_cases_exist" -eq 1 ]; then
+        echo "可选；qa/ 已有测试用例，可基于用例对 feature 实现代码做只读静态扫描"
+      else
+        echo "qa/ 下还没有 qa-cases-*.md 测试用例，先运行 fu-qa-design"
+      fi
+      ;;
     fu-ops) echo "上线后的事件，不看本迭代是否走完；改代码仍走 fu-dev-run" ;;
     fu-sync-feature)
       if [ "$sync_open" -eq 1 ]; then
@@ -256,6 +275,7 @@ printf '  %-24s %s  %s\n' fu-dev-run "$(label "$(gate fu-dev-run)")" "$(reason f
 printf '  %-24s %s  %s\n' fu-loop-run "$(label "$(gate fu-loop-run)")" "$(reason fu-loop-run)"
 echo "质量环"
 printf '  %-24s %s  %s\n' fu-qa-design "$(label "$(gate fu-qa-design)")" "$(reason fu-qa-design)"
+printf '  %-24s %s  %s\n' fu-qa-scan "$(label "$(gate fu-qa-scan)")" "$(reason fu-qa-scan)"
 echo "运维环"
 printf '  %-24s %s  %s\n' fu-ops "$(label "$(gate fu-ops)")" "$(reason fu-ops)"
 echo "知识环"
