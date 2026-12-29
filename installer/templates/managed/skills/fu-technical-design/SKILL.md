@@ -1,13 +1,13 @@
 ---
 name: fu-technical-design
-description: 需求环内的高阶技术方案（模块化边界、务实 DDD 领域层、CQRS、表结构、API/错误码与按需 UML 图）。业务设计 approved 之后、拆 Story 之前，由架构/TL 写完。
+description: 需求环内的高阶技术方案（模块化边界、务实 DDD 领域层、CQRS、表结构、API/错误码与按需 UML 图）。业务卡在 BA 审批后、技术卡在目标确认后、拆 Story 之前，由架构/TL 写完。
 ---
 
 # 高阶技术方案
 
 ## 何时用
 
-本迭代业务设计在 `features/<milestone>/feature_<name>/business/` 且状态为 `approved`。
+读取 Feature README 文首。`feature_type: technical` 时跳过 BA，先核对已确认的范围、技术约束和验收目标；缺少关键信息先澄清。业务卡的业务设计在 `features/<milestone>/feature_<name>/business/` 且状态为 `approved`。
 
 ## 读什么
 
@@ -15,14 +15,14 @@ description: 需求环内的高阶技术方案（模块化边界、务实 DDD �
 
 写方案之前先看规范与现有代码，不凭空设计：
 
-1. 本迭代已批准的业务设计（`features/<milestone>/feature_<name>/business/`），以及如有相关调研 `decisions/research-*.md`。
+1. 技术卡读 Feature README 和已确认的 decisions 记录；业务卡读本迭代已批准的业务设计（`features/<milestone>/feature_<name>/business/`），以及如有相关调研 `decisions/research-*.md`。
 2. `repo/` 里相关服务仓的现有包结构、模块划分、已有库表、接口封装与组件风格（只读相关部分，不要全量加载）。
 3. `.workspace/standards/architecture.md`、`layers.md`、`naming.md`，以及 `docs/project-standards/`（冲突时以项目规范为准）和 `docs/technical/` 里真正依赖的已沉淀切片。
 4. 不改代码。
 
 ## 产出
 
-写入 `features/<milestone>/feature_<name>/technical/`，**统一拆为四份 `tech-` 前缀文档**，分别从 `.workspace/standards/templates/` 复制：
+写入 `features/<milestone>/feature_<name>/technical/`，业务卡按以下四类切片。技术卡保留 tech-overview.md，按实际交付边界增加 tech-<slug>.md，标出真实入口、外部系统、失败恢复、交付物、过渡退出条件及可验证目标。未涉及的业务切片说明原因即可。适用的文档，分别从 `.workspace/standards/templates/` 复制：
 
 | 文件 | 模板 | 负责什么 |
 |---|---|---|
@@ -90,4 +90,4 @@ description: 需求环内的高阶技术方案（模块化边界、务实 DDD �
 
 状态最多到 `ready-for-review`。人审通过后把文首 `status` 改为 `approved`。本步在需求环内结束，下一步仍是需求环的 `fu-split-stories`。开发环不从这里开始。
 
-机器衔接：开始前跑 `.workspace/scripts/check-handoff.sh <milestone> <name> fu-technical-design`。业务设计未全部 `approved` 时停止。人把技术方案改为 `approved` 之后，`fu-split-stories` 才开启。AI 不要自己改成 `approved`。
+机器衔接：开始前跑 `.workspace/scripts/check-handoff.sh <milestone> <name> fu-technical-design`。仅业务卡要求 BA 全部 approved。技术卡不得伪造 BA 审批。人把技术方案改为 `approved` 之后，`fu-split-stories` 才开启。AI 不要自己改成 `approved`。

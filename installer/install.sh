@@ -196,6 +196,7 @@ if [ "$FORCE" -eq 1 ] || [ ! -f "$MANIFEST" ]; then
   copy_tree_overwrite "$MANAGED/overlay" "$PROJECT_ROOT/.workspace/overlay"
   copy_file "$MANAGED/verify-workspace.sh" "$PROJECT_ROOT/.workspace/scripts/verify-workspace.sh"
   copy_file "$MANAGED/check-handoff.sh" "$PROJECT_ROOT/.workspace/scripts/check-handoff.sh"
+  copy_file "$MANAGED/check-delivery.py" "$PROJECT_ROOT/.workspace/scripts/check-delivery.py"
   copy_file "$MANAGED/check-prototypes.sh" "$PROJECT_ROOT/.workspace/scripts/check-prototypes.sh"
   chmod +x "$PROJECT_ROOT/.workspace/scripts/verify-workspace.sh" "$PROJECT_ROOT/.workspace/scripts/check-handoff.sh" "$PROJECT_ROOT/.workspace/scripts/check-prototypes.sh"
   copy_file "$CATALOG" "$PROJECT_ROOT/.workspace/harness/catalog.json"

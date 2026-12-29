@@ -28,6 +28,8 @@ Workspace 里的设计与过程文档统一按角色/环加前缀（`.workspace/
 | `ops-` | 线上问题记录 | `docs/ops/ops-<date>-<slug>.md` |
 | `research-` | 外部与竞品调研 | `decisions/research-<topic>.md`、`docs/intake/research-<topic>.md` |
 
+Feature 级交付计划固定为 `stories/delivery-plan.md`。Story slug 用小写字母、数字和短横线，保留 -spec 后缀供实施说明使用。
+
 ## 文档状态
 
 设计与 Story 在文首标明 `status`：`draft`、`ready-for-review`、`approved`。

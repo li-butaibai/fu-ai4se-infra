@@ -57,3 +57,5 @@ description: 按依赖顺序一次实现一个 Story。默认先准备环境，�
 先生成的自动化用例已在开发完成后验证通过，本 Story 的服务仓分支已在远端，可评审。验证未通过时本步不结束。人合入主分支后，把该 Story 的 `status` 改为 `done`；明确不做则改为 `dropped`。整个迭代的文档同步留给 `fu-sync-feature`，不要在这里做。
 
 机器衔接：开始前跑 `.workspace/scripts/check-handoff.sh <milestone> <name> fu-dev-run`。只做 `status: approved` 的那一条。质量环可以同时写测试计划，不必等本步结束。
+
+读取 Feature 类型与 stories/delivery-plan.md（如有），按责任 AC 核对集成和清理范围。技术卡使用已确认的技术目标代替 BA。排除交付计划、README 和 *-spec.md，不能将其作为 Story。按 check-handoff.sh 判断门禁。

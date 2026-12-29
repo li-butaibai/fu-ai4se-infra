@@ -245,6 +245,7 @@ grep -q "MANAGED_MARKER" "$WORK/.workspace/standards/layers.md"
 mkdir -p "$WORK/.workspace/skills/dev-run" "$WORK/.workspace/skills/ba-solution-design"
 touch "$WORK/.workspace/skills/dev-run/SKILL.md" "$WORK/.workspace/skills/ba-solution-design/SKILL.md"
 
+rm -f "$WORK/.workspace/scripts/check-delivery.py"
 "$ROOT/upgrade.sh" "$WORK" --offline --yes
 grep -q "PROJECT_MARKER" "$WORK/docs/project-standards/README.md"
 test -L "$WORK/.opencode/skills"
@@ -258,4 +259,5 @@ if grep -q "MANAGED_MARKER" "$WORK/.workspace/standards/layers.md"; then
 fi
 "$WORK/.workspace/scripts/verify-workspace.sh"
 
+python3 "$ROOT/installer/tests/delivery.py" "$WORK"
 echo "install smoke passed"

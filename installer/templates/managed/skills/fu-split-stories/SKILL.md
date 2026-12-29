@@ -1,15 +1,24 @@
 ---
 name: fu-split-stories
-description: 需求环的最后一步。双设计批准后拆出 User Story 与 Tech Story，作为交给开发环的产出。
+description: 需求环的最后一步。按类型检查审批并从最终交付物反推 Story，作为交给开发环的产出。
 ---
 
 # 拆分 Story（需求环收口）
 
 ## 何时用
 
-同一 `features/<milestone>/feature_<name>/` 下业务设计与技术方案都是 `approved`。缺任何一份时停止。本步是需求环的最后产出，不写代码。
+同一 `features/<milestone>/feature_<name>/` 下技术方案必须全部 `approved`。业务卡（含未指定类型）另需 BA 全部 approved。明确的 technical 卡直接使用已确认的技术需求、决策与技术方案，不生成占位 BA。本步是需求环的最后产出，不写代码。
 
 开始前先在 Workspace 根 `git fetch` 并检查 `git status`：判断远端是否有更新、本地是否有未提交改动；需要更新或存在未提交改动时先告知并询问人是否同步最新代码，经人同意后再快进拉取（`git pull --ff-only`），不丢本地改动。
+
+## 从最终结果反推（强制）
+
+1. 先从已确认来源逐项列出需求编号和关键决策，复制 `.workspace/standards/templates/delivery-plan.md` 到 `stories/delivery-plan.md`。重拆时更新原表，保留审批历史。为每个交付物写使用者、真实触发入口、可观察结果及 Feature 完成标准（DoD）。
+2. 先打通最小可运行链路（Walking Skeleton）。按可观察增量垂直切片，每次说明使用者现在能完成什么。必须独立搭建的基础组件写明提供卡、消费卡、输入和负责接入真实入口的验收卡。复用现有卡承担集成，不强制多拆一张。
+3. 将正常、失败与恢复场景落到具体 AC。每项需求、关键决策、交付物和 DoD 都要能沿追踪表找到技术切片、责任 Story/AC、验证方法。每个有效 Story 必须出现在集成责任表和追踪表中，追踪表至少一行，交付物的最终验收必须出现在同 ID 的追踪行。编号用文件名的三位数字，引用如 `002/AC1`。依赖写 `- 依赖：无` 或相对链接，多个用顿号分隔。禁止以 -spec 结尾的 Story slug。
+4. 清点临时入口、桩、开关、双写、兼容层和迁移工具。逐项记录引入卡、替代方案、下线条件、失败恢复办法和清理责任 AC。无过渡项按模板显式写无。例：预检组件由正式 CI 消费，集成卡负责真实 MR 验收，旧入口下线必须有清理 AC。
+5. **反向验收**：假设团队只实现各卡 AC 且全部通过，使用者能否从真实入口完成整个 Feature？逐项走查交付物、端到端流程、组件接入、配置部署、异常恢复、临时项回收、需求覆盖和 DoD 责任。不能靠口头约定补缺。把结果写入计划；缺口回填 Story 或 AC 后再检查。
+6. 拆完执行 `python3 .workspace/scripts/check-delivery.py features/<milestone>/feature_<name>`。结构、上述语义检查、INVEST 与 DoR 都通过后才提交评审。未通过的卡保持 draft，禁止将整组标为就绪。检查器不理解需求语义，不代替人审。历史未声明类型的 Feature 重新拆卡也生成计划。
 
 ## 怎么拆、拆多大
 
@@ -67,13 +76,13 @@ User Story 和 Tech Story 都写这句。角色用具体的人，不用笼统的
 
 在 `features/<milestone>/feature_<name>/stories/` 为每个 Story 复制 `.workspace/standards/templates/dev-story.md`（文件名用 `dev-story-<nnn>-<slug>.md`）。
 
-- 同时包含 `user-story` 与需要的 `tech-story`
+- 按实际价值选择 `user-story` 或 `tech-story`，纯技术项目可全为技术卡
 - 每个 Story 自带故事句、业务摘要、Given / When / Then 验收、技术约束，并指向本迭代 technical 切片。标题写成 `AC1：`、`AC2：`，在本 Story 内从 1 连续编号。一条验收只写一个可观察结果，不写「支持」「优化」这类无法判定的句子
 - 标出依赖顺序；一次开发只做一个 Story
 - 按模板末尾的自检核对 INVEST 和 DoR
 
 ## 结束
 
-`features/<milestone>/feature_<name>/stories/` 已齐。INVEST 和 DoR 都过的 Story，文首 `status` 为 `ready-for-review`。有一条不过的保持 `draft`。需求环到此结束。人把要开发的 Story 改为 `approved` 后，开发环才从 `fu-dev-run` 开始，一次只做一个。Story 仍留在 `features/<milestone>/feature_<name>/`，不在本步写入 `docs/`。
+`features/<milestone>/feature_<name>/stories/` 已齐。交付计划校验及反向验收通过，且 INVEST 和 DoR 都过的 Story，文首 `status` 为 `ready-for-review`。有一条不过的保持 `draft`。需求环到此结束。人把要开发的 Story 改为 `approved` 后，开发环才从 `fu-dev-run` 开始，一次只做一个。Story 仍留在 `features/<milestone>/feature_<name>/`，不在本步写入 `docs/`。
 
-机器衔接：开始前跑 `.workspace/scripts/check-handoff.sh <milestone> <name> fu-split-stories`。双设计缺一份 `approved` 就停止。
+机器衔接：开始前跑 `.workspace/scripts/check-handoff.sh <milestone> <name> fu-split-stories`。按 Feature 类型核验所需审批，门禁关闭则停止。

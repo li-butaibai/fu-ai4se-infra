@@ -77,6 +77,8 @@ need_file .workspace/skills/fu-git-submit/SKILL.md
 need_file .workspace/skills/fu-git-worktree/SKILL.md
 need_file .workspace/skills/fu-add-repo/SKILL.md
 need_file .workspace/scripts/check-handoff.sh
+need_file .workspace/scripts/check-delivery.py
+need_file .workspace/standards/templates/delivery-plan.md
 need_file .workspace/scripts/check-prototypes.sh
 need_file .workspace/harness/catalog.json
 need_file features/README.md

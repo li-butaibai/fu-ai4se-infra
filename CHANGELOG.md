@@ -2,6 +2,11 @@
 
 仓库根 [`VERSION`](VERSION) 是 Infra 版本。Workspace 里 `.workspace/harness/fu-ai4se-infra.json` 的 `version` 与它对齐时，表示托管区来自这一版。
 
+## [0.1.36] - 2026-12-29
+
+- Feature 支持显式 technical 路径，保留技术方案和 Story 人审。无类型旧项目沿用业务设计门禁。
+- 拆卡新增交付计划、最小可运行链路、需求追踪、集成责任、过渡清理与反向验收。新增 Python 3 标准库校验，修复 Spec 和交付计划被计入 Story 的问题。
+
 ## [0.1.35] - 2026-12-28
 
 - 新增 **OpenCode**（`opencode`）与 **Codex**（`codex`）工具安装与升级投影支持：

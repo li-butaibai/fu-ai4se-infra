@@ -7,6 +7,8 @@ description: 先对照现有代码，再编写本迭代业务方案。界面另�
 
 ## 何时用
 
+先执行 `.workspace/scripts/check-handoff.sh <milestone> <name> fu-ba-solution-design`，technical 卡跳过本步。
+
 范围和 MVP 已对齐，原始材料在 `docs/intake/`。已选定本迭代目录 `features/<milestone>/feature_<name>/`。
 
 本步只写业务方案，不画界面。
@@ -88,4 +90,4 @@ description: 先对照现有代码，再编写本迭代业务方案。界面另�
 
 状态最多到 `ready-for-review`。人审通过后把文首 `status` 改为 `approved`。下一步可以是 `fu-technical-design`。界面准备好了再用 `fu-ba-ux-design`，不必和本步同一轮做完。本步不拆 Story，也不写入 `docs/business/`。
 
-机器衔接：`.workspace/scripts/check-handoff.sh <milestone> <name> fu-technical-design` 只有在本目录全部业务方案都是 `approved` 时才通过。`fu-ba-ux-design` 在已有业务方案文件后即可开始，不要求 `approved`，也不挡住技术方案。AI 不要自己改成 `approved`。
+机器衔接：`.workspace/scripts/check-handoff.sh <milestone> <name> fu-technical-design` 对业务卡只有在本目录全部业务方案都是 `approved` 时才通过。`fu-ba-ux-design` 在已有业务方案文件后即可开始，不要求 `approved`，也不挡住技术方案。AI 不要自己改成 `approved`。

@@ -73,3 +73,5 @@ subagent 结束后，父流程只保留它的结果：已实现并推送，或�
 列出本轮已实现、跳过和停在哪一条。服务仓分支已推送，可评审。不创建 MR，不合并主分支。Story 的 `status` 保持 `approved`，等人合入后再改为 `done`。整个迭代的文档同步留给 `fu-sync-feature`。
 
 机器衔接：开始前跑 `.workspace/scripts/check-handoff.sh <milestone> <name> fu-loop-run`。至少要有一条 `approved` 的 Story。
+
+读取 Feature 类型与 stories/delivery-plan.md（如有），按责任 AC 核对集成和清理范围。技术卡使用已确认的技术目标代替 BA。排除交付计划、README 和 *-spec.md，不能将其作为 Story。按 check-handoff.sh 判断门禁。

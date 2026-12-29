@@ -26,15 +26,23 @@ Infra {{INFRA_VERSION}}。已投影工具：{{TOOLS}}。
 | 线上问题 | `docs/ops/` |
 | 服务代码 | `repo/<repo>/` 与该仓 README |
 
+## Feature 类型与交付检查
+
+新 Feature 在 README.md 的首个文首块声明 `feature_type: business`（默认）或 `feature_type: technical`。只有人明确指定的纯技术任务可跳过 BA 方案和 UX，直接依据确认的目标与验收约束进入技术设计。涉及业务规则变更时走 business。技术方案和 Story 仍须人审，类型不由 Story 自身的 type 决定。
+
+新项目和已有交付计划的项目需要 Python 3.8+ 标准库。拆卡时从 `.workspace/standards/templates/delivery-plan.md` 生成 `stories/delivery-plan.md`。运行 `python3 .workspace/scripts/check-delivery.py features/<milestone>/feature_<name>` 检查引用，再用 `.workspace/scripts/check-handoff.sh <milestone> <name>` 查看门禁。结构失败时开发、质量和同步关闭，保留修复设计和拆卡入口。结构通过不代表语义完整或人审通过。
+
+升级不改已有 Feature。未声明类型且没有计划时保持旧流程。迁移时先补齐交付计划与规范卡名，再显式声明类型。仅统计 Story，排除 README、delivery-plan 和 *-spec.md。
+
 ## 五环
 
-需求环：`fu-start-feature` →（可选 `fu-research` / `fu-ba-drill-me`）→ `fu-ba-solution-design` → `fu-technical-design` → `fu-split-stories`。界面用 `fu-ba-ux-design`，在业务方案之后单独做，不挡住技术方案和拆 Story。默认画成可打开的 HTML，也可以是 Figma 等。原始材料由人放入 `docs/intake/` 并自己提交；`fu-research` 产出的外部/竞品调研同样仅作参考输入，不等于已批准需求。
+业务需求环：`fu-start-feature` →（可选 `fu-research` / `fu-ba-drill-me`）→ `fu-ba-solution-design` → `fu-technical-design` → `fu-split-stories`。界面用 `fu-ba-ux-design`，在业务方案之后单独做，不挡住技术方案和拆 Story。默认画成可打开的 HTML，也可以是 Figma 等。原始材料由人放入 `docs/intake/` 并自己提交；`fu-research` 产出的外部/竞品调研同样仅作参考输入，不等于已批准需求。
 
 | 环 | 何时能开始 | 依据 |
 |---|---|---|
-| 需求环 · 技术方案 | 业务方案文首都是 `approved` | 人审，AI 不自批 |
+| 需求环 · 技术方案 | 业务卡须 BA 全部 approved，技术卡免 BA | 人审，AI 不自批 |
 | 需求环 · 界面 `fu-ba-ux-design` | `business/` 里已有方案文件 | 先出信息架构与清单（默认等确认，`--no-pause` 不中断）；不挡住技术方案和拆 Story |
-| 需求环 · 拆 Story | 业务设计与技术方案都是 `approved` | 同上 |
+| 需求环 · 拆 Story | 技术方案全部 approved，业务卡另需 BA 全部 approved | 同上 |
 | 开发环 · 环境检查 `fu-runtime-check` | feature 目录已建（缺失时自动触发） | 扫描涉及代码库本地 runtime 并落盘 `decisions/dev-runtime.md`；`fu-dev-run` / `fu-loop-run` 缺该文件时无需询问直接自动执行 |
 | 开发环 `fu-dev-run` | 有 Story 为 `approved` | 一次一条。`--dry-run` 只列未定的业务和设计决策 |
 | 开发环 `fu-loop-run` | 有 Story 为 `approved` | 每条 `fu-dev-run` 一个 subagent。进度在 `decisions/dev-loop-run.md`，可接着做 |

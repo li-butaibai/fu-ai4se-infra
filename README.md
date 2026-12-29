@@ -92,3 +92,21 @@ AI 编程时代，写代码本身不再是最慢的环节；真正拖垮交付�
 | 托管（upgrade 可覆盖） | 自管（不覆盖） |
 |---|---|
 | `.workspace/`（Skill、默认规矩、门禁脚本、导航）。不进 Git | `docs/` 下业务正文、`features/`、`repo/` |
+
+## Feature 类型与交付检查
+
+新 Feature 在 README.md 的首个文首块声明 `feature_type: business`（默认）或 `feature_type: technical`。只有人明确指定的纯技术任务可跳过 BA 方案和 UX，直接依据确认的目标与验收约束进入技术设计。涉及业务规则变更时走 business。技术方案和 Story 仍须人审，类型不由 Story 自身的 type 决定。
+
+新项目和已有交付计划的项目需要 Python 3.8+ 标准库。拆卡时从 `.workspace/standards/templates/delivery-plan.md` 生成 `stories/delivery-plan.md`。运行 `python3 .workspace/scripts/check-delivery.py features/<milestone>/feature_<name>` 检查引用，再用 `.workspace/scripts/check-handoff.sh <milestone> <name>` 查看门禁。结构失败时开发、质量和同步关闭，保留修复设计和拆卡入口。结构通过不代表语义完整或人审通过。
+
+升级不改已有 Feature。未声明类型且没有计划时保持旧流程。迁移时先补齐交付计划与规范卡名，再显式声明类型。仅统计 Story，排除 README、delivery-plan 和 *-spec.md。
+
+例如创建基础设施任务时输入 `$fu-start-feature 20270130 build-agent --feature-type technical`。新目录的 README.md 开头为
+
+```yaml
+---
+feature_type: technical
+---
+```
+
+技术卡顺序为 `fu-start-feature → fu-technical-design → 人审 → fu-split-stories → 人审 → fu-dev-run`。需求澄清与调研仍可选。

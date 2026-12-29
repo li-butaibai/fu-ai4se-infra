@@ -7,7 +7,7 @@ type: user-story
 
 - 类型：`user-story` 或 `tech-story`
 - 状态：`draft` → `ready-for-review` → `approved` → `done`（不做则 `dropped`）。`approved` 才能进入开发环。
-- 业务设计：
+- 需求依据（业务设计或已确认的技术目标）：
 - 技术方案：
 
 ## 业务上下文
@@ -36,8 +36,16 @@ User Story 和 Tech Story 都写这句。角色用具体的人，不用笼统的
 
 ## 依赖
 
-- 依赖：无，或写出所依赖的 Story
+- 依赖：无，或写 [001](dev-story-001-example.md)，多个链接用顿号分隔
 - 解耦约定：下游只用的输入、事件或接口。没有依赖则写「无」
+
+## 交付与集成
+
+- 交付物及可观察增量：
+- 消费者与输入约定：
+- 集成责任 Story/AC 及真实入口：
+- 过渡方案、替代与清理责任（无则写无）：
+- 追踪：[交付计划](delivery-plan.md)
 
 ## 技术约束
 
